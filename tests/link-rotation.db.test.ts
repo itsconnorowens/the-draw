@@ -4,13 +4,13 @@
  */
 import { neon } from "@neondatabase/serverless";
 import { afterAll, describe, expect, it } from "vitest";
-import { replaceParticipantLinks } from "../src/lib/link-rotation";
+import { retireOtherLinks } from "../src/lib/link-rotation";
 import { hashToken, newToken } from "../src/lib/tokens";
 
 const url = process.env.DATABASE_URL;
 const EX = `test-rotation-${Date.now()}`;
 
-describe.skipIf(!url)("replaceParticipantLinks (database)", () => {
+describe.skipIf(!url)("retireOtherLinks (database)", () => {
   const sql = neon(url ?? "postgres://unused");
 
   afterAll(async () => {
@@ -27,7 +27,11 @@ describe.skipIf(!url)("replaceParticipantLinks (database)", () => {
     await sql`insert into link_tokens (token_hash, kind, exchange_id, participant_id) values
       (${hashToken(squatted)}, 'participant', ${EX}, ${`${EX}-ana`}), (${hashToken(bos)}, 'participant', ${EX}, ${`${EX}-bo`})`;
 
-    const fresh = await replaceParticipantLinks(sql, EX, `${EX}-ana`);
+    // The new link exists first (it was just emailed); only then are the older ones retired.
+    const fresh = newToken();
+    await sql`insert into link_tokens (token_hash, kind, exchange_id, participant_id)
+      values (${hashToken(fresh)}, 'participant', ${EX}, ${`${EX}-ana`})`;
+    await retireOtherLinks(sql, `${EX}-ana`, fresh);
 
     const live = (await sql`select token_hash from link_tokens where exchange_id = ${EX}`) as { token_hash: string }[];
     const hashes = live.map((r) => r.token_hash);
