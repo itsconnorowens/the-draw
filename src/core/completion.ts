@@ -1,10 +1,12 @@
 import type { Answers } from "./contract";
 
-// SPEC.md rules 11-12. Implemented by the core implementer (SPEC.md, "Who builds what").
+// SPEC.md rules 11-12. Taps, the please-no line, and the one wish do not count as answering.
 
 export function isComplete(answers: Answers | null): boolean {
-  void answers;
-  throw new Error("not implemented: isComplete (SPEC.md rule 11)");
+  if (answers === null) {
+    return false;
+  }
+  return answers.prompts.some((prompt) => prompt.text.trim() !== "");
 }
 
 export function recordCompletion(input: {
@@ -12,6 +14,11 @@ export function recordCompletion(input: {
   answers: Answers | null;
   now: number;
 }): number | null {
-  void input;
-  throw new Error("not implemented: recordCompletion (SPEC.md rule 12)");
+  if (input.previous !== null) {
+    return input.previous;
+  }
+  if (isComplete(input.answers)) {
+    return input.now;
+  }
+  return null;
 }

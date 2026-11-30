@@ -1,43 +1,57 @@
 import type { Exchange, ScheduleInput, ScheduleProblem } from "./contract";
 
-// SPEC.md rules 4-10. Implemented by the core implementer (SPEC.md, "Who builds what").
+// SPEC.md rules 4-10. Time is milliseconds since the epoch; the core never reads a clock.
+
+const DAY = 86_400_000;
 
 export function validateSchedule(input: ScheduleInput): ScheduleProblem[] {
-  void input;
-  throw new Error("not implemented: validateSchedule (SPEC.md rule 4)");
+  const problems: ScheduleProblem[] = [];
+  if (input.partyAt <= input.now) {
+    problems.push("party-in-past");
+  }
+  if (input.drawAt < input.now) {
+    problems.push("draw-in-past");
+  }
+  if (input.drawAt >= input.partyAt) {
+    problems.push("draw-not-before-party");
+  }
+  return problems;
 }
 
 export function canDraw(input: { now: number; partyAt: number; drawn: boolean }): boolean {
-  void input;
-  throw new Error("not implemented: canDraw (SPEC.md rule 5)");
+  return !input.drawn && input.now < input.partyAt;
 }
 
+/** Joining closes when a draw has been recorded, not when the clock reaches drawAt. */
 export function canJoin(exchange: Exchange): boolean {
-  void exchange;
-  throw new Error("not implemented: canJoin (SPEC.md rule 6)");
+  return exchange.assignment === null;
 }
 
 export function canRedraw(exchange: Exchange): boolean {
-  void exchange;
-  throw new Error("not implemented: canRedraw (SPEC.md rule 7)");
+  if (exchange.assignment === null) {
+    return false;
+  }
+  for (const opened of Object.values(exchange.revealOpened)) {
+    if (opened) {
+      return false;
+    }
+  }
+  return true;
 }
 
 export function canNudge(input: { lastNudgedAt: number | null; now: number }): boolean {
-  void input;
-  throw new Error("not implemented: canNudge (SPEC.md rule 8)");
+  return input.lastNudgedAt === null || input.now - input.lastNudgedAt >= DAY;
 }
 
+/** The later of seven days before the party and the moment the draw happened. */
 export function reminderAt(input: { drawnAt: number; partyAt: number }): number {
-  void input;
-  throw new Error("not implemented: reminderAt (SPEC.md rule 9)");
+  return Math.max(input.partyAt - 7 * DAY, input.drawnAt);
 }
 
 export function keepCheckSendAt(partyAt: number): number {
-  void partyAt;
-  throw new Error("not implemented: keepCheckSendAt (SPEC.md rule 10)");
+  return partyAt + DAY;
 }
 
 export function keepCheckCloseAt(partyAt: number): number {
-  void partyAt;
-  throw new Error("not implemented: keepCheckCloseAt (SPEC.md rule 10)");
+  return partyAt + 6 * DAY;
 }
