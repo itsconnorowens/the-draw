@@ -24,7 +24,7 @@ export function CreateForm({ zones }: { zones: readonly string[] }) {
   const v = state?.values ?? {};
 
   return (
-    <form action={action} className="mt-8 space-y-6" noValidate>
+    <form action={action} className="mt-2 flex flex-col gap-[18px]" noValidate>
       {state?.formError ? <Notice tone="warn">{state.formError}</Notice> : null}
 
       <Field label="What's it called?" htmlFor="name" error={errors.name}>
@@ -72,28 +72,31 @@ export function CreateForm({ zones }: { zones: readonly string[] }) {
         </div>
       </Field>
 
-      <fieldset className="space-y-2">
-        <legend className="mb-1.5 font-semibold">House rule</legend>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1.5 font-bold">House rule</legend>
         {HOUSE_RULES.map((rule) => (
-          <label key={rule.value} className="flex cursor-pointer gap-3 rounded-2xl border border-line bg-card p-3.5 has-checked:border-ink">
-            <input type="radio" name="houseRule" value={rule.value} defaultChecked={(v.houseRule ?? "sincere") === rule.value} className="mt-1 accent-ink" />
+          <label
+            key={rule.value}
+            className="surface flex cursor-pointer gap-3 rounded-2xl border-2 border-ink bg-card p-3.5 text-ink has-checked:bg-chip"
+          >
+            <input type="radio" name="houseRule" value={rule.value} defaultChecked={(v.houseRule ?? "sincere") === rule.value} className="mt-1 size-4 accent-ink" />
             <span>
-              <span className="block font-medium">{rule.label}</span>
+              <span className="block font-bold">{rule.label}</span>
               <span className="block text-sm text-muted">{rule.helper}</span>
             </span>
           </label>
         ))}
       </fieldset>
 
-      <Card className="space-y-4">
-        <label className="flex cursor-pointer gap-3">
+      <Card className="flex flex-col gap-4">
+        <label className="flex min-h-11 cursor-pointer gap-3">
           <input type="checkbox" name="receiptAsk" defaultChecked={v.receiptAsk ?? true} className="mt-1 size-4 accent-ink" />
           <span>
-            <span className="block font-medium">Ask everyone for a gift receipt</span>
+            <span className="block font-bold">Ask everyone for a gift receipt</span>
             <span className="block text-sm text-muted">So a gift that misses can be swapped.</span>
           </span>
         </label>
-        <label className="flex cursor-pointer gap-3">
+        <label className="flex min-h-11 cursor-pointer items-start gap-3">
           <input
             type="checkbox"
             name="takingPart"
@@ -101,7 +104,7 @@ export function CreateForm({ zones }: { zones: readonly string[] }) {
             onChange={(e) => setTakingPart(e.target.checked)}
             className="mt-1 size-4 accent-ink"
           />
-          <span className="block font-medium">I&apos;m taking part too</span>
+          <span className="block font-bold">I&apos;m taking part too</span>
         </label>
         {takingPart ? (
           <Field label="Your name" htmlFor="organizerName" helper="As the others know you." error={errors.organizerName}>
@@ -110,7 +113,7 @@ export function CreateForm({ zones }: { zones: readonly string[] }) {
         ) : null}
       </Card>
 
-      <button type="submit" disabled={pending} className={buttonClass}>
+      <button type="submit" disabled={pending} className={`${buttonClass} mt-1.5`}>
         {pending ? "Setting it up…" : "Create the exchange"}
       </button>
     </form>

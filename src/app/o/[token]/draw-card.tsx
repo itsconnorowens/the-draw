@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import type { DrawMode } from "@/core/contract";
 import { DRAW_COPY } from "../../../../content/clues";
 import type { OrganizeState } from "../../actions/organize";
-import { Card, Notice, SectionHeading, buttonClass, secondaryButtonClass } from "../../ui";
+import { Card, ErrorText, Notice, SectionHeading, buttonClass, secondaryButtonClass } from "../../ui";
 
 const MODES: readonly DrawMode[] = ["one-way", "mutual-pairs"];
 
@@ -29,21 +29,21 @@ export function DrawCard(props: {
   const problem = props.feasibility[mode];
 
   return (
-    <section className="space-y-3">
+    <section className="flex flex-col gap-3">
       <SectionHeading>{DRAW_COPY.howHeading}</SectionHeading>
-      <ul className="list-disc space-y-1 pl-5 text-[17px] leading-relaxed">
+      <ul className="flex list-disc flex-col gap-1 pl-5 text-[17px] leading-normal">
         {DRAW_COPY.how.map((line) => (
           <li key={line}>{line}</li>
         ))}
       </ul>
       <Card>
-        <form action={run} className="space-y-4">
-          <fieldset className="space-y-2">
+        <form action={run} className="flex flex-col gap-4">
+          <fieldset className="flex flex-col gap-2">
             <legend className="sr-only">How names are drawn</legend>
             {MODES.map((m) => (
               <label
                 key={m}
-                className="flex cursor-pointer gap-3 rounded-xl border border-line p-3 has-checked:border-ink has-checked:bg-paper"
+                className="flex cursor-pointer gap-3 rounded-xl border-2 border-ink p-3 has-checked:bg-chip"
               >
                 <input
                   type="radio"
@@ -54,10 +54,10 @@ export function DrawCard(props: {
                     setMode(m);
                     setAsking(false);
                   }}
-                  className="mt-1 accent-ink"
+                  className="mt-1 size-4 accent-ink"
                 />
                 <span>
-                  <span className="block font-semibold">{DRAW_COPY.modes[m].label}</span>
+                  <span className="block font-bold">{DRAW_COPY.modes[m].label}</span>
                   <span className="block text-sm text-muted">{DRAW_COPY.modes[m].helper}</span>
                 </span>
               </label>
@@ -69,14 +69,14 @@ export function DrawCard(props: {
             <Notice tone="warn">{problem}</Notice>
           ) : null}
           {asking && !problem ? (
-            <div className="space-y-3">
-              <p className="text-[15px] leading-relaxed">
+            <div className="flex flex-col gap-3">
+              <p className="text-[15px] leading-normal">
                 {DRAW_COPY.confirm}
                 {props.waiting > 0
                   ? ` ${props.waiting === 1 ? "1 person hasn't" : `${props.waiting} people haven't`} answered yet.`
                   : ""}
               </p>
-              <div className="flex gap-2">
+              <div className="flex flex-col gap-3">
                 <button type="submit" disabled={pending} className={buttonClass}>
                   {pending ? "Drawing…" : DRAW_COPY.confirmButton}
                 </button>
@@ -90,11 +90,7 @@ export function DrawCard(props: {
               {DRAW_COPY.button}
             </button>
           )}
-          {state?.message ? (
-            <p role="alert" className="text-sm font-medium text-accent">
-              {state.message}
-            </p>
-          ) : null}
+          {state?.message ? <ErrorText>{state.message}</ErrorText> : null}
         </form>
       </Card>
     </section>

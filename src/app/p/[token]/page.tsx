@@ -12,12 +12,17 @@ import { Loading, Notice, Shell } from "../../ui";
 export const metadata: Metadata = { title: "Your page" };
 
 export default function ParticipantPage({ params, searchParams }: PageProps<"/p/[token]">) {
+  // The page picks its own field colour (marigold before the draw, cobalt after), so the Shell is inside.
   return (
-    <Shell>
-      <Suspense fallback={<Loading />}>
-        <Participant params={params} searchParams={searchParams} />
-      </Suspense>
-    </Shell>
+    <Suspense
+      fallback={
+        <Shell>
+          <Loading />
+        </Shell>
+      }
+    >
+      <Participant params={params} searchParams={searchParams} />
+    </Suspense>
   );
 }
 
@@ -35,7 +40,7 @@ async function Participant(props: Pick<PageProps<"/p/[token]">, "params" | "sear
   const banner =
     search.joined === "1" ? (
       <Notice tone={mailFailed ? "warn" : "info"}>
-        <p className="font-semibold">You&apos;re in.</p>
+        <p className="font-bold">You&apos;re in.</p>
         <p className="mt-1">
           {mailFailed
             ? "We couldn't email you just now, so keep this link: it's the only way back to your page."

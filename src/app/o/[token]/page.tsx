@@ -19,7 +19,7 @@ import { nudge } from "../../actions/nudge";
 import { addPair, drawNames, redraw, removePair, removePerson, resendReveals, sendReminderNow } from "../../actions/organize";
 import { ActionButton, type SimpleAction } from "../../confirm-button";
 import { CopyBox } from "../../copy-box";
-import { Card, Facts, Label, Loading, Notice, SectionHeading, Shell, Title } from "../../ui";
+import { Card, Facts, Label, Loading, Notice, SectionHeading, Shell, StatusChip, Title } from "../../ui";
 import { DrawCard } from "./draw-card";
 import { ExclusionsCard } from "./exclusions";
 import { NudgeButton } from "./nudge-button";
@@ -81,16 +81,16 @@ async function Organizer(props: Pick<PageProps<"/o/[token]">, "params" | "search
     ? await Promise.all([unsentReveals(sql, settings.id), unreminded(sql, settings.id)])
     : [[], []];
   const ownLink = settings.organizerParticipantId ? (
-    <Link href={`/o/${token}/me`} className="inline-block font-semibold underline underline-offset-4">
+    <Link href={`/o/${token}/me`} className="inline-flex min-h-11 items-center font-bold underline decoration-2 underline-offset-4">
       {before ? "Answer your own questions" : "See who you drew"}
     </Link>
   ) : null;
 
   return (
-    <div className="space-y-7">
+    <div className="flex flex-col gap-7">
       {search.created === "1" ? (
         <Notice tone={mailFailed ? "warn" : "info"}>
-          <p className="font-semibold">Your exchange is ready.</p>
+          <p className="font-bold">Your exchange is ready.</p>
           <p className="mt-1">
             {mailFailed
               ? "We couldn't email you just now, so keep this page's link: it's the only way back here."
@@ -117,7 +117,7 @@ async function Organizer(props: Pick<PageProps<"/o/[token]">, "params" | "search
       />
 
       {before ? (
-        <Card className="space-y-3">
+        <Card className="flex flex-col gap-3">
           <CopyBox label="The join link" value={siteUrl(`/j/${settings.joinCode}`)} />
           <p className="text-sm text-muted">Share it in your group chat. Anyone with it can join until names are drawn.</p>
           {ownLink}
@@ -161,8 +161,8 @@ async function Organizer(props: Pick<PageProps<"/o/[token]">, "params" | "search
         </Notice>
       ) : null}
 
-      <section className="space-y-3">
-        <nav aria-label="Filter people" className="grid grid-cols-3 gap-1 rounded-xl bg-line/60 p-1">
+      <section className="flex flex-col gap-3">
+        <nav aria-label="Filter people" className="surface grid grid-cols-3 gap-1 rounded-[14px] border-2 border-ink bg-card p-1 text-ink">
           {TABS.map((t) => (
             <Link
               key={t.key}
@@ -170,7 +170,7 @@ async function Organizer(props: Pick<PageProps<"/o/[token]">, "params" | "search
               scroll={false}
               prefetch={false}
               aria-current={t.key === tab ? "page" : undefined}
-              className={`rounded-lg px-2 py-2 text-center text-sm font-medium ${t.key === tab ? "bg-card shadow-sm" : "text-muted"}`}
+              className={`flex min-h-11 items-center justify-center gap-1 rounded-[10px] px-2 text-center text-sm font-bold ${t.key === tab ? "bg-ink text-card" : "text-ink"}`}
             >
               {t.label} <span className="tabular-nums">{counts[t.key]}</span>
             </Link>
@@ -178,7 +178,7 @@ async function Organizer(props: Pick<PageProps<"/o/[token]">, "params" | "search
         </nav>
 
         {shown.length === 0 ? (
-          <p className="py-6 text-center text-muted">
+          <p className="py-6 text-center font-medium text-muted">
             {view.counts.joined === 0
               ? "Nobody has joined yet. Share the join link above."
               : tab === "waiting"
@@ -186,7 +186,7 @@ async function Organizer(props: Pick<PageProps<"/o/[token]">, "params" | "search
                 : "Nobody has answered yet."}
           </p>
         ) : (
-          <ul className="divide-y divide-line rounded-2xl border border-line bg-card px-4">
+          <ul className="surface divide-y-2 divide-dashed divide-dash rounded-2xl border-2 border-ink bg-card px-4 text-ink">
             {shown.map((person) => (
               <PersonRow
                 key={person.id}
@@ -234,8 +234,8 @@ function DrawnCard(props: {
   ownLink: React.ReactNode;
 }) {
   return (
-    <Card className="space-y-3">
-      <p className="text-[17px] leading-relaxed">
+    <Card className="flex flex-col gap-3">
+      <p className="text-[17px] leading-normal">
         Names are drawn. Everyone has a private link to see who they&apos;re giving to. Nobody sees who drew whom, not
         even you.
       </p>
@@ -268,11 +268,11 @@ function DrawnCard(props: {
 /** The gift-receipt and budget reminder: when it goes, and "Send the reminder now". */
 function ReminderCard(props: { dueLabel: string; dueNow: boolean; left: number; everyone: number; send: SimpleAction }) {
   return (
-    <section className="space-y-2">
+    <section className="flex flex-col gap-3">
       <SectionHeading>The reminder</SectionHeading>
-      <Card className="space-y-3">
+      <Card className="flex flex-col gap-3">
         <Label>Budget and gift receipt</Label>
-        <p className="leading-relaxed">
+        <p className="leading-normal">
           {props.left === 0
             ? "Everyone has it."
             : props.dueNow
@@ -306,7 +306,7 @@ function PersonRow(props: {
   } else {
     status = (
       <>
-        <span className="font-medium text-accent">Waiting</span>
+        <StatusChip>Waiting</StatusChip>
         {person.lastNudgedAt !== null ? ` · nudged ${agoLabel(person.lastNudgedAt, now)}` : null}
       </>
     );
@@ -314,14 +314,14 @@ function PersonRow(props: {
   return (
     <li className="flex items-start justify-between gap-3 py-3.5">
       <div className="min-w-0">
-        <p className="truncate font-semibold">
+        <p className="truncate font-bold">
           {person.name}
           {props.isOrganizer ? <span className="font-normal text-muted"> (you)</span> : null}
         </p>
         <p className="truncate text-sm text-muted">{person.email}</p>
-        <p className="mt-0.5 text-sm">{status}</p>
+        <p className="mt-1 text-sm">{status}</p>
         {props.removeAction ? (
-          <div className="mt-1.5">
+          <div className="mt-0.5">
             <ActionButton
               action={props.removeAction}
               label="Remove"

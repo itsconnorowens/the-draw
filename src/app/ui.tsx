@@ -1,35 +1,90 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 
+/*
+ * Direction C's shared pieces. Every screen builds from these and the theme tokens in globals.css, so a
+ * later restyle changes this file, not the pages.
+ */
+
 export const inputClass =
-  "w-full rounded-xl border border-line bg-card px-3.5 py-3 text-base text-ink placeholder:text-faint focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10";
+  "h-[50px] w-full rounded-xl border-2 border-ink bg-card px-3.5 text-base text-ink placeholder:text-faint";
 
+/** A multi-line input: the input's look, its own height. */
+export const textareaClass =
+  "w-full resize-none rounded-xl border-2 border-ink bg-card px-3.5 py-3 text-base leading-relaxed text-ink placeholder:text-faint";
+
+/** The one primary action on a screen: the only element with the offset shadow. */
 export const buttonClass =
-  "inline-flex w-full items-center justify-center rounded-xl bg-ink px-5 py-3.5 text-base font-semibold text-paper transition hover:bg-ink/90 disabled:cursor-wait disabled:opacity-60";
+  "inline-flex h-14 w-[calc(100%-5px)] items-center justify-center rounded-[14px] border-2 border-ink bg-card px-5 text-lg font-bold text-ink shadow-[5px_5px_0_var(--color-shadow)] transition-[transform,box-shadow] active:translate-x-[3px] active:translate-y-[3px] active:shadow-[2px_2px_0_var(--color-shadow)] disabled:cursor-not-allowed disabled:opacity-55 disabled:shadow-none";
 
-/** The outlined button, for a second action beside the main one. */
+/** A second action: the primary's shape with no shadow. */
 export const secondaryButtonClass =
-  "inline-flex w-full items-center justify-center rounded-xl border-[1.5px] border-ink px-5 py-3.5 text-base font-semibold text-ink transition hover:bg-ink/5 disabled:cursor-wait disabled:opacity-60";
+  "inline-flex h-[54px] w-full items-center justify-center rounded-[14px] border-2 border-ink bg-card px-5 text-[17px] font-bold text-ink disabled:cursor-not-allowed disabled:opacity-55";
 
-export function Shell({ children }: { children: ReactNode }) {
+/** A small round-ended button inside a row (Nudge, Copy), still 44px tall. */
+export const pillButtonClass =
+  "inline-flex h-11 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-card px-4 text-sm font-bold text-ink disabled:opacity-55";
+
+/** A text-only action (Remove), padded out to a 44px target. */
+export const linkButtonClass =
+  "inline-flex min-h-11 items-center text-sm font-bold underline decoration-2 underline-offset-4 disabled:opacity-55";
+
+export type FieldColor = "marigold" | "cobalt";
+
+/**
+ * The page: one bold field colour, the wordmark, and a narrow column. `flush` drops the bottom padding,
+ * for screens whose last block runs to the bottom edge (the giver page's sheet, the sealed reveal).
+ */
+export function Shell({ children, field = "marigold", flush = false }: { children: ReactNode; field?: FieldColor; flush?: boolean }) {
+  const look = field === "cobalt" ? "field-cobalt bg-cobalt text-card" : "field-marigold bg-marigold text-ink";
   return (
-    <main className="mx-auto w-full max-w-md px-5 pb-20 pt-6">
-      <p className="mb-7 font-serif text-lg font-semibold tracking-tight">The Draw</p>
-      {children}
-    </main>
+    <div className={`flex min-h-dvh flex-col overflow-x-clip ${look}`}>
+      <main className={`mx-auto flex w-full max-w-md flex-1 flex-col px-[22px] pt-5 ${flush ? "" : "pb-20"}`}>
+        <p className="mb-7 font-display text-xl font-bold tracking-[-0.01em]">The Draw</p>
+        {children}
+      </main>
+    </div>
   );
 }
 
-export function Title({ children, kicker }: { children: ReactNode; kicker?: string }) {
+/** One of the three drawings: decorative, so hidden from screen readers. */
+export function Drawing({ name, className = "" }: { name: "tag" | "envelope" | "present"; className?: string }) {
+  const size = { tag: [925, 1310], envelope: [1660, 1220], present: [895, 810] }[name];
   return (
-    <header>
-      {kicker ? <p className="text-sm font-medium uppercase tracking-wide text-accent">{kicker}</p> : null}
-      <h1 className="mt-1 font-serif text-[2rem] font-semibold leading-[1.1] tracking-tight">{children}</h1>
+    <Image
+      src={`/drawings/${name}.svg`}
+      alt=""
+      aria-hidden="true"
+      width={size[0]}
+      height={size[1]}
+      unoptimized
+      priority
+      className={`pointer-events-none h-auto select-none ${className}`}
+    />
+  );
+}
+
+/**
+ * A page title with its kicker. `art` sits top right, beside a title held narrow enough to clear it
+ * (the join page's tag, 2026-11-30 mock).
+ */
+export function Title({ children, kicker, art }: { children: ReactNode; kicker?: string; art?: ReactNode }) {
+  return (
+    // With a drawing, the header is at least as tall as it, so a short title never lets it overlap the text below.
+    <header className={`relative flex flex-col gap-2 ${art ? "min-h-[172px] pt-1.5" : ""}`}>
+      {kicker ? <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">{kicker}</p> : null}
+      <h1
+        className={`font-display text-[40px] font-bold leading-[1.04] tracking-[-0.015em] ${art ? "max-w-[236px]" : ""}`}
+      >
+        {children}
+      </h1>
+      {art}
     </header>
   );
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-2xl border border-line bg-card p-4 ${className}`}>{children}</div>;
+  return <div className={`surface rounded-2xl border-2 border-ink bg-card p-4 text-ink ${className}`}>{children}</div>;
 }
 
 export function Field(props: {
@@ -40,38 +95,50 @@ export function Field(props: {
   children: ReactNode;
 }) {
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={props.htmlFor} className="block font-semibold">
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={props.htmlFor} className="block text-base font-bold">
         {props.label}
       </label>
       {props.helper ? <p className="text-sm text-muted">{props.helper}</p> : null}
       {props.children}
-      {props.error ? (
-        <p role="alert" className="text-sm font-medium text-accent">
-          {props.error}
-        </p>
-      ) : null}
+      {props.error ? <ErrorText>{props.error}</ErrorText> : null}
     </div>
   );
 }
 
-export function Notice({ children, tone = "info" }: { children: ReactNode; tone?: "info" | "warn" }) {
-  const look = tone === "warn" ? "border-accent/40 bg-accent/5" : "border-line bg-card";
+/** An inline error under a field or form: ink and bold, which reads on every surface. */
+export function ErrorText({ children }: { children: ReactNode }) {
   return (
-    <div role={tone === "warn" ? "alert" : "status"} className={`rounded-2xl border p-4 text-[15px] leading-relaxed ${look}`}>
+    <p role="alert" className="text-sm font-bold">
+      {children}
+    </p>
+  );
+}
+
+/** `warn` is the chip tint, so it stands apart from both the marigold field and white cards. */
+export function Notice({ children, tone = "info" }: { children: ReactNode; tone?: "info" | "warn" }) {
+  const look = tone === "warn" ? "bg-chip" : "bg-card";
+  return (
+    <div
+      role={tone === "warn" ? "alert" : "status"}
+      className={`surface rounded-2xl border-2 border-ink p-4 text-[15px] leading-relaxed text-ink ${look}`}
+    >
       {children}
     </div>
   );
 }
 
-/** A short list of label and value pairs, such as when names are drawn. */
+/** A "ticket": label and value rows split by dashed lines, such as when names are drawn. */
 export function Facts({ items }: { items: readonly (readonly [string, string])[] }) {
   return (
-    <dl className="divide-y divide-line rounded-2xl border border-line bg-card px-4">
-      {items.map(([label, value]) => (
-        <div key={label} className="flex justify-between gap-4 py-2.5 text-[15px]">
+    <dl className="surface flex flex-col rounded-2xl border-2 border-ink bg-card px-4 py-1 text-ink">
+      {items.map(([label, value], i) => (
+        <div
+          key={label}
+          className={`flex justify-between gap-4 py-3 text-[15px] ${i > 0 ? "border-t-2 border-dashed border-dash" : ""}`}
+        >
           <dt className="shrink-0 whitespace-nowrap text-muted">{label}</dt>
-          <dd className="text-right font-medium">{value}</dd>
+          <dd className="text-right font-bold">{value}</dd>
         </div>
       ))}
     </dl>
@@ -79,26 +146,60 @@ export function Facts({ items }: { items: readonly (readonly [string, string])[]
 }
 
 /** A section's heading inside a page, below the page's Title. */
-export function SectionHeading({ children }: { children: ReactNode }) {
-  return <h2 className="font-serif text-[1.4rem] font-semibold leading-tight tracking-tight">{children}</h2>;
+export function SectionHeading({ children, size = "lg" }: { children: ReactNode; size?: "lg" | "md" }) {
+  return (
+    <h2 className={`font-display font-bold leading-[1.1] ${size === "lg" ? "text-[26px]" : "text-[22px]"}`}>{children}</h2>
+  );
 }
 
 /** A small label above a block of content, such as "At a glance". */
 export function Label({ children }: { children: ReactNode }) {
-  return <p className="text-sm font-medium uppercase tracking-wide text-muted">{children}</p>;
+  return <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">{children}</p>;
+}
+
+/** Pill chips, such as the giver's vibe line. */
+export function Chips({ items }: { items: readonly string[] }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {items.map((item) => (
+        <span key={item} className="rounded-full border-2 border-ink bg-chip px-[13px] py-[7px] text-[15px] font-medium text-ink">
+          {item}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** A quoted answer in a tinted box, its question above it (the worked examples). */
+export function Quote({ question, answer }: { question: string; answer: string }) {
+  return (
+    <div className="flex flex-col gap-0.5 rounded-[10px] bg-quote px-3 py-2.5">
+      <p className="text-[13px] text-quote-label">{question}</p>
+      <p className="text-[15px] italic">“{answer}”</p>
+    </div>
+  );
 }
 
 /** Prompt answers as cards: the question small, the answer below it. */
 export function AnswerList({ items }: { items: readonly { key: string; question: string; answer: string }[] }) {
   return (
-    <ul className="space-y-2">
+    <ul className="flex flex-col gap-3">
       {items.map((item) => (
-        <li key={item.key} className="rounded-2xl border border-line bg-card p-4">
+        <li key={item.key} className="surface flex flex-col gap-1.5 rounded-2xl border-2 border-ink bg-card p-4 text-ink">
           <p className="text-sm text-muted">{item.question}</p>
-          <p className="mt-1 whitespace-pre-line text-[17px] leading-relaxed">{item.answer}</p>
+          <p className="whitespace-pre-line text-[19px] leading-[1.4]">{item.answer}</p>
         </li>
       ))}
     </ul>
+  );
+}
+
+/** A small status chip inside a row, such as "Waiting". */
+export function StatusChip({ children }: { children: ReactNode }) {
+  return (
+    <span className="inline-block rounded-full border-2 border-ink bg-chip px-2 py-px text-xs font-bold uppercase tracking-[0.08em]">
+      {children}
+    </span>
   );
 }
 

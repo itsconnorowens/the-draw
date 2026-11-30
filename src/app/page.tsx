@@ -1,5 +1,5 @@
 import { CreateForm } from "./create-form";
-import { Shell, Title } from "./ui";
+import { Drawing, Shell, Title } from "./ui";
 
 const COMMON_ZONES = ["America/Los_Angeles", "America/Denver", "America/Chicago", "America/New_York", "Europe/London"];
 
@@ -10,12 +10,16 @@ function zoneOptions(): string[] {
 export default function Home() {
   return (
     <Shell>
-      <Title>Start a gift exchange</Title>
-      <p className="mt-3 text-[17px] leading-relaxed text-muted">
-        Everyone answers a few quick questions, so whoever draws them gets some good clues instead of a
-        wishlist. Nobody sees who drew whom, not even you.
-      </p>
-      <CreateForm zones={zoneOptions()} />
+      <div className="flex flex-col gap-[22px]">
+        <Title art={<Drawing name="tag" className="absolute -right-[30px] -top-[18px] w-[132px] rotate-[9deg]" />}>
+          Start a gift exchange
+        </Title>
+        <p className="text-[17px] leading-normal">
+          Everyone answers a few quick questions, so whoever draws them gets some good clues instead of a
+          wishlist. Nobody sees who drew whom, not even you.
+        </p>
+        <CreateForm zones={zoneOptions()} />
+      </div>
     </Shell>
   );
 }

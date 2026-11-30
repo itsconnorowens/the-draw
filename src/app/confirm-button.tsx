@@ -1,14 +1,14 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { buttonClass, secondaryButtonClass } from "./ui";
+import { ErrorText, buttonClass, linkButtonClass, secondaryButtonClass } from "./ui";
 
 export type SimpleAction = () => Promise<{ message: string } | null>;
 
 const looks = {
   primary: buttonClass,
   outline: secondaryButtonClass,
-  link: "text-sm font-medium text-muted underline underline-offset-4 disabled:opacity-60",
+  link: linkButtonClass,
 } as const;
 
 /**
@@ -33,15 +33,11 @@ export function ActionButton(props: {
       return { message: "We couldn't reach the server. Try again in a moment." };
     }
   }, null);
-  const message = state?.message ? (
-    <p role="alert" className="text-sm font-medium text-accent">
-      {state.message}
-    </p>
-  ) : null;
+  const message = state?.message ? <ErrorText>{state.message}</ErrorText> : null;
 
   if (props.prompt && !asking) {
     return (
-      <div className="space-y-2">
+      <div className="flex flex-col items-start gap-2">
         <button type="button" onClick={() => setAsking(true)} className={looks[look]}>
           {props.label}
         </button>
@@ -50,8 +46,8 @@ export function ActionButton(props: {
     );
   }
   return (
-    <form action={run} className="space-y-2">
-      {props.prompt ? <p className="text-[15px] leading-relaxed">{props.prompt}</p> : null}
+    <form action={run} className="flex w-full flex-col gap-2.5">
+      {props.prompt ? <p className="text-[15px] leading-normal">{props.prompt}</p> : null}
       <div className={props.prompt ? "flex gap-2" : undefined}>
         <button type="submit" disabled={pending} className={props.prompt && look === "link" ? looks.outline : looks[look]}>
           {pending ? "One moment…" : props.prompt ? (props.confirmLabel ?? "Yes") : props.label}

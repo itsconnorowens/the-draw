@@ -25,10 +25,10 @@ export function ParticipantPanel(props: {
   if (settings.receiptAsk) facts.push(["House rule", "Include a gift receipt"]);
 
   return (
-    <div className="space-y-7">
+    <div className="flex flex-col gap-7">
       {props.banner}
       <Title kicker={settings.name}>Hi {view.name}</Title>
-      <p className="text-[17px] leading-relaxed">{QUESTIONNAIRE_COPY.intro}</p>
+      <p className="text-[17px] leading-normal">{QUESTIONNAIRE_COPY.intro}</p>
       <Facts items={facts} />
       {view.canEdit ? (
         <Questionnaire

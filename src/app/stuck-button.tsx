@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { GIVER_COPY } from "../../content/clues";
-import { secondaryButtonClass } from "./ui";
+import { ErrorText, secondaryButtonClass } from "./ui";
 
 export type StuckAction = () => Promise<{ error: string } | null>;
 
@@ -16,15 +16,11 @@ export function StuckButton({ action }: { action: StuckAction }) {
     }
   }, null);
   return (
-    <form action={run} className="space-y-2">
+    <form action={run} className="flex flex-col gap-2">
       <button type="submit" disabled={pending} className={secondaryButtonClass}>
         {pending ? "One moment…" : GIVER_COPY.stuck.button}
       </button>
-      {state?.error ? (
-        <p role="alert" className="text-sm font-medium text-accent">
-          {state.error}
-        </p>
-      ) : null}
+      {state?.error ? <ErrorText>{state.error}</ErrorText> : null}
     </form>
   );
 }
