@@ -1,0 +1,118 @@
+"use client";
+
+import { useActionState, useState, useSyncExternalStore } from "react";
+import { createExchange, type CreateState } from "./actions/create";
+import { HOUSE_RULES } from "@/lib/labels";
+import { Card, Field, Notice, buttonClass, inputClass } from "./ui";
+
+const noSubscription = () => () => {};
+
+/** `zones` comes from the server, so the list the browser hydrates matches the one the server rendered. */
+export function CreateForm({ zones }: { zones: readonly string[] }) {
+  const [state, action, pending] = useActionState<CreateState, FormData>(createExchange, null);
+  // Default to the organizer's own zone, read in the browser (the server can't know it).
+  const ownZone = useSyncExternalStore(
+    noSubscription,
+    () => Intl.DateTimeFormat().resolvedOptions().timeZone,
+    () => "America/Los_Angeles",
+  );
+  const [chosenZone, setZone] = useState<string | null>(null);
+  const zone = chosenZone ?? ownZone;
+  const options = zones.includes(zone) ? zones : [zone, ...zones];
+  const [takingPart, setTakingPart] = useState(true);
+  const errors = state?.errors ?? {};
+  const v = state?.values ?? {};
+
+  return (
+    <form action={action} className="mt-8 space-y-6" noValidate>
+      {state?.formError ? <Notice tone="warn">{state.formError}</Notice> : null}
+
+      <Field label="What's it called?" htmlFor="name" error={errors.name}>
+        <input id="name" name="name" defaultValue={v.name} placeholder="Friends gift swap" maxLength={80} className={inputClass} />
+      </Field>
+
+      <Field label="Your email" htmlFor="email" helper="Your private organizer link goes here." error={errors.email}>
+        <input id="email" name="email" type="email" autoComplete="email" defaultValue={v.email} className={inputClass} />
+      </Field>
+
+      <Field label="The party" helper="When gifts get opened." error={errors.party}>
+        <div className="grid grid-cols-[1fr_auto] gap-2">
+          <input aria-label="Party date" name="partyDate" type="date" defaultValue={v.partyDate} className={inputClass} />
+          <input aria-label="Party time" name="partyTime" type="time" defaultValue={v.partyTime ?? "19:00"} className={inputClass} />
+        </div>
+      </Field>
+
+      <Field
+        label="The draw"
+        helper="When names get drawn. Joining closes then, so leave a few days to answer and a week to shop."
+        error={errors.draw}
+      >
+        <div className="grid grid-cols-[1fr_auto] gap-2">
+          <input aria-label="Draw date" name="drawDate" type="date" defaultValue={v.drawDate} className={inputClass} />
+          <input aria-label="Draw time" name="drawTime" type="time" defaultValue={v.drawTime ?? "19:00"} className={inputClass} />
+        </div>
+      </Field>
+
+      <Field label="Time zone" htmlFor="timeZone" error={errors.timeZone}>
+        <select id="timeZone" name="timeZone" value={zone} onChange={(e) => setZone(e.target.value)} className={inputClass}>
+          {options.map((z) => (
+            <option key={z} value={z}>
+              {z.replace(/_/g, " ")}
+            </option>
+          ))}
+        </select>
+      </Field>
+
+      <Field label="Budget" helper="In whole dollars." error={errors.budget}>
+        <div className="flex items-center gap-2">
+          <span className="text-muted">$</span>
+          <input aria-label="Lowest amount" name="budgetMin" inputMode="numeric" defaultValue={v.budgetMin ?? "25"} className={inputClass} />
+          <span className="text-muted">to $</span>
+          <input aria-label="Highest amount" name="budgetMax" inputMode="numeric" defaultValue={v.budgetMax ?? "50"} className={inputClass} />
+        </div>
+      </Field>
+
+      <fieldset className="space-y-2">
+        <legend className="mb-1.5 font-semibold">House rule</legend>
+        {HOUSE_RULES.map((rule) => (
+          <label key={rule.value} className="flex cursor-pointer gap-3 rounded-2xl border border-line bg-card p-3.5 has-checked:border-ink">
+            <input type="radio" name="houseRule" value={rule.value} defaultChecked={(v.houseRule ?? "sincere") === rule.value} className="mt-1 accent-ink" />
+            <span>
+              <span className="block font-medium">{rule.label}</span>
+              <span className="block text-sm text-muted">{rule.helper}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+
+      <Card className="space-y-4">
+        <label className="flex cursor-pointer gap-3">
+          <input type="checkbox" name="receiptAsk" defaultChecked={v.receiptAsk ?? true} className="mt-1 size-4 accent-ink" />
+          <span>
+            <span className="block font-medium">Ask everyone for a gift receipt</span>
+            <span className="block text-sm text-muted">So a gift that misses can be swapped.</span>
+          </span>
+        </label>
+        <label className="flex cursor-pointer gap-3">
+          <input
+            type="checkbox"
+            name="takingPart"
+            checked={takingPart}
+            onChange={(e) => setTakingPart(e.target.checked)}
+            className="mt-1 size-4 accent-ink"
+          />
+          <span className="block font-medium">I&apos;m taking part too</span>
+        </label>
+        {takingPart ? (
+          <Field label="Your name" htmlFor="organizerName" helper="As the others know you." error={errors.organizerName}>
+            <input id="organizerName" name="organizerName" autoComplete="given-name" defaultValue={v.organizerName} maxLength={60} className={inputClass} />
+          </Field>
+        ) : null}
+      </Card>
+
+      <button type="submit" disabled={pending} className={buttonClass}>
+        {pending ? "Setting it up…" : "Create the exchange"}
+      </button>
+    </form>
+  );
+}
