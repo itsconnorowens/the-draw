@@ -40,7 +40,9 @@ export async function join(code: string, _prev: JoinState, formData: FormData): 
     // After the draw the form only asks for an email: "Already in? Email me my link".
     if (!email) return { values, errors: { email: "That doesn't look like an email address." } };
     const inIt = loaded.exchange.participants.some((p) => p.email === email);
-    return inIt ? { ...(await linkAgain(loaded, email)), values } : { message: CLOSED, tone: "warn", values };
+    return inIt
+      ? { ...(await linkAgain(loaded, email)), values }
+      : { message: "That email isn't in this exchange. Ask the organizer if you think it should be.", tone: "warn", values };
   }
 
   if (!name || !email) {

@@ -14,6 +14,8 @@ export function DrawCard(props: {
   feasibility: Readonly<Record<DrawMode, string | null>>;
   waiting: number;
   draw: (prev: OrganizeState, formData: FormData) => Promise<OrganizeState>;
+  /** The reason already shown beside the pairs, so it isn't repeated here. */
+  shownAbove: string | null;
 }) {
   const [mode, setMode] = useState<DrawMode>("one-way");
   const [asking, setAsking] = useState(false);
@@ -61,7 +63,11 @@ export function DrawCard(props: {
               </label>
             ))}
           </fieldset>
-          {problem ? <Notice tone="warn">{problem}</Notice> : null}
+          {problem && problem === props.shownAbove ? (
+            <p className="text-sm text-muted">No draw works with the pairs above yet.</p>
+          ) : problem ? (
+            <Notice tone="warn">{problem}</Notice>
+          ) : null}
           {asking && !problem ? (
             <div className="space-y-3">
               <p className="text-[15px] leading-relaxed">

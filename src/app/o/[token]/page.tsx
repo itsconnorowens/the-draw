@@ -64,12 +64,16 @@ async function Organizer(props: Pick<PageProps<"/o/[token]">, "params" | "search
   };
   const duplicates = duplicateNames(view.people.map((p) => p.name));
   const mailFailed = search.mail === "capped" || search.mail === "failed" || search.mail === "uncertain";
-  const nameOf = new Map(view.people.map((p) => [p.id, p]));
-  const pairs = loaded.exchange.exclusions.map((e) => ({
-    key: `${e.a}:${e.b}`,
-    label: `${nameOf.get(e.a)?.name ?? "?"} and ${nameOf.get(e.b)?.name ?? "?"}`,
-    remove: removePair.bind(null, token, e.a, e.b),
-  }));
+  const order = new Map(view.people.map((p, i) => [p.id, i]));
+  const pairs = loaded.exchange.exclusions.map((e) => {
+    // Each pair reads in join order, whichever way round it's stored.
+    const [first, second] = [e.a, e.b].sort((x, y) => (order.get(x) ?? 0) - (order.get(y) ?? 0));
+    return {
+      key: `${e.a}:${e.b}`,
+      label: `${view.people[order.get(first) ?? 0]?.name} and ${view.people[order.get(second) ?? 0]?.name}`,
+      remove: removePair.bind(null, token, e.a, e.b),
+    };
+  });
   const before = !view.drawn;
   const feasible = before ? feasibility(loaded.exchange) : null;
   const sql = sqlClient();
@@ -128,7 +132,7 @@ async function Organizer(props: Pick<PageProps<"/o/[token]">, "params" | "search
         />
       )}
 
-      {view.drawn && now < view.partyAt && waitingReminder.length > 0 ? (
+      {view.drawn && now < view.partyAt ? (
         <ReminderCard
           dueLabel={formatInstant(
             reminderAt({ drawnAt: settings.drawnAt ?? now, partyAt: view.partyAt }),
@@ -209,7 +213,12 @@ async function Organizer(props: Pick<PageProps<"/o/[token]">, "params" | "search
             add={addPair.bind(null, token)}
             problem={pairs.length > 0 ? feasible["one-way"] : null}
           />
-          <DrawCard feasibility={feasible} waiting={view.counts.waiting} draw={drawNames.bind(null, token)} />
+          <DrawCard
+            feasibility={feasible}
+            waiting={view.counts.waiting}
+            draw={drawNames.bind(null, token)}
+            shownAbove={pairs.length > 0 ? feasible["one-way"] : null}
+          />
         </>
       ) : null}
     </div>
@@ -264,16 +273,20 @@ function ReminderCard(props: { dueLabel: string; dueNow: boolean; left: number; 
       <Card className="space-y-3">
         <Label>Budget and gift receipt</Label>
         <p className="leading-relaxed">
-          {props.dueNow
-            ? `It's going out now${props.left < props.everyone ? `: ${props.left} still to send` : ""}.`
-            : `Everyone gets it ${props.dueLabel}.`}
+          {props.left === 0
+            ? "Everyone has it."
+            : props.dueNow
+              ? `It's going out now${props.left < props.everyone ? `: ${props.left} still to send` : ""}.`
+              : `Everyone gets it ${props.dueLabel}.`}
         </p>
-        <ActionButton
-          action={props.send}
-          label="Send the reminder now"
-          prompt={`Email ${props.left === 1 ? "1 person" : `${props.left} people`} the budget and gift-receipt reminder now?`}
-          confirmLabel="Yes, send it"
-        />
+        {props.left > 0 ? (
+          <ActionButton
+            action={props.send}
+            label="Send the reminder now"
+            prompt={`Email ${props.left === 1 ? "1 person" : `${props.left} people`} the budget and gift-receipt reminder now?`}
+            confirmLabel="Yes, send it"
+          />
+        ) : null}
       </Card>
     </section>
   );

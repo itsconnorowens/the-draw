@@ -38,7 +38,7 @@ async function Join({ params }: { params: PageProps<"/j/[code]">["params"] }) {
       </p>
       <Facts
         items={[
-          ["Names drawn", formatInstant(settings.drawAt, settings.timeZone, "date")],
+          ["Names drawn", formatInstant(settings.drawnAt ?? settings.drawAt, settings.timeZone, "date")],
           ["The party", formatInstant(settings.partyAt, settings.timeZone, "date")],
           ["Budget", budgetLabel(settings.budget)],
         ]}
