@@ -58,13 +58,14 @@ export async function nudge(organizerToken: string, participantId: string): Prom
     exchangeId: link.exchangeId,
     participantId,
   });
-  if (status !== "sent") {
+  if (status === "capped" || status === "failed") {
     await db().update(participants).set({ lastNudgedAt: previous }).where(eq(participants.id, participantId));
     return {
       ok: false,
       message: status === "capped" ? "Today's email limit is reached. Try tomorrow." : "The email didn't go. Try again later.",
     };
   }
+  // Sent, or uncertain (it may have gone): either way the day's nudge is used, so nothing re-sends it.
   await db().insert(nudges).values({ exchangeId: link.exchangeId, participantId, sentAt: new Date(now) });
   refresh();
   return { ok: true, message: "Nudged" };

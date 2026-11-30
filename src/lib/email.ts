@@ -1,7 +1,8 @@
 import "server-only";
-import { and, eq, gte, sql } from "drizzle-orm";
-import { db } from "@/db/client";
-import { emailLog, type EmailKind, type EmailStatus } from "@/db/schema";
+import { eq } from "drizzle-orm";
+import { db, sqlClient } from "@/db/client";
+import { emailLog, type EmailKind } from "@/db/schema";
+import { reserveSendSlot } from "./send-slots";
 
 const FROM = "The Draw <hello@draw.con.codes>";
 
@@ -22,28 +23,32 @@ export interface OutgoingEmail {
   readonly participantId: string | null;
 }
 
-async function log(
-  email: OutgoingEmail,
-  status: EmailStatus,
+/** `failed`: Resend refused it, so it didn't go. `uncertain`: no answer, so it may have gone. */
+export type Outcome = "sent" | "failed" | "capped" | "uncertain";
+
+/** Settles the reserved log row with what happened. */
+async function settle(
+  id: number,
+  status: Outcome,
   extra: { resendId?: string; error?: string } = {},
-): Promise<EmailStatus> {
-  await db()
-    .insert(emailLog)
-    .values({ kind: email.kind, status, exchangeId: email.exchangeId, participantId: email.participantId, ...extra });
+): Promise<Outcome> {
+  await db().update(emailLog).set({ status, ...extra }).where(eq(emailLog.id, id));
   return status;
 }
 
 /** Sends one email through Resend's API, once: no retries. Every attempt is logged. */
-export async function sendEmail(email: OutgoingEmail): Promise<EmailStatus> {
-  const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
-  const [{ sent }] = await db()
-    .select({ sent: sql<number>`count(*)::int` })
-    .from(emailLog)
-    .where(and(eq(emailLog.status, "sent"), gte(emailLog.createdAt, since)));
-  if (sent >= DAILY_SEND_CAP) return log(email, "capped");
+export async function sendEmail(email: OutgoingEmail): Promise<Outcome> {
+  const slot = await reserveSendSlot(sqlClient(), email, DAILY_SEND_CAP);
+  if (slot === null) {
+    await db()
+      .insert(emailLog)
+      .values({ kind: email.kind, status: "capped", exchangeId: email.exchangeId, participantId: email.participantId });
+    return "capped";
+  }
+  const log = (status: Outcome, extra?: { resendId?: string; error?: string }) => settle(slot, status, extra);
 
   const key = process.env.RESEND_API_KEY;
-  if (!key) return log(email, "failed", { error: "RESEND_API_KEY is not set" });
+  if (!key) return log("failed", { error: "RESEND_API_KEY is not set" });
 
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -53,9 +58,10 @@ export async function sendEmail(email: OutgoingEmail): Promise<EmailStatus> {
       signal: AbortSignal.timeout(10_000),
     });
     const body = (await res.json().catch(() => ({}))) as { id?: string; name?: string };
-    if (!res.ok) return log(email, "failed", { error: `HTTP ${res.status} ${body.name ?? ""}`.trim() });
-    return log(email, "sent", { resendId: body.id });
+    if (!res.ok) return log("failed", { error: `HTTP ${res.status} ${body.name ?? ""}`.trim() });
+    return log("sent", { resendId: body.id });
   } catch (error) {
-    return log(email, "failed", { error: error instanceof Error ? error.name : "unknown" });
+    // A timeout or dropped connection: Resend may have delivered it, so it keeps its place under the cap.
+    return log("uncertain", { error: error instanceof Error ? error.name : "unknown" });
   }
 }

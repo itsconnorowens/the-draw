@@ -15,7 +15,14 @@ const PROMPT_IDS = new Set(PROMPTS.map((p) => p.id));
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
-const clip = (v: unknown, max: number): string => (typeof v === "string" ? v.trim().slice(0, max) : "");
+/**
+ * Trims and caps text the way the browser counted it: a posted "\r\n" is one character in the
+ * textarea, and an emoji is never cut in half (Postgres rejects half an emoji in JSON).
+ */
+function clip(v: unknown, max: number): string {
+  if (typeof v !== "string") return "";
+  return Array.from(v.replace(/\r\n?/g, "\n").trim()).slice(0, max).join("").trim();
+}
 
 /**
  * Turns whatever a form posted into answers the deck allows: known taps with known choices, at most

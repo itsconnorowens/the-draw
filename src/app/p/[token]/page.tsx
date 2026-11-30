@@ -32,7 +32,7 @@ async function Participant(props: Pick<PageProps<"/p/[token]">, "params" | "sear
   const view = loaded ? participantView(loaded.exchange, link.participantId) : null;
   if (!loaded || !view) notFound();
 
-  const mailFailed = search.mail === "capped" || search.mail === "failed";
+  const mailFailed = search.mail === "capped" || search.mail === "failed" || search.mail === "uncertain";
   const banner =
     search.joined === "1" ? (
       <Notice tone={mailFailed ? "warn" : "info"}>

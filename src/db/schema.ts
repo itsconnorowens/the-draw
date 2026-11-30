@@ -8,7 +8,12 @@ import type { Answers } from "../core/contract";
 export type HouseRule = "sincere" | "each-person-says" | "gag-welcome";
 export type LinkKind = "participant" | "organizer";
 export type EmailKind = "organizer-links" | "join" | "link-again" | "nudge";
-export type EmailStatus = "sent" | "failed" | "capped";
+/**
+ * `pending` holds a send's place under the daily cap until Resend answers. `uncertain` means the
+ * request failed in flight (a timeout, a dropped connection), so the email may have gone: it still
+ * counts against the cap, and nothing hands its slot back.
+ */
+export type EmailStatus = "pending" | "sent" | "failed" | "capped" | "uncertain";
 
 const instant = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
 

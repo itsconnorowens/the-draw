@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import type { Answers, TapChoice } from "@/core/contract";
 import {
   FUNNY_GIFTS_TAP,
@@ -48,14 +48,33 @@ export function Questionnaire(props: {
   /** Shown under the Save button, e.g. "You can change these until names are drawn on Thursday, December 11." */
   editNote: string;
 }) {
-  const [state, action, pending] = useActionState<SaveState, FormData>(props.action, null);
+  // A Save that can't reach the server says so instead of throwing to an error page, and the form is
+  // submitted by hand (not through `action`) so React never resets what the person typed.
+  const [state, save, pending] = useActionState<SaveState, FormData>(async (prev, formData) => {
+    try {
+      return await props.action(prev, formData);
+    } catch {
+      return {
+        ok: false,
+        message: "We couldn't reach the server, so nothing was saved. Your answers are still here: try again in a moment.",
+        at: Date.now(),
+      };
+    }
+  }, null);
   const initialText = Object.fromEntries((props.answers?.prompts ?? []).map((p) => [p.promptId, p.text]));
   const [picked, setPicked] = useState<string[]>(() => (props.answers?.prompts ?? []).map((p) => p.promptId));
   const taps = props.answers?.taps ?? {};
   const full = picked.length >= PROMPTS_TO_PICK;
 
   return (
-    <form action={action} className="space-y-9">
+    <form
+      className="space-y-9"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        startTransition(() => save(formData));
+      }}
+    >
       <section className="space-y-3">
         <h2 className="font-serif text-2xl font-semibold">{QUESTIONNAIRE_COPY.tapsHeading}</h2>
         <p className="text-muted">{QUESTIONNAIRE_COPY.tapsHelper}</p>

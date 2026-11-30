@@ -55,7 +55,7 @@ async function Organizer(props: Pick<PageProps<"/o/[token]">, "params" | "search
     waiting: view.counts.waiting,
   };
   const duplicates = duplicateNames(view.people.map((p) => p.name));
-  const mailFailed = search.mail === "capped" || search.mail === "failed";
+  const mailFailed = search.mail === "capped" || search.mail === "failed" || search.mail === "uncertain";
 
   return (
     <div className="space-y-7">

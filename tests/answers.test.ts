@@ -50,6 +50,21 @@ describe("parseAnswers keeps what the deck allows and drops the rest", () => {
     expect(a.oneWish).toBe("w".repeat(140));
   });
 
+  it("counts a line break as one character, as the browser does, so a full answer isn't cut short", () => {
+    const typed = `${"a".repeat(139)}\r\n${"b".repeat(140)}`; // 280 in the browser, 281 as posted
+    const a = parseAnswers({ taps: {}, prompts: [{ promptId: "rough-day", text: typed }] }, { funnyTap: false });
+    expect(a.prompts[0].text).toBe(`${"a".repeat(139)}\n${"b".repeat(140)}`);
+  });
+
+  it("never cuts an emoji in half (Postgres rejects half an emoji in JSON)", () => {
+    const a = parseAnswers(
+      { taps: {}, prompts: [], pleaseNo: `${"x".repeat(199)}🎁🎁` },
+      { funnyTap: false },
+    );
+    expect(a.pleaseNo).toBe(`${"x".repeat(199)}🎁`);
+    expect(JSON.stringify(a.pleaseNo)).not.toMatch(/\\ud83c"/);
+  });
+
   it("turns junk into empty answers instead of throwing", () => {
     const empty = { taps: {}, prompts: [], pleaseNo: "", oneWish: "" };
     expect(parseAnswers(null, { funnyTap: false })).toEqual(empty);

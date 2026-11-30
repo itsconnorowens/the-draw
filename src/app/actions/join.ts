@@ -3,7 +3,8 @@
 import { and, eq, isNull, lt, or } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { canJoin } from "@/core";
-import { db } from "@/db/client";
+import { db, sqlClient } from "@/db/client";
+import { replaceParticipantLinks } from "@/lib/link-rotation";
 import { participants } from "@/db/schema";
 import { joinEmail } from "@/emails/templates";
 import { sendEmail } from "@/lib/email";
@@ -95,7 +96,9 @@ async function linkAgain(loaded: Loaded, email: string): Promise<JoinState> {
   }
 
   const [person] = claimed;
-  const token = await mintLink("participant", loaded.settings.id, person.id);
+  // The new link goes to the address on the row; any older link, including one somebody saw on
+  // screen by joining first with this address, stops working.
+  const token = await replaceParticipantLinks(sqlClient(), loaded.settings.id, person.id);
   const status = await sendEmail({
     kind: "link-again",
     to: email,
@@ -103,9 +106,12 @@ async function linkAgain(loaded: Loaded, email: string): Promise<JoinState> {
     exchangeId: loaded.settings.id,
     participantId: person.id,
   });
-  if (status !== "sent") {
+  if (status === "capped" || status === "failed") {
     await db().update(participants).set({ lastLinkSentAt: null }).where(eq(participants.id, person.id));
     return { message: "You've already joined, but we couldn't email your link just now. Try again later.", tone: "warn" };
+  }
+  if (status === "uncertain") {
+    return { message: "You've already joined. We sent your link, but couldn't confirm it went: give it a few minutes." };
   }
   return { message: "You've already joined, so we've emailed your private link again." };
 }

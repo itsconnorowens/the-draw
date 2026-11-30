@@ -43,7 +43,10 @@ Tables (Drizzle, `src/db/schema.ts`; migrations in `drizzle/`):
   `Answers` shape), first completion time, last nudge time, joined time, last link re-send time.
 - `link_tokens`: sha256 of each private link's token, its kind (participant or organizer), and whom it
   opens. **(my call)** Every email that carries a private link mints a fresh token, and older tokens
-  keep working. Storing only hashes means a link can't be rebuilt later, and a nudge has to carry one.
+  keep working, except that asking for your link again (joining again with your address) retires
+  your older links, so a link someone saw on screen by joining first with your address stops
+  working (from the final review, 2026-11-29). Storing only hashes means a link can't be rebuilt
+  later, and a nudge has to carry one.
 - `nudges`: one row per nudge sent (the success-signal log).
 - `email_log`: one row per send attempt: kind, status (sent, failed or capped), Resend id. The daily
   cap counts it.
