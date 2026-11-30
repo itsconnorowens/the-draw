@@ -9,6 +9,19 @@ import { allValidAssignments, expectedFailure, isValidAssignment, keyOf } from "
 const SAMPLES = 20_000;
 const MAX_TOTAL_VARIATION = 0.06;
 
+/** Everyone excluded from everyone except their two neighbours on a ring. */
+function ringExclusions(n: number): Exclusion[] {
+  const people = ids(n);
+  const exclusions: Exclusion[] = [];
+  for (let i = 0; i < n; i += 1) {
+    for (let j = i + 1; j < n; j += 1) {
+      const neighbours = j === i + 1 || (i === 0 && j === n - 1);
+      if (!neighbours) exclusions.push({ a: people[i], b: people[j] });
+    }
+  }
+  return exclusions;
+}
+
 describe("draw: input problems (SPEC rules 21-25)", () => {
   it("refuses fewer than 3 people", () => {
     expect(draw({ participants: ["a", "b"], exclusions: [], mode: "one-way", seed: "x" })).toEqual({
@@ -79,15 +92,7 @@ describe("draw: agrees with the brute-force reference (SPEC rules 26-30)", () =>
   });
 
   it("finds the only draws in a 10-person ring, and can reach all four", () => {
-    const people = ids(10);
-    const exclusions: Exclusion[] = [];
-    for (let i = 0; i < 10; i += 1) {
-      for (let j = i + 1; j < 10; j += 1) {
-        const neighbours = j === i + 1 || (i === 0 && j === 9);
-        if (!neighbours) exclusions.push({ a: people[i], b: people[j] });
-      }
-    }
-    const base = { participants: people, exclusions, mode: "one-way" as const };
+    const base = { participants: ids(10), exclusions: ringExclusions(10), mode: "one-way" as const };
     const valid = new Set(allValidAssignments({ ...base, seed: "" }).map(keyOf));
     expect(valid.size).toBe(4);
     const seen = new Set<string>();
@@ -99,6 +104,35 @@ describe("draw: agrees with the brute-force reference (SPEC rules 26-30)", () =>
       seen.add(keyOf(result.assignment));
     }
     expect(seen).toEqual(valid);
+  });
+
+  it("finds both mutual draws in a 10-person ring, and can reach both", () => {
+    const base = { participants: ids(10), exclusions: ringExclusions(10), mode: "mutual-pairs" as const };
+    const valid = new Set(allValidAssignments({ ...base, seed: "" }).map(keyOf));
+    expect(valid.size).toBe(2);
+    const seen = new Set<string>();
+    for (let i = 0; i < 400; i += 1) {
+      const result = draw({ ...base, seed: `mutual-ring-${i}` });
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(valid.has(keyOf(result.assignment))).toBe(true);
+      seen.add(keyOf(result.assignment));
+    }
+    expect(seen).toEqual(valid);
+  });
+
+  it("says mutual pairs are impossible in a 9-person ring, where one-way works", () => {
+    const input: DrawInput = {
+      participants: ids(9),
+      exclusions: ringExclusions(9),
+      mode: "mutual-pairs",
+      seed: "x",
+    };
+    expect(expectedFailure(input)).toEqual({ kind: "mutual-pairs-impossible" });
+    expect(draw(input)).toEqual({ ok: false, failure: { kind: "mutual-pairs-impossible" } });
+    const oneWay = draw({ ...input, mode: "one-way" });
+    expect(oneWay.ok).toBe(true);
+    if (oneWay.ok) expect(isValidAssignment({ ...input, mode: "one-way" }, oneWay.assignment)).toBe(true);
   });
 
   it("reports an impossible 10-person group as impossible", () => {

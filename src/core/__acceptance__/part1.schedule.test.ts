@@ -86,6 +86,7 @@ describe("canRedraw (SPEC rule 7)", () => {
 describe("canNudge (SPEC rule 8)", () => {
   it("allows one nudge a day", () => {
     expect(canNudge({ lastNudgedAt: null, now: NOW })).toBe(true);
+    expect(canNudge({ lastNudgedAt: null, now: 0 })).toBe(true);
     expect(canNudge({ lastNudgedAt: NOW - DAY, now: NOW })).toBe(true);
     expect(canNudge({ lastNudgedAt: NOW - DAY + 1, now: NOW })).toBe(false);
     expect(canNudge({ lastNudgedAt: NOW, now: NOW })).toBe(false);

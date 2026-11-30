@@ -11,7 +11,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test:unit": "vitest run tests",
     "test:acceptance": "vitest run src/core/__acceptance__",
     "test:acceptance:part1": "vitest run src/core/__acceptance__/part1",

@@ -108,13 +108,14 @@ either direction), mode (`"one-way"` or `"mutual-pairs"`), and a seed (any strin
 29. Mutual-pairs mode: everyone is in a mutual pair (A gives to B and B gives to A), except exactly one
     trio (A to B, B to C, C to A) when the count is odd.
 30. **Never a false failure.** If a valid draw exists, `draw` returns one. This is checked against a
-    brute-force reference for up to 8 people, plus fixed cases at 10.
+    brute-force reference for up to 8 people, plus fixed cases at 9 and 10 people (rings, where each
+    person may only draw a neighbour).
 31. The same input and seed always give the same draw.
 32. **Every valid draw is equally likely across seeds.** For up to 8 people this is checked two ways:
     each giver's possible recipients match the reference exactly, and the frequency of each whole draw
     over 20,000 seeds is within a total-variation distance of 0.06 of the uniform distribution. Above 8
-    people, every valid draw must remain possible (checked on a 10-person ring, whose four valid
-    draws must all appear within 400 seeds).
+    people, every valid draw must remain possible (checked on 10-person rings: the four one-way
+    draws and the two mutual draws must all appear within 400 seeds).
 33. Speed: for up to 100 people, when each person is in at most one exclusion (couples), `draw` returns
     in under 2 seconds.
 

@@ -14,8 +14,9 @@ describe("validateBudget (SPEC rules 1-3)", () => {
     expect(validateBudget({ min: 50, max: 20 })).toEqual(["min-above-max"]);
   });
 
-  it("reports a negative amount", () => {
+  it("reports a negative amount, at either end", () => {
     expect(validateBudget({ min: -5, max: 20 })).toEqual(["negative"]);
+    expect(validateBudget({ min: 0, max: -1 })).toEqual(["negative", "min-above-max"]);
   });
 
   it("reports cents", () => {
