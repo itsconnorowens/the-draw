@@ -15,27 +15,29 @@ import {
   type TapPair,
 } from "../../content/prompts";
 import type { SaveState } from "./actions/answers";
-import { Notice, buttonClass, inputClass } from "./ui";
+import { Notice, SectionHeading, buttonClass, linkButtonClass, textareaClass } from "./ui";
 
 type Save = (prev: SaveState, formData: FormData) => Promise<SaveState>;
 
 function Tap({ tap, chosen, notSureLabel }: { tap: TapPair; chosen?: TapChoice; notSureLabel: string }) {
   const name = `tap:${tap.id}`;
   const option = (value: TapChoice, label: string, look: string) => (
-    <label className={`cursor-pointer has-checked:bg-ink has-checked:text-paper has-focus-visible:ring-2 has-focus-visible:ring-ink/30 ${look}`}>
+    <label
+      className={`flex cursor-pointer items-center justify-center border-2 border-ink has-checked:bg-ink has-checked:text-card has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink ${look}`}
+    >
       <input type="radio" name={name} value={value} defaultChecked={chosen === value} className="sr-only" />
       {label}
     </label>
   );
   return (
-    <div role="radiogroup" aria-label={tap.stem} className="rounded-2xl border border-line bg-card p-4">
-      <p className="mb-3 font-semibold">{tap.stem}</p>
+    <div role="radiogroup" aria-label={tap.stem} className="surface rounded-2xl border-2 border-ink bg-card p-4 text-ink">
+      <p className="mb-3 font-bold">{tap.stem}</p>
       <div className="grid grid-cols-2 gap-2">
-        {option("a", tap.a, "rounded-xl border-[1.5px] border-ink px-3 py-2.5 text-center text-[15px] leading-snug")}
-        {option("b", tap.b, "rounded-xl border-[1.5px] border-ink px-3 py-2.5 text-center text-[15px] leading-snug")}
+        {option("a", tap.a, "min-h-12 rounded-xl px-3 py-2.5 text-center text-[15px] font-medium leading-snug")}
+        {option("b", tap.b, "min-h-12 rounded-xl px-3 py-2.5 text-center text-[15px] font-medium leading-snug")}
       </div>
-      <div className="mt-2">
-        {option("not-sure", notSureLabel, "inline-block rounded-full border border-line px-3 py-1 text-sm text-muted has-checked:border-ink")}
+      <div className="mt-2 flex">
+        {option("not-sure", notSureLabel, "min-h-11 rounded-full px-4 text-sm font-medium")}
       </div>
     </div>
   );
@@ -68,15 +70,15 @@ export function Questionnaire(props: {
 
   return (
     <form
-      className="space-y-9"
+      className="flex flex-col gap-9"
       onSubmit={(event) => {
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
         startTransition(() => save(formData));
       }}
     >
-      <section className="space-y-3">
-        <h2 className="font-serif text-2xl font-semibold">{QUESTIONNAIRE_COPY.tapsHeading}</h2>
+      <section className="flex flex-col gap-3">
+        <SectionHeading>{QUESTIONNAIRE_COPY.tapsHeading}</SectionHeading>
         <p className="text-muted">{QUESTIONNAIRE_COPY.tapsHelper}</p>
         {TAPS.map((tap) => (
           <Tap key={tap.id} tap={tap} chosen={taps[tap.id]} notSureLabel={NOT_SURE} />
@@ -86,25 +88,25 @@ export function Questionnaire(props: {
         ) : null}
       </section>
 
-      <section className="space-y-3">
+      <section className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between">
-          <h2 className="font-serif text-2xl font-semibold">{QUESTIONNAIRE_COPY.promptsHeading}</h2>
-          <p className="text-sm text-muted" aria-live="polite">
+          <SectionHeading>{QUESTIONNAIRE_COPY.promptsHeading}</SectionHeading>
+          <p className="text-sm font-bold text-muted" aria-live="polite">
             {picked.length} of {PROMPTS_TO_PICK} picked
           </p>
         </div>
         <p className="text-muted">{QUESTIONNAIRE_COPY.promptsHelper}</p>
         {PROMPTS.map((prompt) =>
           picked.includes(prompt.id) ? (
-            <div key={prompt.id} className="space-y-2 rounded-2xl border-[1.5px] border-ink bg-card p-4">
+            <div key={prompt.id} className="surface flex flex-col gap-2 rounded-2xl border-2 border-ink bg-chip p-4 text-ink">
               <div className="flex items-start justify-between gap-3">
-                <label htmlFor={`text-${prompt.id}`} className="font-semibold">
+                <label htmlFor={`text-${prompt.id}`} className="pt-2.5 font-bold">
                   {prompt.text}
                 </label>
                 <button
                   type="button"
                   onClick={() => setPicked((ids) => ids.filter((id) => id !== prompt.id))}
-                  className="shrink-0 text-sm text-muted underline underline-offset-2"
+                  className={`${linkButtonClass} shrink-0`}
                 >
                   Remove
                 </button>
@@ -116,7 +118,7 @@ export function Questionnaire(props: {
                 placeholder={prompt.placeholder}
                 maxLength={PROMPT_MAX_LENGTH}
                 rows={2}
-                className={`${inputClass} resize-none`}
+                className={textareaClass}
               />
             </div>
           ) : (
@@ -125,7 +127,7 @@ export function Questionnaire(props: {
               type="button"
               disabled={full}
               onClick={() => setPicked((ids) => (ids.length < PROMPTS_TO_PICK ? [...ids, prompt.id] : ids))}
-              className="block w-full rounded-2xl border border-line bg-card p-4 text-left font-semibold transition enabled:hover:border-ink disabled:opacity-40"
+              className="surface block min-h-12 w-full rounded-2xl border-2 border-ink bg-card p-4 text-left font-bold text-ink disabled:cursor-not-allowed disabled:opacity-45"
             >
               {prompt.text}
             </button>
@@ -133,14 +135,14 @@ export function Questionnaire(props: {
         )}
       </section>
 
-      <section className="space-y-3">
-        <h2 className="font-serif text-2xl font-semibold">{QUESTIONNAIRE_COPY.closingHeading}</h2>
+      <section className="flex flex-col gap-3">
+        <SectionHeading>{QUESTIONNAIRE_COPY.closingHeading}</SectionHeading>
         {[
           { field: PLEASE_NO, name: "pleaseNo", value: props.answers?.pleaseNo },
           { field: ONE_WISH, name: "oneWish", value: props.answers?.oneWish },
         ].map(({ field, name, value }) => (
-          <div key={name} className="space-y-2 rounded-2xl border border-line bg-card p-4">
-            <label htmlFor={name} className="block font-semibold">
+          <div key={name} className="surface flex flex-col gap-2 rounded-2xl border-2 border-ink bg-card p-4 text-ink">
+            <label htmlFor={name} className="block font-bold">
               {field.label}
             </label>
             <p className="text-sm text-muted">{field.helper}</p>
@@ -151,13 +153,13 @@ export function Questionnaire(props: {
               placeholder={field.placeholder}
               maxLength={field.maxLength}
               rows={2}
-              className={`${inputClass} resize-none`}
+              className={textareaClass}
             />
           </div>
         ))}
       </section>
 
-      <div className="space-y-3">
+      <div className="flex flex-col gap-3">
         {state ? <Notice tone={state.ok ? "info" : "warn"}>{state.message}</Notice> : null}
         <button type="submit" disabled={pending} className={buttonClass}>
           {pending ? "Saving…" : "Save my answers"}

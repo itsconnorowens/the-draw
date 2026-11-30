@@ -5,11 +5,13 @@ import { formatInstant } from "@/lib/time";
 import { vibePhrases } from "@/lib/vibe";
 import { GIVER_COPY, READING_THE_CLUES, promptText } from "../../content/clues";
 import { StuckButton, type StuckAction } from "./stuck-button";
-import { AnswerList, Card, Facts, Label, Notice, SectionHeading, Title } from "./ui";
+import { AnswerList, Card, Chips, Drawing, Facts, Label, Notice, Quote, SectionHeading } from "./ui";
 
 /**
  * A giver's page: who they drew and their clues. Renders only the core's giver view (CLAUDE.md rule
- * 5), plus the exchange's own settings, which say nothing about any person.
+ * 5), plus the exchange's own settings, which say nothing about any person. Laid out as the Direction C
+ * mock (2026-11-30): a cobalt band with the title and the present, then a white sheet. Render it in a
+ * cobalt, flush `Shell`.
  */
 export function GiverPanel(props: {
   view: GiverView;
@@ -29,80 +31,85 @@ export function GiverPanel(props: {
   if (settings.receiptAsk) rules.push(["Gift receipt", GIVER_COPY.receipt]);
 
   return (
-    <div className="space-y-7">
-      {props.banner}
-      <Title kicker={view.exchangeName}>{GIVER_COPY.heading(name)}</Title>
+    <>
+      {props.banner ? <div className="mb-5">{props.banner}</div> : null}
+      <header className="relative flex flex-col gap-2.5 pb-[60px]">
+        <p className="text-xs font-bold uppercase tracking-[0.12em] text-cobalt-soft">{view.exchangeName}</p>
+        <h1 className="max-w-[230px] font-display text-[38px] font-bold leading-[1.05] tracking-[-0.015em]">
+          {GIVER_COPY.heading(name)}
+        </h1>
+        <Drawing name="present" className="absolute -right-2 top-1 w-[118px] rotate-[7deg]" />
+      </header>
 
-      {view.recipientAnswered ? (
-        <>
-          {vibe.length > 0 ? (
-            <Card className="space-y-1.5">
-              <Label>{GIVER_COPY.vibeLabel}</Label>
-              <p className="text-[17px] leading-relaxed">{vibe.join(" · ")}</p>
-            </Card>
-          ) : null}
-          <section className="space-y-2">
-            <Label>{GIVER_COPY.answersLabel}</Label>
-            <AnswerList
-              items={view.prompts.map((p) => ({ key: p.promptId, question: promptText(p.promptId), answer: p.text }))}
-            />
-          </section>
-        </>
-      ) : (
-        <Notice>{GIVER_COPY.noAnswers(name)}</Notice>
-      )}
-
-      {view.pleaseNo !== "" ? (
-        <Card className="space-y-1.5 border-accent/40">
-          <Label>{GIVER_COPY.pleaseNoLabel}</Label>
-          <p className="whitespace-pre-line text-[17px] leading-relaxed">{view.pleaseNo}</p>
-        </Card>
-      ) : null}
-
-      <section className="space-y-2">
-        <Label>{GIVER_COPY.rulesLabel}</Label>
-        <Facts items={rules} />
-      </section>
-
-      <section className="space-y-3">
-        <SectionHeading>{READING_THE_CLUES.heading}</SectionHeading>
-        <p className="text-[17px] leading-relaxed">{READING_THE_CLUES.intro}</p>
-        <ol className="space-y-3">
-          {READING_THE_CLUES.examples.map((ex, i) => (
-            <li key={ex.promptId}>
-              <Card className="space-y-2.5">
-                <p className="font-semibold">
-                  {i + 1}. {ex.move}
-                </p>
-                <div className="border-l-2 border-line pl-3">
-                  <p className="text-sm text-muted">{promptText(ex.promptId)}</p>
-                  <p className="mt-0.5 italic">“{ex.answer}”</p>
-                </div>
-                <p className="leading-relaxed">{ex.reading}</p>
-                <p className="leading-relaxed text-muted">{ex.ideas}</p>
-              </Card>
-            </li>
-          ))}
-        </ol>
-        <p className="leading-relaxed text-muted">{READING_THE_CLUES.tip}</p>
-      </section>
-
-      <section className="space-y-3">
-        <SectionHeading>{GIVER_COPY.stuck.heading}</SectionHeading>
-        {view.oneWish === null ? (
+      <div className="surface -mx-[22px] flex flex-1 flex-col gap-[30px] rounded-t-[28px] bg-card px-[22px] pb-12 pt-7 text-ink">
+        {view.recipientAnswered ? (
           <>
-            <p className="leading-relaxed text-muted">{GIVER_COPY.stuck.helper}</p>
-            {props.stuck ? <StuckButton action={props.stuck} /> : null}
+            {vibe.length > 0 ? (
+              <section className="flex flex-col gap-3">
+                <Label>{GIVER_COPY.vibeLabel}</Label>
+                <Chips items={vibe} />
+              </section>
+            ) : null}
+            <section className="flex flex-col gap-3">
+              <Label>{GIVER_COPY.answersLabel}</Label>
+              <AnswerList
+                items={view.prompts.map((p) => ({ key: p.promptId, question: promptText(p.promptId), answer: p.text }))}
+              />
+            </section>
           </>
-        ) : view.oneWish === "" ? (
-          <Notice>{GIVER_COPY.stuck.blank(name)}</Notice>
         ) : (
-          <Card className="space-y-1.5">
-            <Label>{GIVER_COPY.stuck.revealedLabel(name)}</Label>
-            <p className="font-serif text-xl leading-snug">{view.oneWish}</p>
-          </Card>
+          <Notice>{GIVER_COPY.noAnswers(name)}</Notice>
         )}
-      </section>
-    </div>
+
+        {view.pleaseNo !== "" ? (
+          <section className="flex flex-col gap-1.5 rounded-2xl border-2 border-ink bg-marigold p-4">
+            <p className="text-xs font-bold uppercase tracking-[0.12em]">{GIVER_COPY.pleaseNoLabel}</p>
+            <p className="whitespace-pre-line text-[19px] leading-[1.4]">{view.pleaseNo}</p>
+          </section>
+        ) : null}
+
+        <section className="flex flex-col gap-3">
+          <Label>{GIVER_COPY.rulesLabel}</Label>
+          <Facts items={rules} />
+        </section>
+
+        <section className="flex flex-col gap-3.5">
+          <SectionHeading>{READING_THE_CLUES.heading}</SectionHeading>
+          <p className="text-base leading-normal">{READING_THE_CLUES.intro}</p>
+          <ol className="flex flex-col gap-3.5">
+            {READING_THE_CLUES.examples.map((ex, i) => (
+              <li key={ex.promptId}>
+                <Card className="flex flex-col gap-2.5">
+                  <p className="text-base font-bold">
+                    {i + 1}. {ex.move}
+                  </p>
+                  <Quote question={promptText(ex.promptId)} answer={ex.answer} />
+                  <p className="text-[15px] leading-normal">{ex.reading}</p>
+                  <p className="text-[15px] leading-normal text-muted">{ex.ideas}</p>
+                </Card>
+              </li>
+            ))}
+          </ol>
+          <p className="text-[15px] leading-normal text-muted">{READING_THE_CLUES.tip}</p>
+        </section>
+
+        <section className="flex flex-col gap-3">
+          <SectionHeading size="md">{GIVER_COPY.stuck.heading}</SectionHeading>
+          {view.oneWish === null ? (
+            <>
+              <p className="text-[15px] leading-normal text-muted">{GIVER_COPY.stuck.helper}</p>
+              {props.stuck ? <StuckButton action={props.stuck} /> : null}
+            </>
+          ) : view.oneWish === "" ? (
+            <Notice>{GIVER_COPY.stuck.blank(name)}</Notice>
+          ) : (
+            <Card className="flex flex-col gap-1.5 bg-chip">
+              <Label>{GIVER_COPY.stuck.revealedLabel(name)}</Label>
+              <p className="text-[19px] font-bold leading-[1.4]">{view.oneWish}</p>
+            </Card>
+          )}
+        </section>
+      </div>
+    </>
   );
 }

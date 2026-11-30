@@ -12,7 +12,7 @@ export function JoinForm({ code, closed = false }: { code: string; closed?: bool
   const [state, action, pending] = useActionState<JoinState, FormData>(join.bind(null, code), null);
   const errors = state?.errors ?? {};
   return (
-    <form action={action} className="space-y-5" noValidate>
+    <form action={action} className="flex flex-col gap-[18px]" noValidate>
       {state?.message ? <Notice tone={state.tone}>{state.message}</Notice> : null}
       {closed ? null : (
         <Field label="Your name" htmlFor="name" helper="As the group knows you." error={errors.name}>
@@ -27,7 +27,7 @@ export function JoinForm({ code, closed = false }: { code: string; closed?: bool
       >
         <input id="email" name="email" type="email" autoComplete="email" defaultValue={state?.values?.email} className={inputClass} />
       </Field>
-      <button type="submit" disabled={pending} className={buttonClass}>
+      <button type="submit" disabled={pending} className={`${buttonClass} mt-1.5`}>
         {closed ? (pending ? "Sending…" : "Email me my link") : pending ? "Joining…" : "Join"}
       </button>
     </form>

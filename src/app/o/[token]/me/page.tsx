@@ -12,12 +12,17 @@ export const metadata: Metadata = { title: "Your page" };
 
 /** The organizer's own questionnaire, opened from their organizer link when they take part. */
 export default function OrganizerOwnPage({ params }: PageProps<"/o/[token]/me">) {
+  // The page picks its own field colour (marigold before the draw, cobalt after), so the Shell is inside.
   return (
-    <Shell>
-      <Suspense fallback={<Loading />}>
-        <Own params={params} />
-      </Suspense>
-    </Shell>
+    <Suspense
+      fallback={
+        <Shell>
+          <Loading />
+        </Shell>
+      }
+    >
+      <Own params={params} />
+    </Suspense>
   );
 }
 
@@ -37,7 +42,7 @@ async function Own({ params }: Pick<PageProps<"/o/[token]/me">, "params">) {
       participantId={ownId}
       credential={{ kind: "organizer", token }}
       banner={
-        <Link href={`/o/${token}`} className="text-sm font-medium text-muted underline underline-offset-4">
+        <Link href={`/o/${token}`} className="inline-flex min-h-11 items-center text-sm font-bold underline decoration-2 underline-offset-4">
           Back to the organizer page
         </Link>
       }

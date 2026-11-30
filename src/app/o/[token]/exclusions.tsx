@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { DRAW_COPY } from "../../../../content/clues";
 import type { OrganizeState } from "../../actions/organize";
 import { ActionButton, type SimpleAction } from "../../confirm-button";
-import { Card, Label, Notice, SectionHeading, inputClass, secondaryButtonClass } from "../../ui";
+import { Card, ErrorText, Label, Notice, SectionHeading, inputClass, secondaryButtonClass } from "../../ui";
 
 export interface PairRow {
   readonly key: string;
@@ -35,22 +35,24 @@ export function ExclusionsCard(props: {
     </option>
   ));
   return (
-    <section className="space-y-3">
+    <section className="flex flex-col gap-3">
       <SectionHeading>{DRAW_COPY.exclusionsHeading}</SectionHeading>
-      <p className="leading-relaxed text-muted">{DRAW_COPY.exclusionsHelper}</p>
+      <p className="leading-normal text-muted">{DRAW_COPY.exclusionsHelper}</p>
       {props.pairs.length > 0 ? (
-        <ul className="divide-y divide-line rounded-2xl border border-line bg-card px-4">
+        <ul className="surface divide-y-2 divide-dashed divide-dash rounded-2xl border-2 border-ink bg-card px-4 text-ink">
           {props.pairs.map((pair) => (
-            <li key={pair.key} className="flex items-center justify-between gap-3 py-3">
-              <span className="min-w-0">{pair.label}</span>
-              <ActionButton action={pair.remove} label="Remove" look="link" />
+            <li key={pair.key} className="flex items-center justify-between gap-3 py-1.5">
+              <span className="min-w-0 font-medium">{pair.label}</span>
+              <div className="shrink-0">
+                <ActionButton action={pair.remove} label="Remove" look="link" />
+              </div>
             </li>
           ))}
         </ul>
       ) : null}
       {props.people.length >= 2 ? (
         <Card>
-          <form action={run} className="space-y-3">
+          <form action={run} className="flex flex-col gap-3">
             <Label>Add a pair</Label>
             <select name="a" aria-label="First person" defaultValue="" className={inputClass}>
               <option value="" disabled>
@@ -67,11 +69,7 @@ export function ExclusionsCard(props: {
             <button type="submit" disabled={pending} className={secondaryButtonClass}>
               {pending ? "Adding…" : "Add this pair"}
             </button>
-            {state?.message ? (
-              <p role="alert" className="text-sm font-medium text-accent">
-                {state.message}
-              </p>
-            ) : null}
+            {state?.message ? <ErrorText>{state.message}</ErrorText> : null}
           </form>
         </Card>
       ) : null}

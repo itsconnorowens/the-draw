@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Geist } from "next/font/google";
+import { Corben, Figtree } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
+// Direction C: Corben for the wordmark, titles and headings; Figtree for everything else.
+const corben = Corben({ variable: "--font-corben", weight: "700", subsets: ["latin"] });
+const figtree = Figtree({ variable: "--font-figtree", weight: ["400", "500", "700"], subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: "The Draw", template: "%s · The Draw" },
@@ -12,11 +13,12 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
-export const viewport: Viewport = { themeColor: "#f7f2ea" };
+// Marigold, the entry screens' field colour.
+export const viewport: Viewport = { themeColor: "#f4b42a" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${fraunces.variable} h-full antialiased`}>
+    <html lang="en" className={`${corben.variable} ${figtree.variable} h-full antialiased`}>
       <body className="min-h-full">{children}</body>
     </html>
   );

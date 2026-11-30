@@ -1,19 +1,60 @@
 @import "tailwindcss";
 
-/* The warm paper look from the deck preview Connor approved (2026-11-29). Light only, nothing seasonal. */
+/*
+ * Direction C, "illustrated warmth" (Connor approved the mocks, 2026-11-30; it replaces the warm-paper
+ * look). One bold field colour per screen: marigold for the entry screens, cobalt for the draw. Ink lines
+ * on white cards, no shadows except the one primary button's offset shadow. No gradients, emoji,
+ * sparkles, seasonal motifs or coloured left borders.
+ */
 @theme {
-  --color-paper: #f7f2ea;
+  --color-marigold: #f4b42a;
+  --color-cobalt: #2443c6;
+  --color-ink: #1a1712;
   --color-card: #ffffff;
-  --color-ink: #1f1b16;
-  --color-muted: #6f665b;
-  --color-faint: #a39a8e;
-  --color-line: #e3d9ca;
-  --color-accent: #b23a2b;
+  /* Tints: vibe chips (and warnings), quote boxes, dashed dividers. */
+  --color-chip: #fce6ae;
+  --color-quote: #eef1fd;
+  --color-quote-label: #4c5266;
+  --color-dash: #d9d2c3;
+  --color-cobalt-soft: #dce2fb;
+  --color-cobalt-pale: #eef1fd;
+  /* Placeholder text in white inputs. */
+  --color-faint: #857c70;
 }
 
+/*
+ * Secondary text depends on what it sits on, so `text-muted` reads a variable each surface sets:
+ * #5E574C on white, #3F3416 on marigold, #DCE2FB on cobalt (all 4.5:1 or better). The primary button's
+ * offset shadow is ink on light backgrounds and marigold on cobalt.
+ */
 @theme inline {
-  --font-sans: var(--font-geist-sans), -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --font-serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --color-muted: var(--tone-muted);
+  --color-shadow: var(--tone-shadow);
+  --font-sans: var(--font-figtree), "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-corben), "Cooper Black", Georgia, serif;
+}
+
+:root {
+  --tone-muted: #5e574c;
+  --tone-shadow: #1a1712;
+  --tone-focus: #1a1712;
+}
+
+.field-marigold {
+  --tone-muted: #3f3416;
+}
+
+.field-cobalt {
+  --tone-muted: #dce2fb;
+  --tone-shadow: #f4b42a;
+  --tone-focus: #ffffff;
+}
+
+/* White cards and sheets, wherever they sit. */
+.surface {
+  --tone-muted: #5e574c;
+  --tone-shadow: #1a1712;
+  --tone-focus: #1a1712;
 }
 
 html {
@@ -22,7 +63,13 @@ html {
 }
 
 body {
-  background: var(--color-paper);
+  background: var(--color-marigold);
   color: var(--color-ink);
   font-family: var(--font-sans);
+}
+
+/* A visible focus ring everywhere: a 2px outline with an offset, ink on light and white on cobalt. */
+:focus-visible {
+  outline: 2px solid var(--tone-focus);
+  outline-offset: 2px;
 }

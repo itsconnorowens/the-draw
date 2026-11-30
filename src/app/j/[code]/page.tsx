@@ -7,7 +7,7 @@ import { loadExchangeByJoinCode } from "@/lib/exchange";
 import { budgetLabel } from "@/lib/labels";
 import { formatInstant } from "@/lib/time";
 import { JoinForm } from "./join-form";
-import { Facts, Loading, Notice, Shell, Title } from "../../ui";
+import { Drawing, Facts, Loading, Notice, Shell, Title } from "../../ui";
 
 export const metadata: Metadata = { title: "Join" };
 
@@ -30,9 +30,14 @@ async function Join({ params }: { params: PageProps<"/j/[code]">["params"] }) {
   const open = canJoin(exchange);
 
   return (
-    <div className="space-y-6">
-      <Title kicker="You're invited">{settings.name}</Title>
-      <p className="text-[17px] leading-relaxed">
+    <div className="flex flex-col gap-[22px]">
+      <Title
+        kicker="You're invited"
+        art={<Drawing name="tag" className="absolute -right-[30px] -top-[18px] w-[132px] rotate-[9deg]" />}
+      >
+        {settings.name}
+      </Title>
+      <p className="text-[17px] leading-normal">
         A gift exchange with no wishlists. You answer a few quick questions, and whoever draws your name gets
         some good clues.
       </p>
