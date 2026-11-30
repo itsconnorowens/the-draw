@@ -1,8 +1,9 @@
 import "server-only";
 import { asc, eq } from "drizzle-orm";
-import type { Budget, Exchange, ParticipantId } from "@/core/contract";
+import type { Budget, DrawMode, Exchange, ParticipantId } from "@/core/contract";
 import { db } from "@/db/client";
-import { exchanges, linkTokens, participants, type HouseRule, type LinkKind } from "@/db/schema";
+import { exchanges, exclusions, linkTokens, participants, type HouseRule, type LinkKind } from "@/db/schema";
+import { toCoreExchange } from "./core-exchange";
 import { hashToken, newToken } from "./tokens";
 
 /** The exchange's own settings that are not about any person, so pages may use them directly. */
@@ -17,6 +18,9 @@ export interface ExchangeSettings {
   readonly timeZone: string;
   readonly houseRule: HouseRule;
   readonly receiptAsk: boolean;
+  /** When names were drawn, or null. Who drew whom stays in the core's `Exchange`. */
+  readonly drawnAt: number | null;
+  readonly drawMode: DrawMode | null;
 }
 
 export interface Loaded {
@@ -50,33 +54,15 @@ export async function mintLink(kind: LinkKind, exchangeId: string, participantId
 export async function loadExchange(exchangeId: string): Promise<Loaded | null> {
   const [row] = await db().select().from(exchanges).where(eq(exchanges.id, exchangeId)).limit(1);
   if (!row) return null;
-  const people = await db()
-    .select()
-    .from(participants)
-    .where(eq(participants.exchangeId, exchangeId))
-    .orderBy(asc(participants.seq));
-  const exchange: Exchange = {
-    name: row.name,
-    organizerEmail: row.organizerEmail,
-    organizerParticipantId: row.organizerParticipantId,
-    partyAt: row.partyAt.getTime(),
-    drawAt: row.drawAt.getTime(),
-    budget: { min: row.budgetMin, max: row.budgetMax },
-    participants: people.map((p) => ({
-      id: p.id,
-      name: p.name,
-      email: p.email,
-      answers: p.answers ?? null,
-      firstCompletedAt: p.firstCompletedAt?.getTime() ?? null,
-      lastNudgedAt: p.lastNudgedAt?.getTime() ?? null,
-    })),
-    // The draw, the reveal and the keep check arrive in Waves 2 and 3.
-    exclusions: [],
-    assignment: null,
-    revealOpened: {},
-    stuck: {},
-    keepCheck: {},
-  };
+  const [people, pairs] = await Promise.all([
+    db().select().from(participants).where(eq(participants.exchangeId, exchangeId)).orderBy(asc(participants.seq)),
+    db()
+      .select({ a: exclusions.a, b: exclusions.b })
+      .from(exclusions)
+      .where(eq(exclusions.exchangeId, exchangeId))
+      .orderBy(asc(exclusions.createdAt)),
+  ]);
+  const exchange: Exchange = toCoreExchange(row, people, pairs);
   return {
     exchange,
     settings: {
@@ -90,6 +76,8 @@ export async function loadExchange(exchangeId: string): Promise<Loaded | null> {
       timeZone: row.timeZone,
       houseRule: row.houseRule,
       receiptAsk: row.receiptAsk,
+      drawnAt: row.drawnAt?.getTime() ?? null,
+      drawMode: row.drawMode ?? null,
     },
   };
 }

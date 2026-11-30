@@ -2,12 +2,12 @@
  * The Draw's tables. Pages never render these rows directly: `src/lib/exchange.ts` turns them into the
  * core's `Exchange`, and pages show people only through the core's views (CLAUDE.md rule 5).
  */
-import { boolean, index, integer, jsonb, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
-import type { Answers } from "../core/contract";
+import { boolean, index, integer, jsonb, pgTable, primaryKey, text, timestamp, unique } from "drizzle-orm/pg-core";
+import type { Answers, Assignment, DrawMode } from "../core/contract";
 
 export type HouseRule = "sincere" | "each-person-says" | "gag-welcome";
 export type LinkKind = "participant" | "organizer";
-export type EmailKind = "organizer-links" | "join" | "link-again" | "nudge";
+export type EmailKind = "organizer-links" | "join" | "link-again" | "nudge" | "reveal" | "reminder";
 /**
  * `pending` holds a send's place under the daily cap until Resend answers. `uncertain` means the
  * request failed in flight (a timeout, a dropped connection), so the email may have gone: it still
@@ -33,6 +33,12 @@ export const exchanges = pgTable("exchanges", {
   /** The public join link's code (`/j/<code>`), shared in the group chat. */
   joinCode: text("join_code").notNull().unique(),
   createdAt: instant("created_at").notNull().defaultNow(),
+  /** The draw, all null until the organizer presses Draw. A redraw replaces all four. */
+  drawMode: text("draw_mode").$type<DrawMode>(),
+  drawSeed: text("draw_seed"),
+  drawnAt: instant("drawn_at"),
+  /** giver id -> recipient id. Pages never read it: only the core's giver view does. */
+  assignment: jsonb("assignment").$type<Assignment>(),
 });
 
 export const participants = pgTable(
@@ -54,6 +60,14 @@ export const participants = pgTable(
     /** When a "send my link again" email last went, to hold re-sends to one an hour. */
     lastLinkSentAt: instant("last_link_sent_at"),
     joinedAt: instant("joined_at").notNull().defaultNow(),
+    /** When they tapped "Show me who I drew" (Connor's tap-to-reveal, 2026-11-30). Locks redraws. */
+    revealOpenedAt: instant("reveal_opened_at"),
+    /** Their first "I'm stuck" tap as a giver; every tap is in `stuck_taps`. */
+    stuckAt: instant("stuck_at"),
+    /** When their "Your draw is ready" email went (or may have). Null means it still needs sending. */
+    revealSentAt: instant("reveal_sent_at"),
+    /** When their gift-receipt and budget reminder went, or was claimed for sending. */
+    reminderSentAt: instant("reminder_sent_at"),
   },
   (t) => [unique("participants_exchange_email").on(t.exchangeId, t.email), index("participants_exchange").on(t.exchangeId)],
 );
@@ -72,6 +86,40 @@ export const linkTokens = pgTable("link_tokens", {
   participantId: text("participant_id").references(() => participants.id, { onDelete: "cascade" }),
   createdAt: instant("created_at").notNull().defaultNow(),
 });
+
+/** Pairs who must never draw each other, either way. Stored once per pair, smaller id in `a`. */
+export const exclusions = pgTable(
+  "exclusions",
+  {
+    exchangeId: text("exchange_id")
+      .notNull()
+      .references(() => exchanges.id, { onDelete: "cascade" }),
+    a: text("a")
+      .notNull()
+      .references(() => participants.id, { onDelete: "cascade" }),
+    b: text("b")
+      .notNull()
+      .references(() => participants.id, { onDelete: "cascade" }),
+    createdAt: instant("created_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.exchangeId, t.a, t.b] })],
+);
+
+/** Every "I'm stuck" tap (roadmap Wave 3 readout: the stuck rate). */
+export const stuckTaps = pgTable(
+  "stuck_taps",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    exchangeId: text("exchange_id")
+      .notNull()
+      .references(() => exchanges.id, { onDelete: "cascade" }),
+    participantId: text("participant_id")
+      .notNull()
+      .references(() => participants.id, { onDelete: "cascade" }),
+    tappedAt: instant("tapped_at").notNull().defaultNow(),
+  },
+  (t) => [index("stuck_taps_exchange").on(t.exchangeId)],
+);
 
 /** The nudge log (roadmap Wave 3 readout: nudge counts beside completion). */
 export const nudges = pgTable(
