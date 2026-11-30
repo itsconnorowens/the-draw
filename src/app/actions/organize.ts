@@ -1,9 +1,15 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { canDraw, canRedraw, draw } from "@/core";
+import type { DrawMode } from "@/core/contract";
 import { sqlClient } from "@/db/client";
-import { resolveLink } from "@/lib/exchange";
+import { commitDraw, commitRedraw, type DrawToStore } from "@/lib/drawing";
+import { drawProblem } from "@/lib/draw-words";
+import { loadExchange, resolveLink, type Loaded } from "@/lib/exchange";
+import { sendReveals } from "@/lib/reveals";
 import { addExclusion, removeExclusion, removeParticipant } from "@/lib/roster";
+import { newToken } from "@/lib/tokens";
 
 export type OrganizeState = { message: string } | null;
 
@@ -36,6 +42,78 @@ export async function removePair(token: string, a: string, b: string): Promise<O
   if (result === "drawn") return { message: LOCKED };
   refresh();
   return null;
+}
+
+/** The core's draw over the exchange as loaded, with a fresh random seed. */
+function computeDraw(
+  loaded: Loaded,
+  mode: DrawMode,
+  now: number,
+): { ok: false; problem: string } | { ok: true; store: DrawToStore } {
+  const seed = newToken();
+  const participantIds = loaded.exchange.participants.map((p) => p.id);
+  const result = draw({ participants: participantIds, exclusions: loaded.exchange.exclusions, mode, seed });
+  if (!result.ok) {
+    const names = Object.fromEntries(loaded.exchange.participants.map((p) => [p.id, p.name]));
+    return { ok: false, problem: drawProblem(result.failure, names) };
+  }
+  return {
+    ok: true,
+    store: { participantIds, exclusions: loaded.exchange.exclusions, mode, seed, assignment: result.assignment, drawnAt: now },
+  };
+}
+
+const CHANGED = "Someone joined or left, or a pair changed, while you were drawing. Check the list and try again.";
+
+function sentMessage({ sent, notSent }: { sent: number; notSent: number }): string | null {
+  if (notSent === 0) return null;
+  return `${sent === 1 ? "1 email went" : `${sent} emails went`}, but ${notSent === 1 ? "1 didn't" : `${notSent} didn't`}. Try again later with the button below.`;
+}
+
+/** Draws names, stores the draw and its seed, and emails everyone "Your draw is ready". */
+export async function drawNames(token: string, _prev: OrganizeState, formData: FormData): Promise<OrganizeState> {
+  const exchangeId = await organizerExchangeId(token);
+  const loaded = exchangeId ? await loadExchange(exchangeId) : null;
+  if (!loaded) return { message: "This link doesn't work anymore." };
+  const now = Date.now();
+  if (!canDraw({ now, partyAt: loaded.exchange.partyAt, drawn: loaded.exchange.assignment !== null })) {
+    return { message: loaded.exchange.assignment ? "Names are already drawn." : "The party has started, so it's too late to draw names." };
+  }
+  const mode: DrawMode = formData.get("mode") === "mutual-pairs" ? "mutual-pairs" : "one-way";
+  const computed = computeDraw(loaded, mode, now);
+  if (!computed.ok) return { message: computed.problem };
+  const committed = await commitDraw(sqlClient(), loaded.settings.id, computed.store);
+  if (committed === "drawn") return { message: "Names are already drawn." };
+  if (committed === "changed") return { message: CHANGED };
+  const outcome = await sendReveals(loaded.settings, now);
+  refresh();
+  return outcome.notSent > 0 ? { message: sentMessage(outcome) ?? "" } : null;
+}
+
+/** Draws again, with a new seed and the same mode, while nobody has opened their reveal. No emails. */
+export async function redraw(token: string): Promise<OrganizeState> {
+  const exchangeId = await organizerExchangeId(token);
+  const loaded = exchangeId ? await loadExchange(exchangeId) : null;
+  if (!loaded) return { message: "This link doesn't work anymore." };
+  if (!canRedraw(loaded.exchange)) return { message: "Someone has opened their draw, so it can't be redrawn now." };
+  const computed = computeDraw(loaded, loaded.settings.drawMode ?? "one-way", loaded.settings.drawnAt ?? Date.now());
+  if (!computed.ok) return { message: computed.problem };
+  const committed = await commitRedraw(sqlClient(), loaded.settings.id, computed.store);
+  if (committed === "locked") return { message: "Someone has opened their draw, so it can't be redrawn now." };
+  if (committed === "changed") return { message: CHANGED };
+  refresh();
+  return null;
+}
+
+/** Sends the "Your draw is ready" emails that didn't go the first time. */
+export async function resendReveals(token: string): Promise<OrganizeState> {
+  const exchangeId = await organizerExchangeId(token);
+  const loaded = exchangeId ? await loadExchange(exchangeId) : null;
+  if (!loaded) return { message: "This link doesn't work anymore." };
+  if (loaded.settings.drawnAt === null) return { message: "Names haven't been drawn yet." };
+  const outcome = await sendReveals(loaded.settings, loaded.settings.drawnAt);
+  refresh();
+  return outcome.notSent > 0 ? { message: sentMessage(outcome) ?? "" } : null;
 }
 
 /** Remove someone before the draw (Connor's choice, 2026-11-30). */
