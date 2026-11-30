@@ -46,7 +46,10 @@ async function Join({ params }: { params: PageProps<"/j/[code]">["params"] }) {
       {open ? (
         <JoinForm code={code} />
       ) : (
-        <Notice>Names have been drawn, so joining is closed. Ask the organizer if you think you should be in.</Notice>
+        <>
+          <Notice>Names have been drawn, so joining is closed. Ask the organizer if you think you should be in.</Notice>
+          <JoinForm code={code} closed />
+        </>
       )}
     </div>
   );

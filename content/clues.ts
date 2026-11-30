@@ -65,6 +65,29 @@ export const READING_THE_CLUES = {
   tip: "Before you buy, check their Please no line. Then go with the clue you can most easily picture them enjoying.",
 } as const;
 
+/** The organizer's draw screens. "How the draw works" is the roadmap's own three lines (Wave 2 item 3). */
+export const DRAW_COPY = {
+  howHeading: "How the draw works",
+  how: [
+    "Everyone gives once and gets once.",
+    "The people you marked never draw each other.",
+    "Nobody sees who drew whom, not even you.",
+  ],
+  modes: {
+    "one-way": { label: "Everyone draws someone", helper: "Two people may happen to draw each other." },
+    "mutual-pairs": {
+      label: "Swap in pairs",
+      helper: "People give to each other in pairs, with one group of three if the count is odd.",
+    },
+  },
+  button: "Draw names",
+  confirm: "Draw names now? Joining and answering close, and everyone gets an email saying their draw is ready.",
+  confirmButton: "Yes, draw names",
+  exclusionsHeading: "Who can't draw each other",
+  exclusionsHelper: "Partners, housemates, anyone who'd rather not. A pair works both ways.",
+  works: "The draw works with these rules.",
+} as const;
+
 /** The tap-to-reveal gate (Connor's choice, 2026-11-30): the tap is what counts as opened. */
 export const REVEAL_COPY = {
   heading: "Your draw is ready",
