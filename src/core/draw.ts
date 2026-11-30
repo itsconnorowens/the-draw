@@ -3,7 +3,8 @@ import type { Assignment, DrawFailure, DrawInput, DrawResult, ParticipantId } fr
 /**
  * SPEC.md rules 21-33.
  * Up to 12 people, the draw is an exact uniform choice among the valid assignments.
- * Above that, it is a deterministic perfect matching (the speed case is a hundred people).
+ * Above that, the seed still picks the draw. One-way shuffles the matching and mutual
+ * pairs shuffle the search, so different seeds take different valid draws.
  */
 const EXACT_UP_TO = 12;
 
@@ -14,7 +15,7 @@ export function draw(input: DrawInput): DrawResult {
   const people = input.participants;
   const allowed = allowedMatrix(people, input.exclusions);
   if (people.length <= EXACT_UP_TO) return exactDraw(people, allowed, input.mode, input.seed);
-  return largeDraw(people, allowed, input.mode);
+  return largeDraw(people, allowed, input.mode, input.seed);
 }
 
 function earlyFailure(input: DrawInput): DrawFailure | null {
@@ -90,10 +91,23 @@ function largeDraw(
   people: readonly ParticipantId[],
   allowed: boolean[][],
   mode: DrawInput["mode"],
+  seed: string,
 ): DrawResult {
-  const perm = mode === "mutual-pairs" ? firstEvenPairs(allowed) : firstMatching(allowed);
-  if (perm === null) return { ok: false, failure: missingKind(allowed, mode) };
+  const rng = rngFrom(seed);
+  const perm = mode === "mutual-pairs" ? sampleMutual(allowed, rng) : sampleOneWay(allowed, rng);
+  if (perm === null) return { ok: false, failure: largeFailure(allowed, mode) };
   return { ok: true, assignment: assignmentFrom(people, perm) };
+}
+
+/**
+ * One-way still exists, so a mutual failure is "mutual-pairs-impossible" rather than "impossible".
+ * The existence check is a fixed seed: the failure kind does not depend on the caller's seed.
+ */
+function largeFailure(allowed: boolean[][], mode: DrawInput["mode"]): DrawFailure {
+  if (mode === "mutual-pairs" && sampleOneWay(allowed, rngFrom("matching")) !== null) {
+    return { kind: "mutual-pairs-impossible" };
+  }
+  return { kind: "impossible" };
 }
 
 function missingKind(allowed: boolean[][], mode: DrawInput["mode"]): DrawFailure {
@@ -210,14 +224,28 @@ function mutualPermutations(allowed: boolean[][]): number[][] {
   return found;
 }
 
-/** Bipartite matching: a one-way draw, which may contain cycles of any length above 1. */
-function firstMatching(allowed: boolean[][]): number[] | null {
+/**
+ * A seeded perfect matching. Givers and their recipient lists are shuffled, then
+ * augmenting paths fill any hole the shuffle left, so every valid one-way draw can come up.
+ */
+function sampleOneWay(allowed: boolean[][], rng: Rng): number[] | null {
   const n = allowed.length;
+  const order: number[][] = [];
+  for (let giver = 0; giver < n; giver += 1) {
+    const prefs: number[] = [];
+    for (let recipient = 0; recipient < n; recipient += 1) {
+      if (allowed[giver][recipient]) prefs.push(recipient);
+    }
+    shuffle(prefs, rng);
+    order.push(prefs);
+  }
   const giverOf = new Array<number>(n).fill(-1);
   const seen = new Array<boolean>(n).fill(false);
   const visit = (giver: number): boolean => {
-    for (let recipient = 0; recipient < n; recipient += 1) {
-      if (!allowed[giver][recipient] || seen[recipient]) continue;
+    const prefs = order[giver];
+    for (let k = 0; k < prefs.length; k += 1) {
+      const recipient = prefs[k];
+      if (seen[recipient]) continue;
       seen[recipient] = true;
       const previous = giverOf[recipient];
       if (previous === -1 || visit(previous)) {
@@ -227,28 +255,80 @@ function firstMatching(allowed: boolean[][]): number[] | null {
     }
     return false;
   };
-  for (let giver = 0; giver < n; giver += 1) {
+  const givers: number[] = [];
+  for (let giver = 0; giver < n; giver += 1) givers.push(giver);
+  shuffle(givers, rng);
+  for (let i = 0; i < givers.length; i += 1) {
     seen.fill(false);
-    if (!visit(giver)) return null;
+    if (!visit(givers[i])) return null;
   }
-  const perm: number[] = [];
-  for (let giver = 0; giver < n; giver += 1) perm.push(-1);
+  const perm = new Array<number>(n).fill(-1);
   for (let recipient = 0; recipient < n; recipient += 1) perm[giverOf[recipient]] = recipient;
   return perm;
 }
 
-/** First perfect pairing in index order. The hundred-person couple case resolves on the first pass. */
-function firstEvenPairs(allowed: boolean[][]): number[] | null {
+/**
+ * Mutual pairs: a perfect pairing, plus one 3-cycle when the count is odd.
+ * Partner order follows the seed, and the search backtracks, so every valid pairing can be reached.
+ */
+function sampleMutual(allowed: boolean[][], rng: Rng): number[] | null {
   const n = allowed.length;
+  if (n % 2 === 0) return findPairs(allowed, rng, blockedOf(n));
+
+  const trios: Array<[number, number, number]> = [];
+  for (let a = 0; a < n; a += 1) {
+    for (let b = a + 1; b < n; b += 1) {
+      if (!allowed[a][b]) continue;
+      for (let c = b + 1; c < n; c += 1) {
+        if (allowed[a][c] && allowed[b][c]) trios.push([a, b, c]);
+      }
+    }
+  }
+  shuffle(trios, rng);
+  for (let i = 0; i < trios.length; i += 1) {
+    const [a, b, c] = trios[i];
+    const blocked = blockedOf(n);
+    blocked[a] = true;
+    blocked[b] = true;
+    blocked[c] = true;
+    const perm = findPairs(allowed, rng, blocked);
+    if (perm === null) continue;
+    if (rng() % 2 === 0) {
+      perm[a] = b;
+      perm[b] = c;
+      perm[c] = a;
+    } else {
+      perm[a] = c;
+      perm[c] = b;
+      perm[b] = a;
+    }
+    return perm;
+  }
+  return null;
+}
+
+function findPairs(allowed: boolean[][], rng: Rng, blocked: boolean[]): number[] | null {
+  const n = allowed.length;
+  const prefs: number[][] = [];
+  for (let giver = 0; giver < n; giver += 1) {
+    const row: number[] = [];
+    for (let recipient = giver + 1; recipient < n; recipient += 1) {
+      if (!blocked[recipient] && allowed[giver][recipient]) row.push(recipient);
+    }
+    shuffle(row, rng);
+    prefs.push(row);
+  }
   const perm = new Array<number>(n).fill(-1);
-  const used = new Array<boolean>(n).fill(false);
+  const used = blocked.slice();
   const search = (start: number): boolean => {
     let giver = start;
     while (giver < n && used[giver]) giver += 1;
     if (giver === n) return true;
     used[giver] = true;
-    for (let recipient = giver + 1; recipient < n; recipient += 1) {
-      if (used[recipient] || !allowed[giver][recipient]) continue;
+    const row = prefs[giver];
+    for (let k = 0; k < row.length; k += 1) {
+      const recipient = row[k];
+      if (used[recipient]) continue;
       used[recipient] = true;
       perm[giver] = recipient;
       perm[recipient] = giver;
@@ -262,6 +342,43 @@ function firstEvenPairs(allowed: boolean[][]): number[] | null {
   };
   if (!search(0)) return null;
   return perm;
+}
+
+function blockedOf(n: number): boolean[] {
+  const blocked: boolean[] = [];
+  for (let i = 0; i < n; i += 1) blocked.push(false);
+  return blocked;
+}
+
+type Rng = () => number;
+
+/**
+ * Each draw reads the whole seed again, mixed with a counter. Folding the seed into one
+ * 32-bit state first would make most draws of a large group unreachable.
+ */
+function rngFrom(seed: string): Rng {
+  let counter = 0;
+  return () => {
+    counter += 1;
+    let hash = 2166136261 ^ counter;
+    hash = Math.imul(hash, 16777619);
+    for (let i = 0; i < seed.length; i += 1) {
+      hash ^= seed.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    hash = Math.imul(hash ^ (hash >>> 16), 0x7feb352d);
+    hash = Math.imul(hash ^ (hash >>> 15), 0x846ca68b);
+    return (hash ^ (hash >>> 16)) >>> 0;
+  };
+}
+
+function shuffle<T>(items: T[], rng: Rng): void {
+  for (let i = items.length - 1; i > 0; i -= 1) {
+    const j = rng() % (i + 1);
+    const swap = items[i];
+    items[i] = items[j];
+    items[j] = swap;
+  }
 }
 
 function assignmentFrom(people: readonly ParticipantId[], perm: readonly number[]): Assignment {
