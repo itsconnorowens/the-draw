@@ -50,6 +50,6 @@ with the same report in its body.
 2. **Pick a non-Claude model explicitly**, and check the model shown in the agent's details before it
    starts. Connor chose this on 2026-11-29 so the implementer is independent of the spec's author; a
    Claude model would quietly break that.
-3. Review and merge its pull request when CI is green. Then flip `acceptance-part1` and
-   `mutation-part1` in `.github/workflows/verify.yml` from allowed-to-fail to required (a Claude
-   session can do that edit). Repeat with "do Part two".
+3. Review and merge its pull request when CI is green. CI turns a part's acceptance and mutation jobs
+   on by itself once that part's stubs are gone (they show as skipped until then). Repeat with
+   "do Part two".
