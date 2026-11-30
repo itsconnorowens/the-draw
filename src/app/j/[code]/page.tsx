@@ -38,7 +38,7 @@ async function Join({ params }: { params: PageProps<"/j/[code]">["params"] }) {
       </p>
       <Facts
         items={[
-          ["Names drawn", formatInstant(settings.drawAt, settings.timeZone, "date")],
+          ["Names drawn", formatInstant(settings.drawnAt ?? settings.drawAt, settings.timeZone, "date")],
           ["The party", formatInstant(settings.partyAt, settings.timeZone, "date")],
           ["Budget", budgetLabel(settings.budget)],
         ]}
@@ -46,7 +46,10 @@ async function Join({ params }: { params: PageProps<"/j/[code]">["params"] }) {
       {open ? (
         <JoinForm code={code} />
       ) : (
-        <Notice>Names have been drawn, so joining is closed. Ask the organizer if you think you should be in.</Notice>
+        <>
+          <Notice>Names have been drawn, so joining is closed. Ask the organizer if you think you should be in.</Notice>
+          <JoinForm code={code} closed />
+        </>
       )}
     </div>
   );

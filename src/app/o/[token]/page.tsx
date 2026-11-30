@@ -3,17 +3,25 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { organizerView } from "@/core";
+import { organizerView, reminderAt } from "@/core";
 import type { OrganizerPerson } from "@/core/contract";
+import { sqlClient } from "@/db/client";
 import { currentTime } from "@/lib/clock";
+import { feasibility } from "@/lib/draw-words";
+import { unsentReveals } from "@/lib/drawing";
 import { loadExchange, resolveLink } from "@/lib/exchange";
 import { budgetLabel, houseRuleLabel } from "@/lib/labels";
 import { duplicateNames } from "@/lib/people";
+import { unreminded } from "@/lib/reminders";
 import { siteUrl } from "@/lib/site";
 import { agoLabel, formatInstant } from "@/lib/time";
 import { nudge } from "../../actions/nudge";
+import { addPair, drawNames, redraw, removePair, removePerson, resendReveals, sendReminderNow } from "../../actions/organize";
+import { ActionButton, type SimpleAction } from "../../confirm-button";
 import { CopyBox } from "../../copy-box";
-import { Card, Facts, Loading, Notice, Shell, Title } from "../../ui";
+import { Card, Facts, Label, Loading, Notice, SectionHeading, Shell, Title } from "../../ui";
+import { DrawCard } from "./draw-card";
+import { ExclusionsCard } from "./exclusions";
 import { NudgeButton } from "./nudge-button";
 
 export const metadata: Metadata = { title: "Organizer" };
@@ -56,6 +64,27 @@ async function Organizer(props: Pick<PageProps<"/o/[token]">, "params" | "search
   };
   const duplicates = duplicateNames(view.people.map((p) => p.name));
   const mailFailed = search.mail === "capped" || search.mail === "failed" || search.mail === "uncertain";
+  const order = new Map(view.people.map((p, i) => [p.id, i]));
+  const pairs = loaded.exchange.exclusions.map((e) => {
+    // Each pair reads in join order, whichever way round it's stored.
+    const [first, second] = [e.a, e.b].sort((x, y) => (order.get(x) ?? 0) - (order.get(y) ?? 0));
+    return {
+      key: `${e.a}:${e.b}`,
+      label: `${view.people[order.get(first) ?? 0]?.name} and ${view.people[order.get(second) ?? 0]?.name}`,
+      remove: removePair.bind(null, token, e.a, e.b),
+    };
+  });
+  const before = !view.drawn;
+  const feasible = before ? feasibility(loaded.exchange) : null;
+  const sql = sqlClient();
+  const [unsent, waitingReminder] = view.drawn
+    ? await Promise.all([unsentReveals(sql, settings.id), unreminded(sql, settings.id)])
+    : [[], []];
+  const ownLink = settings.organizerParticipantId ? (
+    <Link href={`/o/${token}/me`} className="inline-block font-semibold underline underline-offset-4">
+      {before ? "Answer your own questions" : "See who you drew"}
+    </Link>
+  ) : null;
 
   return (
     <div className="space-y-7">
@@ -77,7 +106,9 @@ async function Organizer(props: Pick<PageProps<"/o/[token]">, "params" | "search
       <Title kicker="Organizer">{view.exchangeName}</Title>
       <Facts
         items={[
-          ["Names drawn", formatInstant(view.drawAt, settings.timeZone, "long")],
+          settings.drawnAt === null
+            ? (["Names drawn", formatInstant(view.drawAt, settings.timeZone, "long")] as const)
+            : (["Names drawn", `Done, ${formatInstant(settings.drawnAt, settings.timeZone, "date")}`] as const),
           ["The party", formatInstant(view.partyAt, settings.timeZone, "long")],
           ["Budget", budgetLabel(view.budget)],
           ["Gifts", houseRuleLabel(settings.houseRule)],
@@ -85,15 +116,35 @@ async function Organizer(props: Pick<PageProps<"/o/[token]">, "params" | "search
         ]}
       />
 
-      <Card className="space-y-3">
-        <CopyBox label="The join link" value={siteUrl(`/j/${settings.joinCode}`)} />
-        <p className="text-sm text-muted">Share it in your group chat. Anyone with it can join until names are drawn.</p>
-        {settings.organizerParticipantId ? (
-          <Link href={`/o/${token}/me`} className="inline-block font-semibold underline underline-offset-4">
-            Answer your own questions
-          </Link>
-        ) : null}
-      </Card>
+      {before ? (
+        <Card className="space-y-3">
+          <CopyBox label="The join link" value={siteUrl(`/j/${settings.joinCode}`)} />
+          <p className="text-sm text-muted">Share it in your group chat. Anyone with it can join until names are drawn.</p>
+          {ownLink}
+        </Card>
+      ) : (
+        <DrawnCard
+          canRedraw={view.canRedraw}
+          redraw={redraw.bind(null, token)}
+          unsent={unsent.length}
+          resend={resendReveals.bind(null, token)}
+          ownLink={ownLink}
+        />
+      )}
+
+      {view.drawn && now < view.partyAt ? (
+        <ReminderCard
+          dueLabel={formatInstant(
+            reminderAt({ drawnAt: settings.drawnAt ?? now, partyAt: view.partyAt }),
+            settings.timeZone,
+            "long",
+          )}
+          dueNow={reminderAt({ drawnAt: settings.drawnAt ?? now, partyAt: view.partyAt }) <= now}
+          left={waitingReminder.length}
+          everyone={view.counts.joined}
+          send={sendReminderNow.bind(null, token)}
+        />
+      ) : null}
 
       {!view.drawn && view.counts.waiting > 0 ? (
         <Notice tone="warn">
@@ -147,12 +198,97 @@ async function Organizer(props: Pick<PageProps<"/o/[token]">, "params" | "search
                     ? nudge.bind(null, token, person.id)
                     : null
                 }
+                removeAction={before ? removePerson.bind(null, token, person.id) : null}
               />
             ))}
           </ul>
         )}
       </section>
+
+      {feasible ? (
+        <>
+          <ExclusionsCard
+            people={view.people.map((p) => ({ id: p.id, name: p.name, email: p.email }))}
+            pairs={pairs}
+            add={addPair.bind(null, token)}
+            problem={pairs.length > 0 ? feasible["one-way"] : null}
+          />
+          <DrawCard
+            feasibility={feasible}
+            waiting={view.counts.waiting}
+            draw={drawNames.bind(null, token)}
+            shownAbove={pairs.length > 0 ? feasible["one-way"] : null}
+          />
+        </>
+      ) : null}
     </div>
+  );
+}
+
+/** After the draw: when it happened, Redraw while nobody has opened theirs, and emails that didn't go. */
+function DrawnCard(props: {
+  canRedraw: boolean;
+  redraw: SimpleAction;
+  unsent: number;
+  resend: SimpleAction;
+  ownLink: React.ReactNode;
+}) {
+  return (
+    <Card className="space-y-3">
+      <p className="text-[17px] leading-relaxed">
+        Names are drawn. Everyone has a private link to see who they&apos;re giving to. Nobody sees who drew whom, not
+        even you.
+      </p>
+      {props.unsent > 0 ? (
+        <Notice tone="warn">
+          <p>
+            {props.unsent === 1 ? "1 person's email" : `${props.unsent} people's emails`} saying their draw is ready
+            didn&apos;t go out yet.
+          </p>
+          <div className="mt-3">
+            <ActionButton action={props.resend} label="Try again" />
+          </div>
+        </Notice>
+      ) : null}
+      {props.canRedraw ? (
+        <ActionButton
+          action={props.redraw}
+          label="Redraw names"
+          prompt="Draw again? Nobody has opened theirs yet. Everyone keeps the same link, and nobody gets another email."
+          confirmLabel="Yes, redraw"
+        />
+      ) : (
+        <p className="text-sm text-muted">Redrawing is closed now that someone has opened their draw.</p>
+      )}
+      {props.ownLink}
+    </Card>
+  );
+}
+
+/** The gift-receipt and budget reminder: when it goes, and "Send the reminder now". */
+function ReminderCard(props: { dueLabel: string; dueNow: boolean; left: number; everyone: number; send: SimpleAction }) {
+  return (
+    <section className="space-y-2">
+      <SectionHeading>The reminder</SectionHeading>
+      <Card className="space-y-3">
+        <Label>Budget and gift receipt</Label>
+        <p className="leading-relaxed">
+          {props.left === 0
+            ? "Everyone has it."
+            : props.dueNow
+              ? `It's going out now${props.left < props.everyone ? `: ${props.left} still to send` : ""}.`
+              : `Everyone gets it ${props.dueLabel}.`}
+        </p>
+        {props.left > 0 ? (
+          <ActionButton
+            action={props.send}
+            label="Send the reminder now"
+            prompt={`Email ${props.left === 1 ? "1 person" : `${props.left} people`} the budget and gift-receipt reminder now?`}
+            confirmLabel="Yes, send it"
+          />
+        ) : null}
+      </Card>
+    </section>
   );
 }
 
@@ -161,6 +297,7 @@ function PersonRow(props: {
   now: number;
   isOrganizer: boolean;
   nudgeAction: Parameters<typeof NudgeButton>[0]["action"] | null;
+  removeAction: SimpleAction | null;
 }) {
   const { person, now } = props;
   let status: React.ReactNode;
@@ -183,6 +320,17 @@ function PersonRow(props: {
         </p>
         <p className="truncate text-sm text-muted">{person.email}</p>
         <p className="mt-0.5 text-sm">{status}</p>
+        {props.removeAction ? (
+          <div className="mt-1.5">
+            <ActionButton
+              action={props.removeAction}
+              label="Remove"
+              look="link"
+              prompt={`Remove ${person.name} (${person.email})? Their link stops working, and their pairs go too.`}
+              confirmLabel="Remove"
+            />
+          </div>
+        ) : null}
       </div>
       {props.nudgeAction ? <NudgeButton action={props.nudgeAction} /> : null}
     </li>

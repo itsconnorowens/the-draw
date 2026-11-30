@@ -2,6 +2,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { db, sqlClient } from "@/db/client";
 import { emailLog, type EmailKind } from "@/db/schema";
+import { refusalOutcome } from "./email-status";
 import { reserveSendSlot } from "./send-slots";
 
 const FROM = "The Draw <hello@draw.con.codes>";
@@ -26,13 +27,21 @@ export interface OutgoingEmail {
 /** `failed`: Resend refused it, so it didn't go. `uncertain`: no answer, so it may have gone. */
 export type Outcome = "sent" | "failed" | "capped" | "uncertain";
 
-/** Settles the reserved log row with what happened. */
+/**
+ * Settles the reserved log row with what happened. Never throws: once Resend has been called, the caller
+ * must learn the real outcome even if the log write fails (the row then stays `pending`, which keeps its
+ * place under the cap and errs on the side of sending less).
+ */
 async function settle(
   id: number,
   status: Outcome,
   extra: { resendId?: string; error?: string } = {},
 ): Promise<Outcome> {
-  await db().update(emailLog).set({ status, ...extra }).where(eq(emailLog.id, id));
+  try {
+    await db().update(emailLog).set({ status, ...extra }).where(eq(emailLog.id, id));
+  } catch {
+    // Keep the outcome; see above.
+  }
   return status;
 }
 
@@ -58,7 +67,8 @@ export async function sendEmail(email: OutgoingEmail): Promise<Outcome> {
       signal: AbortSignal.timeout(10_000),
     });
     const body = (await res.json().catch(() => ({}))) as { id?: string; name?: string };
-    if (!res.ok) return log("failed", { error: `HTTP ${res.status} ${body.name ?? ""}`.trim() });
+    // A 429 is the shared quota or rate limit, not this email: it counts as capped, so loops stop.
+    if (!res.ok) return log(refusalOutcome(res.status), { error: `HTTP ${res.status} ${body.name ?? ""}`.trim() });
     return log("sent", { resendId: body.id });
   } catch (error) {
     // A timeout or dropped connection: Resend may have delivered it, so it keeps its place under the cap.

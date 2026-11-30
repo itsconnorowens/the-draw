@@ -2,9 +2,10 @@ import type { ParticipantView } from "@/core/contract";
 import type { ExchangeSettings } from "@/lib/exchange";
 import { budgetLabel } from "@/lib/labels";
 import { formatInstant } from "@/lib/time";
-import { PROMPTS, QUESTIONNAIRE_COPY } from "../../content/prompts";
+import { promptText } from "../../content/clues";
+import { QUESTIONNAIRE_COPY } from "../../content/prompts";
 import type { SaveState } from "./actions/answers";
-import { Facts, Notice, Title } from "./ui";
+import { AnswerList, Facts, Notice, Title } from "./ui";
 import { Questionnaire } from "./questionnaire";
 
 /** A person's own page: what the exchange is, and their questionnaire. Renders only their own view. */
@@ -43,14 +44,9 @@ export function ParticipantPanel(props: {
         </Notice>
       )}
       {!view.canEdit && view.answers ? (
-        <ul className="space-y-2">
-          {view.answers.prompts.map((p) => (
-            <li key={p.promptId} className="rounded-2xl border border-line bg-card p-4">
-              <p className="text-sm text-muted">{PROMPTS.find((q) => q.id === p.promptId)?.text}</p>
-              <p className="mt-1">{p.text}</p>
-            </li>
-          ))}
-        </ul>
+        <AnswerList
+          items={view.answers.prompts.map((p) => ({ key: p.promptId, question: promptText(p.promptId), answer: p.text }))}
+        />
       ) : null}
     </div>
   );

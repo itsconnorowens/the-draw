@@ -5,11 +5,10 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { participantView } from "@/core";
 import { loadExchange, resolveLink } from "@/lib/exchange";
-import { saveAnswers } from "../../../actions/answers";
-import { ParticipantPanel } from "../../../participant-panel";
+import { SelfPage } from "../../../self-page";
 import { Loading, Shell } from "../../../ui";
 
-export const metadata: Metadata = { title: "Your questions" };
+export const metadata: Metadata = { title: "Your page" };
 
 /** The organizer's own questionnaire, opened from their organizer link when they take part. */
 export default function OrganizerOwnPage({ params }: PageProps<"/o/[token]/me">) {
@@ -30,13 +29,13 @@ async function Own({ params }: Pick<PageProps<"/o/[token]/me">, "params">) {
   const loaded = await loadExchange(link.exchangeId);
   const ownId = loaded?.settings.organizerParticipantId;
   const view = loaded && ownId ? participantView(loaded.exchange, ownId) : null;
-  if (!loaded || !view) notFound();
+  if (!loaded || !view || !ownId) notFound();
 
   return (
-    <ParticipantPanel
-      view={view}
-      settings={loaded.settings}
-      save={saveAnswers.bind(null, { kind: "organizer", token })}
+    <SelfPage
+      loaded={loaded}
+      participantId={ownId}
+      credential={{ kind: "organizer", token }}
       banner={
         <Link href={`/o/${token}`} className="text-sm font-medium text-muted underline underline-offset-4">
           Back to the organizer page
