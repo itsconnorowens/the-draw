@@ -8,6 +8,7 @@ import { sendEmail } from "./email";
 import { loadExchange, mintLink, type Loaded } from "./exchange";
 import { budgetLabel } from "./labels";
 import { dueReminders } from "./reminders";
+import { sendToEach } from "./send-loop";
 import { siteUrl } from "./site";
 import { formatInstant } from "./time";
 import { hashToken } from "./tokens";
@@ -17,18 +18,20 @@ export type ReminderOutcome = { sent: number; notSent: number; capped: boolean }
 /** Sends the reminder to these people in one exchange, each claimed first so nobody gets two. */
 export async function sendReminders(loaded: Loaded, participantIds: readonly string[]): Promise<ReminderOutcome> {
   const sql = sqlClient();
+  const people = participantIds.flatMap((id) => loaded.exchange.participants.filter((p) => p.id === id));
+  return sendToEach(people, "reminder", {
+    claim: (id, what) => claimSend(sql, id, what),
+    release: (id, what) => releaseSend(sql, id, what),
+    send: (person) => sendReminder(loaded, person),
+  });
+}
+
+/** Mints the person's link and sends their reminder; drops the link if it didn't go. */
+async function sendReminder(loaded: Loaded, person: { id: string; name: string; email: string }) {
   const { settings } = loaded;
-  const outcome: ReminderOutcome = { sent: 0, notSent: 0, capped: false };
-  for (const id of participantIds) {
-    const person = loaded.exchange.participants.find((p) => p.id === id);
-    if (!person) continue;
-    if (outcome.capped) {
-      outcome.notSent += 1;
-      continue;
-    }
-    if (!(await claimSend(sql, id, "reminder"))) continue;
-    const token = await mintLink("participant", settings.id, id);
-    const status = await sendEmail({
+  const id = person.id;
+  const token = await mintLink("participant", settings.id, id);
+  const status = await sendEmail({
       kind: "reminder",
       to: person.email,
       ...reminderEmail({
@@ -42,16 +45,10 @@ export async function sendReminders(loaded: Loaded, participantIds: readonly str
       exchangeId: settings.id,
       participantId: id,
     });
-    if (status === "capped" || status === "failed") {
-      await releaseSend(sql, id, "reminder");
-      await db().delete(linkTokens).where(eq(linkTokens.tokenHash, hashToken(token)));
-      outcome.notSent += 1;
-      outcome.capped = status === "capped";
-      continue;
-    }
-    outcome.sent += 1;
+  if (status === "capped" || status === "failed") {
+    await db().delete(linkTokens).where(eq(linkTokens.tokenHash, hashToken(token)));
   }
-  return outcome;
+  return status;
 }
 
 /** The hourly run: every giver whose reminder is due, exchange by exchange, stopping at the daily cap. */

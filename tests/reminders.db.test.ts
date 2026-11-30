@@ -4,7 +4,7 @@
  */
 import { neon } from "@neondatabase/serverless";
 import { afterAll, describe, expect, it } from "vitest";
-import { dueReminders } from "../src/lib/reminders";
+import { dueReminders, unreminded } from "../src/lib/reminders";
 
 const url = process.env.DATABASE_URL;
 const RUN = `test-reminders-${Date.now()}`;
@@ -23,8 +23,8 @@ describe.skipIf(!url)("dueReminders (database)", () => {
     await sql`insert into exchanges (id, name, organizer_email, party_at, draw_at, time_zone, budget_min, budget_max, join_code, assignment, drawn_at)
       values (${ex}, 'test', 'o@example.test', ${party}, ${new Date(now - DAY)}, 'UTC', 1, 2, ${`m${now % 1e8}${n}`.slice(0, 10)},
         ${drawn ? JSON.stringify({ [`${ex}-a`]: `${ex}-b`, [`${ex}-b`]: `${ex}-a` }) : null}::jsonb, ${drawn})`;
-    await sql`insert into participants (id, exchange_id, name, email) values
-      (${`${ex}-a`}, ${ex}, 'A', 'a@example.test'), (${`${ex}-b`}, ${ex}, 'B', 'b@example.test')`;
+    await sql`insert into participants (id, exchange_id, name, email, reveal_sent_at) values
+      (${`${ex}-a`}, ${ex}, 'A', 'a@example.test', ${drawn}), (${`${ex}-b`}, ${ex}, 'B', 'b@example.test', ${drawn})`;
     return ex;
   }
 
@@ -44,11 +44,17 @@ describe.skipIf(!url)("dueReminders (database)", () => {
     for (let i = 0; i < 3; i++) {
       await sql`insert into email_log (kind, status, exchange_id, participant_id) values ('reminder', 'failed', ${failing}, ${`${failing}-a`})`;
     }
+    // A reminder only ever follows the "Your draw is ready" email: this one's reveal hasn't gone.
+    const revealUnsent = await exchange({ partyIn: 5 * DAY, drawnAgo: DAY });
+    await sql`update participants set reveal_sent_at = null where exchange_id = ${revealUnsent}`;
 
     const due = (await dueReminders(sql, now)).filter((d) => d.exchangeId.startsWith(RUN));
     const ids = due.map((d) => d.participantId).sort();
     expect(ids).toEqual([`${dueNow}-a`, `${dueNow}-b`, `${reminded}-b`, `${failing}-b`].sort());
     expect(ids.some((id) => id.startsWith(later) || id.startsWith(notDrawn) || id.startsWith(partyOver))).toBe(false);
+    expect(ids.some((id) => id.startsWith(revealUnsent))).toBe(false);
+    expect(await unreminded(sql, revealUnsent)).toEqual([]);
+    expect(await unreminded(sql, dueNow)).toEqual([`${dueNow}-a`, `${dueNow}-b`]);
 
     // Six days before the later party, its givers are due too.
     const sixDaysBefore = now + 14 * DAY;

@@ -8,28 +8,33 @@ import { sendEmail } from "./email";
 import { mintLink, type ExchangeSettings } from "./exchange";
 import { budgetLabel } from "./labels";
 import { revealCarriesReminder } from "./reminders";
+import { sendToEach } from "./send-loop";
 import { siteUrl } from "./site";
 import { formatInstant } from "./time";
 import { hashToken } from "./tokens";
 
 /**
  * Emails "Your draw is ready" to everyone who hasn't had it, one at a time, each claimed first so a
- * double tap can't send twice. Stops at the daily cap; what didn't go can be tried again later.
+ * double tap can't send twice. Stops at the daily cap; what didn't go can be tried again later. When the
+ * reminder is due at the draw, this email carries it, so the reminder is claimed with it.
  */
 export async function sendReveals(settings: ExchangeSettings, drawnAt: number): Promise<{ sent: number; notSent: number }> {
   const sql = sqlClient();
   const withReminder = revealCarriesReminder({ drawnAt, partyAt: settings.partyAt });
-  let sent = 0;
-  let notSent = 0;
-  let capped = false;
-  for (const person of await unsentReveals(sql, settings.id)) {
-    if (capped) {
-      notSent += 1;
-      continue;
-    }
-    if (!(await claimSend(sql, person.id, "reveal"))) continue;
-    const token = await mintLink("participant", settings.id, person.id);
-    const status = await sendEmail({
+  const people = await unsentReveals(sql, settings.id);
+  const deps = {
+    claim: (id: string, what: "reveal" | "reminder") => claimSend(sql, id, what),
+    release: (id: string, what: "reveal" | "reminder") => releaseSend(sql, id, what),
+    send: (person: { id: string; name: string; email: string }) => sendReveal(settings, person, withReminder),
+  };
+  const { sent, notSent } = await sendToEach(people, "reveal", deps, withReminder ? { alsoClaim: "reminder" } : {});
+  return { sent, notSent };
+}
+
+/** Mints the person's link and sends their "Your draw is ready" email; drops the link if it didn't go. */
+async function sendReveal(settings: ExchangeSettings, person: { id: string; name: string; email: string }, withReminder: boolean) {
+  const token = await mintLink("participant", settings.id, person.id);
+  const status = await sendEmail({
       kind: "reveal",
       to: person.email,
       ...revealEmail({
@@ -44,16 +49,8 @@ export async function sendReveals(settings: ExchangeSettings, drawnAt: number): 
       exchangeId: settings.id,
       participantId: person.id,
     });
-    if (status === "capped" || status === "failed") {
-      await releaseSend(sql, person.id, "reveal");
-      await db().delete(linkTokens).where(eq(linkTokens.tokenHash, hashToken(token)));
-      notSent += 1;
-      capped = status === "capped";
-      continue;
-    }
-    // Sent, or uncertain (it may have gone): either way it isn't sent again.
-    sent += 1;
-    if (withReminder) await claimSend(sql, person.id, "reminder");
+  if (status === "capped" || status === "failed") {
+    await db().delete(linkTokens).where(eq(linkTokens.tokenHash, hashToken(token)));
   }
-  return { sent, notSent };
+  return status;
 }
