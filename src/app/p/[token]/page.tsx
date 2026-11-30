@@ -5,12 +5,11 @@ import { Suspense } from "react";
 import { participantView } from "@/core";
 import { loadExchange, resolveLink } from "@/lib/exchange";
 import { siteUrl } from "@/lib/site";
-import { saveAnswers } from "../../actions/answers";
 import { CopyBox } from "../../copy-box";
-import { ParticipantPanel } from "../../participant-panel";
+import { SelfPage } from "../../self-page";
 import { Loading, Notice, Shell } from "../../ui";
 
-export const metadata: Metadata = { title: "Your questions" };
+export const metadata: Metadata = { title: "Your page" };
 
 export default function ParticipantPage({ params, searchParams }: PageProps<"/p/[token]">) {
   return (
@@ -50,11 +49,6 @@ async function Participant(props: Pick<PageProps<"/p/[token]">, "params" | "sear
     ) : undefined;
 
   return (
-    <ParticipantPanel
-      view={view}
-      settings={loaded.settings}
-      save={saveAnswers.bind(null, { kind: "participant", token })}
-      banner={banner}
-    />
+    <SelfPage loaded={loaded} participantId={link.participantId} credential={{ kind: "participant", token }} banner={banner} />
   );
 }
