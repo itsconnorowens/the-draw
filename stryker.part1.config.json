@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "vitest": { "configFile": "vitest.part1.config.ts" },
+  "mutate": [
+    "src/core/budget.ts",
+    "src/core/schedule.ts",
+    "src/core/completion.ts",
+    "src/core/views.ts"
+  ],
+  "coverageAnalysis": "perTest",
+  "thresholds": { "high": 90, "low": 85, "break": 85 },
+  "reporters": ["clear-text", "progress", "html"]
+}

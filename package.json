@@ -19,6 +19,7 @@
     "check:lock": "node scripts/acceptance-lock.ts",
     "lock:update": "node scripts/acceptance-lock.ts --write",
     "mutation": "stryker run",
+    "mutation:part1": "stryker run stryker.part1.config.json",
     "verify": "npm run typecheck && npm run lint && npm run test:unit && npm run check:lock && npm run build"
   },
   "dependencies": {

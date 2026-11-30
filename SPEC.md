@@ -1,7 +1,7 @@
 # SPEC — the core of The Draw
 
-> **Status: DRAFT, awaiting Connor's approval.** Nothing below is frozen until his approval is recorded
-> in [Approval record](#approval-record).
+> **Status: APPROVED by Connor, 2026-11-29** (see [Approval record](#approval-record)). Frozen: a change
+> needs his recorded approval and a "spec change" PR.
 
 This is the plain-English form of the frozen acceptance suite. The machine-checked form is
 `src/core/contract.ts` (types and function signatures) plus `src/core/__acceptance__/` (the tests and a
@@ -123,7 +123,9 @@ either direction), mode (`"one-way"` or `"mutual-pairs"`), and a seed (any strin
 
 - CI job `acceptance-part1` becomes required when part one lands; `acceptance-part2` when the draw
   lands. Until then they may fail.
-- Stryker (`npm run mutation`) must score 85% or more on `src/core/` before a part counts as done.
+- Stryker must score 85% or more before a part counts as done: `npm run mutation:part1` for part one
+  (it mutates only the part-one files and runs only their tests, since Stryker won't start while the
+  draw's tests are red), `npm run mutation` for the whole core once part two lands.
 - Any change to the contract or the suite needs Connor's approval recorded below, plus
   `npm run lock:update` in the same PR. CI labels such PRs "spec change".
 
@@ -132,4 +134,10 @@ either direction), mode (`"one-way"` or `"mutual-pairs"`), and a seed (any strin
 Agent commits in this repo are authored as Connor, so a commit can't prove his approval. His approval is
 recorded here in his own words, with the date, as he gave it in chat.
 
-- _(not yet approved)_
+- **2026-11-29, Connor:** asked "Approve SPEC.md, the core rules for The Draw?", with the defaults he
+  had not chosen explicitly listed (at least 3 people; whole-dollar budgets; one nudge per person per
+  day; the receipt reminder 7 days before the party or at the draw if later; the keep check the day
+  after the party, closing 5 days later, counts under 2 hidden; the organizer sees emails but never
+  answers or the draw; givers never see skipped answers; every valid draw equally likely). He chose
+  **"Approve as written"**. Approved at commit `f3c1607`. In the same change, the lock was extended to
+  cover the Stryker and Vitest configs and the lock script itself; no rule changed.

@@ -51,6 +51,34 @@ jobs:
       - run: npm ci
       - run: npm run test:acceptance:part2
 
+  mutation-part1:
+    name: mutation score, part 1
+    runs-on: ubuntu-latest
+    # Allowed to fail until core part one lands (Stryker needs part one green). Then make it required.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run mutation:part1
+
+  mutation:
+    name: mutation score, whole core
+    runs-on: ubuntu-latest
+    # Allowed to fail until the draw lands (Stryker needs the whole suite green). Then make it required.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run mutation
+
   spec-change-label:
     name: label oracle changes
     if: github.event_name == 'pull_request'

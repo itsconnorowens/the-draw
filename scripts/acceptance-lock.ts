@@ -8,7 +8,16 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "
 import { join, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-export const FROZEN = ["src/core/contract.ts", "src/core/index.ts", "src/core/__acceptance__"];
+export const FROZEN = [
+  "src/core/contract.ts",
+  "src/core/index.ts",
+  "src/core/__acceptance__",
+  "scripts/acceptance-lock.ts",
+  "stryker.config.json",
+  "stryker.part1.config.json",
+  "vitest.config.ts",
+  "vitest.part1.config.ts",
+];
 export const LOCK_FILE = "acceptance.lock";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));

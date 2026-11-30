@@ -6,8 +6,9 @@ project run for craft, not throughput. The roadmap and every product decision so
 sibling repo Orchestrator, at `docs/strategy/gift-exchange-roadmap.md`: read it there, never write to
 Orchestrator from here. The December 2026 pilot is one invite-only exchange.
 
-**Status (2026-11-29):** Wave 0. The core is stubs, and the acceptance suite is red by design until
-the core is implemented. `SPEC.md` is a draft awaiting Connor's approval.
+**Status (2026-11-29):** Wave 0. `SPEC.md` is approved and frozen. The core is stubs, and the
+acceptance suite is red by design until a different model implements it from
+[`IMPLEMENTER.md`](IMPLEMENTER.md).
 
 ## Hard rules, each with its reason
 
@@ -49,7 +50,8 @@ the core is implemented. `SPEC.md` is a draft awaiting Connor's approval.
   any commit.
 - `npm run test:acceptance:part1` and `npm run test:acceptance:part2`: the frozen suite (red until each
   core part lands).
-- `npm run mutation`: Stryker on the core (needs a green suite first).
+- `npm run mutation:part1`: Stryker on the part-one core files (needs part one green).
+- `npm run mutation`: Stryker on the whole core (needs the whole suite green).
 - `npm run lock:update`: regenerate `acceptance.lock`, only with Connor's approval recorded in `SPEC.md`.
 
 ## Stack
