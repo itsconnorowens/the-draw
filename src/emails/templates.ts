@@ -79,6 +79,54 @@ export function joinEmail(input: {
   ]);
 }
 
+/**
+ * Sent to everyone at the draw. It names nobody (roadmap Wave 2 item 5): the name is behind the link, so
+ * a redraw stays possible until someone opens their page.
+ */
+export function revealEmail(input: {
+  exchangeName: string;
+  name: string;
+  url: string;
+  budgetLabel: string;
+  partyLabel: string;
+  receiptAsk: boolean;
+  /** True when the reminder is due at the draw itself, so this email carries it instead. */
+  withReminder: boolean;
+}): Email {
+  return render(`Your draw is ready: ${input.exchangeName}`, [
+    { p: `Hi ${input.name},` },
+    {
+      p: `Names have been drawn for ${input.exchangeName}. Your private page shows who you're giving to, with a few clues about them.`,
+    },
+    { link: input.url, label: "See who you drew" },
+    {
+      p: `The budget is ${input.budgetLabel}, and the party is ${input.partyLabel}.${input.receiptAsk && input.withReminder ? " Please get a gift receipt, so they can swap it if they need to." : ""}`,
+    },
+    { small: "Nobody else can see who you drew, not even the organizer." },
+    { small: DONT_FORWARD },
+  ]);
+}
+
+/** The gift-receipt and budget reminder, at `reminderAt` or when the organizer sends it early. */
+export function reminderEmail(input: {
+  exchangeName: string;
+  name: string;
+  url: string;
+  budgetLabel: string;
+  partyLabel: string;
+  receiptAsk: boolean;
+}): Email {
+  return render(`A reminder before you shop: ${input.exchangeName}`, [
+    { p: `Hi ${input.name},` },
+    {
+      p: `The party for ${input.exchangeName} is ${input.partyLabel}. The budget is ${input.budgetLabel}.${input.receiptAsk ? " Please get a gift receipt, so they can swap it if they need to." : ""}`,
+    },
+    { p: "Your clues are on your private page, if you want another look." },
+    { link: input.url, label: "Your clues" },
+    { small: DONT_FORWARD },
+  ]);
+}
+
 export function nudgeEmail(input: { exchangeName: string; name: string; url: string; drawLabel: string }): Email {
   return render(`A nudge for ${input.exchangeName}`, [
     { p: `Hi ${input.name},` },
