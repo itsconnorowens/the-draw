@@ -1,0 +1,78 @@
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: verify (typecheck, lint, unit, lock, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run verify
+
+  acceptance-part1:
+    name: acceptance part 1 (budget, schedule, completion, views)
+    runs-on: ubuntu-latest
+    # Allowed to fail until core part one lands (SPEC.md, Gates). Then delete this line and make
+    # the check required in branch protection.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run test:acceptance:part1
+
+  acceptance-part2:
+    name: acceptance part 2 (the draw)
+    runs-on: ubuntu-latest
+    # Allowed to fail until the draw lands (SPEC.md, Gates). Then delete this line and make the
+    # check required in branch protection.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run test:acceptance:part2
+
+  spec-change-label:
+    name: label oracle changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Label a PR that changes acceptance.lock
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if git diff --name-only "$BASE"...HEAD | grep -qx 'acceptance.lock'; then
+            gh label create "spec change" --color B60205 \
+              --description "Changes the frozen acceptance suite or contract" 2>/dev/null || true
+            gh pr edit "$PR" --add-label "spec change"
+          else
+            echo "acceptance.lock unchanged"
+          fi

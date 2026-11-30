@@ -1,3 +1,17 @@
+# AGENTS.md
+
+Every agent working here reads [`CLAUDE.md`](CLAUDE.md) first: it is the single source of truth for
+this repo's rules. The five most likely to bite:
+
+1. The acceptance suite (`src/core/__acceptance__/`, `src/core/contract.ts`, `src/core/index.ts`) is
+   frozen. Never edit it to make code pass.
+2. `src/core/` is pure: no React, Next, Node built-ins, database, `Math.random` or `Date.now`.
+3. The repo is public: no secrets, ever.
+4. Never touch the sibling repo `~/dev/orchestrator`.
+5. `npm run verify` exits 0 before every commit.
+
+The core rules in plain English are in [`SPEC.md`](SPEC.md).
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
