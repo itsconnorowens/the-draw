@@ -7,6 +7,8 @@ import { sqlClient } from "@/db/client";
 import { commitDraw, commitRedraw, type DrawToStore } from "@/lib/drawing";
 import { drawProblem } from "@/lib/draw-words";
 import { loadExchange, resolveLink, type Loaded } from "@/lib/exchange";
+import { sendReminders } from "@/lib/reminder-send";
+import { unreminded } from "@/lib/reminders";
 import { sendReveals } from "@/lib/reveals";
 import { addExclusion, removeExclusion, removeParticipant } from "@/lib/roster";
 import { newToken } from "@/lib/tokens";
@@ -112,6 +114,18 @@ export async function resendReveals(token: string): Promise<OrganizeState> {
   if (!loaded) return { message: "This link doesn't work anymore." };
   if (loaded.settings.drawnAt === null) return { message: "Names haven't been drawn yet." };
   const outcome = await sendReveals(loaded.settings, loaded.settings.drawnAt);
+  refresh();
+  return outcome.notSent > 0 ? { message: sentMessage(outcome) ?? "" } : null;
+}
+
+/** "Send the reminder now": everyone not yet reminded gets it today instead of at `reminderAt`. */
+export async function sendReminderNow(token: string): Promise<OrganizeState> {
+  const exchangeId = await organizerExchangeId(token);
+  const loaded = exchangeId ? await loadExchange(exchangeId) : null;
+  if (!loaded) return { message: "This link doesn't work anymore." };
+  if (loaded.settings.drawnAt === null) return { message: "Names haven't been drawn yet." };
+  if (Date.now() >= loaded.settings.partyAt) return { message: "The party has started." };
+  const outcome = await sendReminders(loaded, await unreminded(sqlClient(), loaded.settings.id));
   refresh();
   return outcome.notSent > 0 ? { message: sentMessage(outcome) ?? "" } : null;
 }
