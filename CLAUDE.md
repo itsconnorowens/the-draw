@@ -30,11 +30,15 @@ acceptance suite is red by design until a different model implements it from
 6. **Who implements the core.** Connor chose a different model's agent to implement `src/core/` from
    `SPEC.md` and the frozen suite (so the implementer is independent of the oracle's author). A Claude
    session does not write core implementation code unless Connor says so for a named part.
-7. **Free tiers only.** Neon and Resend through the Vercel Marketplace, on free plans. Any paid tier, and
-   any AI or model call, needs Connor's yes.
-8. **Email** goes only from the approved sending subdomain: a pilot exception to Orchestrator's ADR 023,
-   limited to Connor's invite-only December group. Before anyone outside his network uses the product,
-   it moves to its own domain.
+7. **Free tiers only.** Neon through the Vercel Marketplace on its free plan. Any paid tier, and any AI
+   or model call, needs Connor's yes.
+8. **Email** goes only from `draw.con.codes`: a pilot exception to Orchestrator's ADR 023, limited to
+   Connor's invite-only December group. Before anyone outside his network uses the product, it moves
+   to its own domain. **It sends through Orchestrator's existing Resend team** (Connor's choice,
+   2026-11-29, after the Marketplace required a paid plan for a second team), with The Draw's own API
+   key restricted to sending from `draw.con.codes`. That team's free quota (100 emails a day, 3,000 a
+   month) is shared with Orchestrator's client email, so keep sends to what the product needs: no
+   bulk sends, no retries in loops, and test with a handful of addresses.
 
 ## The oracle split
 
