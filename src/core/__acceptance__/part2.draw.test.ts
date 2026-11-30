@@ -4,7 +4,13 @@ import { describe, expect, it } from "vitest";
 import type { Assignment, DrawInput, Exclusion } from "../contract";
 import { draw } from "../index";
 import { arbDrawInput, ids } from "./arbitraries";
-import { allValidAssignments, expectedFailure, isValidAssignment, keyOf } from "./reference";
+import {
+  allValidAssignments,
+  cycleLengths,
+  expectedFailure,
+  isValidAssignment,
+  keyOf,
+} from "./reference";
 
 const SAMPLES = 20_000;
 const MAX_TOTAL_VARIATION = 0.06;
@@ -228,6 +234,51 @@ describe("draw: every valid draw is equally likely (SPEC rule 32)", () => {
       expect(distance / 2).toBeLessThan(MAX_TOTAL_VARIATION);
     });
   }
+});
+
+describe("draw: the seed matters at every size (SPEC rule 32, added 2026-11-29)", () => {
+  /** Couples p0-p1, p2-p3, ... who must not draw each other. */
+  function couples(people: string[]): Exclusion[] {
+    const exclusions: Exclusion[] = [];
+    for (let i = 0; i + 1 < people.length; i += 2) exclusions.push({ a: people[i], b: people[i + 1] });
+    return exclusions;
+  }
+
+  for (const n of [13, 20, 30]) {
+    for (const mode of ["one-way", "mutual-pairs"] as const) {
+      it(`${n} people in couples, ${mode}: different seeds give different draws`, () => {
+        const people = ids(n);
+        const base = { participants: people, exclusions: couples(people), mode };
+        const distinct = new Set<string>();
+        const reached = new Map<string, Set<string>>(people.map((p) => [p, new Set<string>()]));
+        for (let i = 0; i < 200; i += 1) {
+          const input: DrawInput = { ...base, seed: `large-${i}` };
+          const result = draw(input);
+          expect(result.ok).toBe(true);
+          if (!result.ok) return;
+          expect(isValidAssignment(input, result.assignment)).toBe(true);
+          expect(draw(input)).toEqual(result);
+          distinct.add(keyOf(result.assignment));
+          for (const p of people) (reached.get(p) as Set<string>).add(result.assignment[p]);
+        }
+        expect(distinct.size).toBeGreaterThanOrEqual(190);
+        for (const p of people) expect((reached.get(p) as Set<string>).size).toBeGreaterThanOrEqual(8);
+      });
+    }
+  }
+
+  it("14 people, one-way: some draws pair two people who drew each other, and some don't", () => {
+    const people = ids(14);
+    let withPair = 0;
+    for (let i = 0; i < 400; i += 1) {
+      const result = draw({ participants: people, exclusions: [], mode: "one-way", seed: `loops-${i}` });
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      if (cycleLengths(result.assignment).includes(2)) withPair += 1;
+    }
+    expect(withPair).toBeGreaterThanOrEqual(40);
+    expect(withPair).toBeLessThanOrEqual(360);
+  });
 });
 
 describe("draw: speed (SPEC rule 33)", () => {
