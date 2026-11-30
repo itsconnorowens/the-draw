@@ -114,8 +114,12 @@ either direction), mode (`"one-way"` or `"mutual-pairs"`), and a seed (any strin
 32. **Every valid draw is equally likely across seeds.** For up to 8 people this is checked two ways:
     each giver's possible recipients match the reference exactly, and the frequency of each whole draw
     over 20,000 seeds is within a total-variation distance of 0.06 of the uniform distribution. Above 8
-    people, every valid draw must remain possible (checked on 10-person rings: the four one-way
-    draws and the two mutual draws must all appear within 400 seeds).
+    people, every valid draw must remain possible, and **the seed must change the draw at every size**:
+    no group size may fall back to a fixed or seed-independent draw. Checked on 10-person rings (the
+    four one-way draws and the two mutual draws must all appear within 400 seeds); on 13, 20 and 30
+    people in couples, in both modes (200 seeds give at least 190 different draws, and each person
+    gets at least 8 different recipients); and on 14 people one-way (over 400 seeds, between 40 and
+    360 draws pair two people who drew each other).
 33. Speed: for up to 100 people, when each person is in at most one exclusion (couples), `draw` returns
     in under 2 seconds.
 
@@ -142,3 +146,8 @@ recorded here in his own words, with the date, as he gave it in chat.
   answers or the draw; givers never see skipped answers; every valid draw equally likely). He chose
   **"Approve as written"**. Approved at commit `f3c1607`. In the same change, the lock was extended to
   cover the Stryker and Vitest configs and the lock script itself; no rule changed.
+- **2026-11-29, Connor (spec change):** part two's first implementation (PR #4) passed every check but
+  ignored the seed above 12 people: it returned the first valid matching in join order, so a group of
+  13 or more always got the same, guessable draw. That breaks rule 32, which the suite only checked up
+  to 10 people. Asked how to handle it, Connor chose **"Add a test, send #4 back"**. Rule 32 now says
+  the seed must change the draw at every size, and `part2.draw.test.ts` gained the tests named there.

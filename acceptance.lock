@@ -8,7 +8,7 @@
     "src/core/__acceptance__/part1.completion.test.ts": "4d0fef2ddfe9680575e060ab923b95abbfe8e4db95086957cb16ae6bae14e5c1",
     "src/core/__acceptance__/part1.schedule.test.ts": "f473dedd61cb5f9e1f7c5cc87e6583a81a474157d510845f373582dd4ea1b716",
     "src/core/__acceptance__/part1.views.test.ts": "b99e6c59254e499b5ea5d733d929a6adb273e2923ed89f04e03b42639050b352",
-    "src/core/__acceptance__/part2.draw.test.ts": "cb3f5101d860e9a6194df6293bf1872a1384794169dd57e9daa12d8131841284",
+    "src/core/__acceptance__/part2.draw.test.ts": "8716a08c4d86743fb363649b0fb41a0726f7b198a8d03eb8145fe7f791411fb0",
     "src/core/__acceptance__/reference.ts": "13dea6c9a77a0a03ac0544e29d5d1e8c4b18e9f09cf283c389624e66b404dfd8",
     "src/core/contract.ts": "d6db565d443a1d26e5a89b84abb744f381fd76871a817e0c569a151faeaa5834",
     "src/core/index.ts": "f1329c5814ab3f0fea4e0f41a163c1c892504fa046614a4d857fa1e808d438a4",
