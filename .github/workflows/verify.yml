@@ -21,12 +21,39 @@ jobs:
       - run: npm ci
       - run: npm run verify
 
+  # Which core parts are implemented. A part's acceptance and mutation jobs run only once none of
+  # its files still throw the stub's "not implemented" error; until then they are skipped (shown
+  # grey), not failed. Once a part is implemented, its jobs run on every PR and must pass.
+  detect:
+    name: which core parts are implemented
+    runs-on: ubuntu-latest
+    outputs:
+      part1: ${{ steps.parts.outputs.part1 }}
+      part2: ${{ steps.parts.outputs.part2 }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: parts
+        run: |
+          stub='throw new Error("not implemented:'
+          part1=true
+          for f in budget schedule completion views; do
+            if grep -qF "$stub" "src/core/${f}.ts"; then part1=false; fi
+          done
+          part2=true
+          if grep -qF "$stub" src/core/draw.ts; then part2=false; fi
+          echo "part1=${part1}" >> "$GITHUB_OUTPUT"
+          echo "part2=${part2}" >> "$GITHUB_OUTPUT"
+          {
+            echo "Core part one implemented: ${part1}"
+            echo "Core part two (the draw) implemented: ${part2}"
+            echo "Jobs for a part that is not implemented yet are skipped, not failed."
+          } >> "$GITHUB_STEP_SUMMARY"
+
   acceptance-part1:
     name: acceptance part 1 (budget, schedule, completion, views)
+    needs: detect
+    if: needs.detect.outputs.part1 == 'true'
     runs-on: ubuntu-latest
-    # Allowed to fail until core part one lands (SPEC.md, Gates). Then delete this line and make
-    # the check required in branch protection.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,10 +65,9 @@ jobs:
 
   acceptance-part2:
     name: acceptance part 2 (the draw)
+    needs: detect
+    if: needs.detect.outputs.part2 == 'true'
     runs-on: ubuntu-latest
-    # Allowed to fail until the draw lands (SPEC.md, Gates). Then delete this line and make the
-    # check required in branch protection.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -53,9 +79,9 @@ jobs:
 
   mutation-part1:
     name: mutation score, part 1
+    needs: detect
+    if: needs.detect.outputs.part1 == 'true'
     runs-on: ubuntu-latest
-    # Allowed to fail until core part one lands (Stryker needs part one green). Then make it required.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -67,9 +93,9 @@ jobs:
 
   mutation:
     name: mutation score, whole core
+    needs: detect
+    if: needs.detect.outputs.part1 == 'true' && needs.detect.outputs.part2 == 'true'
     runs-on: ubuntu-latest
-    # Allowed to fail until the draw lands (Stryker needs the whole suite green). Then make it required.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

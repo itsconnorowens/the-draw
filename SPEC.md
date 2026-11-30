@@ -121,8 +121,9 @@ either direction), mode (`"one-way"` or `"mutual-pairs"`), and a seed (any strin
 
 ## Gates
 
-- CI job `acceptance-part1` becomes required when part one lands; `acceptance-part2` when the draw
-  lands. Until then they may fail.
+- CI runs a part's acceptance and mutation jobs only once none of that part's files still throws the
+  stub's "not implemented" error. Until then the jobs are skipped (shown grey), not failed. From then
+  on they run on every PR and must pass.
 - Stryker must score 85% or more before a part counts as done: `npm run mutation:part1` for part one
   (it mutates only the part-one files and runs only their tests, since Stryker won't start while the
   draw's tests are red), `npm run mutation` for the whole core once part two lands.
