@@ -5,10 +5,12 @@ import { redirect } from "next/navigation";
 import { canJoin } from "@/core";
 import { db, sqlClient } from "@/db/client";
 import { linkTokens, participants } from "@/db/schema";
-import { joinEmail } from "@/emails/templates";
+import { joinEmail, revealEmail } from "@/emails/templates";
 import { sendEmail } from "@/lib/email";
 import { loadExchangeByJoinCode, mintLink, type Loaded } from "@/lib/exchange";
+import { budgetLabel } from "@/lib/labels";
 import { retireOtherLinks } from "@/lib/link-rotation";
+import { insertParticipant } from "@/lib/roster";
 import { siteUrl } from "@/lib/site";
 import { formatInstant } from "@/lib/time";
 import { hashToken, newId } from "@/lib/tokens";
@@ -25,10 +27,22 @@ export type JoinState = {
 const PEOPLE_CAP = 50;
 const LINK_AGAIN_GAP = 60 * 60 * 1000;
 
+const CLOSED = "Names have been drawn, so joining is closed. Ask the organizer if you think you should be in.";
+
 export async function join(code: string, _prev: JoinState, formData: FormData): Promise<JoinState> {
   const values = { name: String(formData.get("name") ?? ""), email: String(formData.get("email") ?? "") };
   const name = cleanName(values.name);
   const email = normalizeEmail(values.email);
+
+  const loaded = await loadExchangeByJoinCode(code);
+  if (!loaded) return { message: "This join link doesn't work. Check it with the organizer.", tone: "warn" };
+  if (!canJoin(loaded.exchange)) {
+    // After the draw the form only asks for an email: "Already in? Email me my link".
+    if (!email) return { values, errors: { email: "That doesn't look like an email address." } };
+    const inIt = loaded.exchange.participants.some((p) => p.email === email);
+    return inIt ? { ...(await linkAgain(loaded, email)), values } : { message: CLOSED, tone: "warn", values };
+  }
+
   if (!name || !email) {
     return {
       values,
@@ -39,10 +53,6 @@ export async function join(code: string, _prev: JoinState, formData: FormData): 
     };
   }
 
-  const loaded = await loadExchangeByJoinCode(code);
-  if (!loaded) return { message: "This join link doesn't work. Check it with the organizer.", tone: "warn" };
-  if (!canJoin(loaded.exchange)) return { message: "Names have been drawn, so joining is closed.", tone: "warn" };
-
   const exchangeId = loaded.settings.id;
   if (loaded.exchange.participants.length >= PEOPLE_CAP) {
     const already = loaded.exchange.participants.some((p) => p.email === email);
@@ -50,12 +60,11 @@ export async function join(code: string, _prev: JoinState, formData: FormData): 
   }
 
   const id = newId();
-  const inserted = await db()
-    .insert(participants)
-    .values({ id, exchangeId, name, email })
-    .onConflictDoNothing({ target: [participants.exchangeId, participants.email] })
-    .returning({ id: participants.id });
-  if (inserted.length === 0) return { ...(await linkAgain(loaded, email)), values };
+  // Locked against the draw: a joiner is either in the draw or refused, never left without a recipient.
+  const inserted = await insertParticipant(sqlClient(), exchangeId, { id, name, email });
+  if (inserted === "exists") return { ...(await linkAgain(loaded, email)), values };
+  if (inserted === "drawn") return { message: CLOSED, tone: "warn", values };
+  if (inserted === "missing") return { message: "This join link doesn't work. Check it with the organizer.", tone: "warn" };
 
   const token = await mintLink("participant", exchangeId, id);
   const status = await sendEmail({
@@ -97,11 +106,25 @@ async function linkAgain(loaded: Loaded, email: string): Promise<JoinState> {
 
   const [person] = claimed;
   const token = await mintLink("participant", loaded.settings.id, person.id);
+  const url = siteUrl(`/p/${token}`);
+  const { settings } = loaded;
+  const content = canJoin(loaded.exchange)
+    ? joinEmail({ exchangeName: settings.name, name: person.name, url, drawLabel: drawLabel(loaded), again: true })
+    : revealEmail({
+        exchangeName: settings.name,
+        name: person.name,
+        url,
+        budgetLabel: budgetLabel(settings.budget),
+        partyLabel: `on ${formatInstant(settings.partyAt, settings.timeZone, "long")}`,
+        receiptAsk: settings.receiptAsk,
+        withReminder: false,
+        again: true,
+      });
   const status = await sendEmail({
     kind: "link-again",
     to: email,
-    ...joinEmail({ exchangeName: loaded.settings.name, name: person.name, url: siteUrl(`/p/${token}`), drawLabel: drawLabel(loaded), again: true }),
-    exchangeId: loaded.settings.id,
+    ...content,
+    exchangeId: settings.id,
     participantId: person.id,
   });
   if (status === "capped" || status === "failed") {

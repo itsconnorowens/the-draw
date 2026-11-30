@@ -92,11 +92,13 @@ export function revealEmail(input: {
   receiptAsk: boolean;
   /** True when the reminder is due at the draw itself, so this email carries it instead. */
   withReminder: boolean;
+  /** "Email me my link" after the draw: the same email, saying it's a fresh link. */
+  again?: boolean;
 }): Email {
-  return render(`Your draw is ready: ${input.exchangeName}`, [
+  return render(input.again ? `Your link for ${input.exchangeName}` : `Your draw is ready: ${input.exchangeName}`, [
     { p: `Hi ${input.name},` },
     {
-      p: `Names have been drawn for ${input.exchangeName}. Your private page shows who you're giving to, with a few clues about them.`,
+      p: `${input.again ? "Here's your link again. " : `Names have been drawn for ${input.exchangeName}. `}Your private page shows who you're giving to, with a few clues about them.`,
     },
     { link: input.url, label: "See who you drew" },
     {
