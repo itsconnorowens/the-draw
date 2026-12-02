@@ -93,6 +93,8 @@ export const REVEAL_COPY = {
   heading: "Your draw is ready",
   body: "Names have been drawn. Nobody else can see who you drew, not even the organizer.",
   button: "Show me who I drew",
+  /** Above the name on the card that rises out of the envelope (the RevealMotion mock, 2026-12-01). */
+  cardLabel: "You're giving to",
 } as const;
 
 export const GIVER_COPY = {

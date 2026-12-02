@@ -47,14 +47,18 @@ export function SelfPage(props: {
       </Shell>
     );
   }
+  // The same RevealGate as the sealed branch, so the one on the page survives the tap's refresh and plays
+  // the opening over this giver page; on later visits it just renders the page.
   return (
     <Shell field="cobalt" flush>
-      <GiverPanel
-        view={giving}
-        settings={loaded.settings}
-        stuck={giving.oneWish === null ? stuck.bind(null, credential) : null}
-        banner={props.banner}
-      />
+      <RevealGate exchangeName={loaded.settings.name} opened={{ recipientName: giving.recipientName }} banner={props.banner}>
+        <GiverPanel
+          view={giving}
+          settings={loaded.settings}
+          stuck={giving.oneWish === null ? stuck.bind(null, credential) : null}
+          banner={props.banner}
+        />
+      </RevealGate>
     </Shell>
   );
 }
