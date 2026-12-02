@@ -45,8 +45,14 @@ export function zonedToInstant(date: string, time: string, timeZone: string): nu
   return guess - (wallClockAsUtc(first, timeZone) - first);
 }
 
-/** "Monday, December 21" (date) or "Monday, December 21 at 7:00 PM PST" (long), in `timeZone`. */
-export function formatInstant(ms: number, timeZone: string, style: "long" | "date"): string {
+/**
+ * "Monday, December 21" (date), "Monday, December 21 at 7:00 PM PST" (long) or "Mon, Dec 21" (short, for
+ * the share card's ticket), in `timeZone`.
+ */
+export function formatInstant(ms: number, timeZone: string, style: "long" | "date" | "short"): string {
+  if (style === "short") {
+    return new Intl.DateTimeFormat("en-US", { timeZone, weekday: "short", month: "short", day: "numeric" }).format(ms);
+  }
   const date = new Intl.DateTimeFormat("en-US", {
     timeZone,
     weekday: "long",
