@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Corben, Figtree } from "next/font/google";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 // Direction C: Corben for the wordmark, titles and headings; Figtree for everything else.
@@ -7,6 +8,8 @@ const corben = Corben({ variable: "--font-corben", weight: "700", subsets: ["lat
 const figtree = Figtree({ variable: "--font-figtree", weight: ["400", "500", "700"], subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  // Absolute URLs for the share card, from the same base as the links in emails.
+  metadataBase: new URL(siteUrl("/")),
   title: { default: "The Draw", template: "%s · The Draw" },
   description: "A gift exchange where you draw a name and get a few good clues instead of a wishlist.",
   robots: { index: false, follow: false },

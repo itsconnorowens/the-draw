@@ -34,6 +34,8 @@ describe("formatInstant", () => {
     const at = Date.UTC(2026, 11, 22, 3, 0);
     expect(formatInstant(at, "America/Los_Angeles", "date")).toBe("Monday, December 21");
     expect(formatInstant(at, "America/Los_Angeles", "long")).toBe("Monday, December 21 at 7:00 PM PST");
+    expect(formatInstant(at, "America/Los_Angeles", "short")).toBe("Mon, Dec 21");
+    expect(formatInstant(at, "Europe/London", "short")).toBe("Tue, Dec 22");
   });
 });
 
