@@ -1,7 +1,13 @@
 /**
  * The Draw's emails, in the product's voice: the organizer is never the nag, and every email with a
  * private link says not to forward it. Each returns a subject, an HTML body and a plain-text body.
+ *
+ * The HTML follows the JoinEmail and OrganizerEmail artboards (Direction C): a marigold field, the
+ * wordmark and gift tag as images, then a white card with the exchange name as its headline. It is
+ * table-based with every style inline, so it holds up in mail apps; the plain-text body is unchanged.
  */
+
+import { siteUrl } from "../lib/site";
 
 export interface Email {
   readonly subject: string;
@@ -14,22 +20,81 @@ const esc = (s: string) =>
 
 const DONT_FORWARD = "This link is just for you. Please don't forward it: anyone with it can open your page.";
 
-type Block = { p: string } | { link: string; label: string } | { small: string };
+/** `rule` draws the dashed line above a block: the fine print, and the organizer email's sections. */
+type Block = { p: string; rule?: boolean } | { link: string; label: string } | { small: string; rule?: boolean };
 
-function render(subject: string, blocks: Block[]): Email {
-  const html = `<!doctype html><html><body style="margin:0;background:#f7f2ea;padding:24px 12px;font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;color:#1f1b16">
-<div style="max-width:480px;margin:0 auto;background:#ffffff;border:1px solid #e3d9ca;border-radius:16px;padding:28px 24px">
-<p style="margin:0 0 18px;font:600 20px Georgia,'Times New Roman',serif">The Draw</p>
-${blocks
-  .map((b) =>
-    "p" in b
-      ? `<p style="margin:0 0 16px;font-size:16px;line-height:1.5">${esc(b.p)}</p>`
-      : "link" in b
-        ? `<p style="margin:0 0 20px"><a href="${esc(b.link)}" style="display:inline-block;background:#1f1b16;color:#f7f2ea;text-decoration:none;font-weight:600;padding:12px 18px;border-radius:10px">${esc(b.label)}</a></p><p style="margin:-10px 0 18px;font-size:12px;color:#6f665b;word-break:break-all">${esc(b.link)}</p>`
-        : `<p style="margin:0 0 12px;font-size:13px;line-height:1.45;color:#6f665b">${esc(b.small)}</p>`,
-  )
-  .join("\n")}
-</div></body></html>`;
+const INK = "#1A1712";
+const MUTED = "#5E574C";
+const FIELD = "#F4B42A";
+const HEAD_FONT = "'Corben','Cooper Black',Georgia,serif";
+const BODY_FONT = "'Figtree','Helvetica Neue',Arial,sans-serif";
+const RULE = "border-top:2px dashed #D9D2C3;";
+const TABLE = 'role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"';
+
+/**
+ * A link is a button with its URL written out underneath. The email's first link is the primary button
+ * (the heavier bottom-right edge); any later ones are secondary.
+ */
+function linkHtml(link: string, label: string, primary: boolean): string {
+  const edge = primary
+    ? `border-top:2px solid ${INK};border-left:2px solid ${INK};border-right:6px solid ${INK};border-bottom:6px solid ${INK};`
+    : `border:2px solid ${INK};`;
+  const pad = primary ? "14px 18px" : "12px 18px";
+  return `<table ${TABLE} style="border-collapse:separate"><tr><td style="padding-top:16px">
+<table ${TABLE} style="border-collapse:separate"><tr><td align="center" bgcolor="#FFFFFF" style="background:#FFFFFF;${edge}border-radius:12px;mso-padding-alt:${pad}">
+<a href="${esc(link)}" style="display:block;padding:${pad};font-family:${BODY_FONT};font-size:${primary ? 17 : 16}px;font-weight:700;line-height:1.25;color:${INK};text-decoration:none;text-align:center">${esc(label)}</a>
+</td></tr></table>
+<p style="margin:8px 0 0;font-family:${BODY_FONT};font-size:12px;line-height:1.4;color:${MUTED};word-break:break-all"><a href="${esc(link)}" style="color:${MUTED};text-decoration:none">${esc(link)}</a></p>
+</td></tr></table>`;
+}
+
+function render(subject: string, headline: string, blocks: Block[]): Email {
+  const images = siteUrl("/email");
+  let linked = false;
+  const body = blocks
+    .map((b) => {
+      if ("link" in b) {
+        const html = linkHtml(b.link, b.label, !linked);
+        linked = true;
+        return html;
+      }
+      if ("p" in b) {
+        const spacing = b.rule ? `margin:24px 0 0;padding-top:18px;${RULE}` : "margin:16px 0 0;";
+        return `<p style="${spacing}font-family:${BODY_FONT};font-size:16px;line-height:1.5;color:${INK}">${esc(b.p)}</p>`;
+      }
+      const spacing = b.rule ? `margin:16px 0 0;padding-top:14px;${RULE}` : "margin:16px 0 0;";
+      return `<p style="${spacing}font-family:${BODY_FONT};font-size:13px;line-height:1.45;color:${MUTED}">${esc(b.small)}</p>`;
+    })
+    .join("\n");
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light only">
+<title>${esc(subject)}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Corben:wght@700&amp;family=Figtree:wght@400;700&amp;display=swap">
+<style>:root{color-scheme:light only;supported-color-schemes:light only}a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important}</style>
+</head>
+<body style="margin:0;padding:0;background:${FIELD};-webkit-text-size-adjust:100%">
+<table ${TABLE} bgcolor="${FIELD}" style="background:${FIELD}"><tr><td align="center" style="padding:22px 16px 28px">
+<table ${TABLE} style="max-width:480px;border-collapse:separate">
+<tr><td style="padding:0 4px 16px">
+<table ${TABLE}><tr>
+<td valign="middle"><img src="${esc(images)}/wordmark@2x.png" width="123" height="26" alt="The Draw" style="display:block;border:0;outline:none;font-family:${HEAD_FONT};font-size:20px;font-weight:700;color:${INK}"></td>
+<td valign="middle" align="right"><img src="${esc(images)}/tag@2x.png" width="78" height="100" alt="" style="display:block;border:0;outline:none"></td>
+</tr></table>
+</td></tr>
+<tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;border:2px solid ${INK};border-radius:16px;padding:24px 20px">
+<h1 style="margin:0;font-family:${HEAD_FONT};font-weight:700;font-size:30px;line-height:1.08;letter-spacing:-0.01em;color:${INK};overflow-wrap:break-word">${esc(headline)}</h1>
+${body}
+</td></tr>
+<tr><td align="center" style="padding-top:16px;font-family:${BODY_FONT};font-size:12px;line-height:1.4;color:#3F3416">The Draw · ${esc(new URL(siteUrl("/")).host)}</td></tr>
+</table>
+</td></tr></table>
+</body>
+</html>`;
   const text = `${blocks
     .map((b) => ("p" in b ? b.p : "link" in b ? `${b.label}:\n${b.link}` : b.small))
     .join("\n\n")}\n\nThe Draw\n`;
@@ -44,19 +109,19 @@ export function organizerLinksEmail(input: {
   drawLabel: string;
   partyLabel: string;
 }): Email {
-  return render(`Your exchange is set up: ${input.exchangeName}`, [
+  return render(`Your exchange is set up: ${input.exchangeName}`, input.exchangeName, [
     { p: `“${input.exchangeName}” is ready. Share this join link with your group:` },
     { link: input.joinUrl, label: "The join link" },
-    { p: "Your organizer page shows who has joined and who is still answering, and lets you nudge them." },
+    { p: "Your organizer page shows who has joined and who is still answering, and lets you nudge them.", rule: true },
     { link: input.organizerUrl, label: "Your organizer page" },
     { small: "The organizer link is just for you. Please don't forward it." },
     ...(input.ownUrl
       ? ([
-          { p: "You're taking part too, so here are your own questions:" },
+          { p: "You're taking part too, so here are your own questions:", rule: true },
           { link: input.ownUrl, label: "Answer your questions" },
         ] as Block[])
       : []),
-    { p: `Names are drawn ${input.drawLabel}. The party is ${input.partyLabel}.` },
+    { p: `Names are drawn ${input.drawLabel}. The party is ${input.partyLabel}.`, rule: true },
     { small: "Nobody sees who drew whom, not even you." },
   ]);
 }
@@ -68,14 +133,14 @@ export function joinEmail(input: {
   drawLabel: string;
   again: boolean;
 }): Email {
-  return render(input.again ? `Your link for ${input.exchangeName}` : `You're in: ${input.exchangeName}`, [
+  return render(input.again ? `Your link for ${input.exchangeName}` : `You're in: ${input.exchangeName}`, input.exchangeName, [
     { p: `Hi ${input.name},` },
     {
       p: `${input.again ? "Here's your link again." : "You're in."} Answer a few quick questions so whoever draws you for ${input.exchangeName} has some good clues. It takes about three minutes.`,
     },
     { link: input.url, label: "Your questions" },
     { p: `You can change your answers until names are drawn ${input.drawLabel}.` },
-    { small: DONT_FORWARD },
+    { small: DONT_FORWARD, rule: true },
   ]);
 }
 
@@ -95,7 +160,7 @@ export function revealEmail(input: {
   /** "Email me my link" after the draw: the same email, saying it's a fresh link. */
   again?: boolean;
 }): Email {
-  return render(input.again ? `Your link for ${input.exchangeName}` : `Your draw is ready: ${input.exchangeName}`, [
+  return render(input.again ? `Your link for ${input.exchangeName}` : `Your draw is ready: ${input.exchangeName}`, input.exchangeName, [
     { p: `Hi ${input.name},` },
     {
       p: `${input.again ? "Here's your link again. " : `Names have been drawn for ${input.exchangeName}. `}Your private page shows who you're giving to, with a few clues about them.`,
@@ -104,7 +169,8 @@ export function revealEmail(input: {
     {
       p: `The budget is ${input.budgetLabel}, and the party is ${input.partyLabel}.${input.receiptAsk && input.withReminder ? " Please get a gift receipt, so they can swap it if they need to." : ""}`,
     },
-    { small: "Nobody else can see who you drew, not even the organizer." },
+    // One line above both notes, so the fine print sits together.
+    { small: "Nobody else can see who you drew, not even the organizer.", rule: true },
     { small: DONT_FORWARD },
   ]);
 }
@@ -118,25 +184,25 @@ export function reminderEmail(input: {
   partyLabel: string;
   receiptAsk: boolean;
 }): Email {
-  return render(`A reminder before you shop: ${input.exchangeName}`, [
+  return render(`A reminder before you shop: ${input.exchangeName}`, input.exchangeName, [
     { p: `Hi ${input.name},` },
     {
       p: `The party for ${input.exchangeName} is ${input.partyLabel}. The budget is ${input.budgetLabel}.${input.receiptAsk ? " Please get a gift receipt, so they can swap it if they need to." : ""}`,
     },
     { p: "Your clues are on your private page, if you want another look." },
     { link: input.url, label: "Your clues" },
-    { small: DONT_FORWARD },
+    { small: DONT_FORWARD, rule: true },
   ]);
 }
 
 export function nudgeEmail(input: { exchangeName: string; name: string; url: string; drawLabel: string }): Email {
-  return render(`A nudge for ${input.exchangeName}`, [
+  return render(`A nudge for ${input.exchangeName}`, input.exchangeName, [
     { p: `Hi ${input.name},` },
     {
       p: `Whoever draws your name for ${input.exchangeName} doesn't have any clues yet. A few quick answers, about three minutes, and they will.`,
     },
     { link: input.url, label: "Your questions" },
     { p: `Names are drawn ${input.drawLabel}. You can change your answers until then.` },
-    { small: DONT_FORWARD },
+    { small: DONT_FORWARD, rule: true },
   ]);
 }
