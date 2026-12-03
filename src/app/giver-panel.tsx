@@ -101,22 +101,23 @@ export function GiverPanel(props: {
           <p className="text-[15px] leading-normal text-muted">{READING_THE_CLUES.tip}</p>
         </section>
 
-        <section className="flex flex-col gap-3">
-          <SectionHeading size="md">{GIVER_COPY.stuck.heading}</SectionHeading>
-          {view.oneWish === null ? (
-            <>
-              <p className="text-[15px] leading-normal text-muted">{GIVER_COPY.stuck.helper}</p>
-              {props.stuck ? <StuckButton action={props.stuck} /> : null}
-            </>
-          ) : view.oneWish === "" ? (
-            <Notice>{GIVER_COPY.stuck.blank(name)}</Notice>
-          ) : (
-            <Card className="flex flex-col gap-1.5 bg-chip">
-              <Label>{GIVER_COPY.stuck.revealedLabel(name)}</Label>
-              <p className="text-[19px] font-bold leading-[1.4]">{view.oneWish}</p>
-            </Card>
-          )}
-        </section>
+        {/* Only when the recipient left a wish (SPEC.md rule 14), so the tap never reveals nothing. */}
+        {view.hasOneWish ? (
+          <section className="flex flex-col gap-3">
+            <SectionHeading size="md">{GIVER_COPY.stuck.heading}</SectionHeading>
+            {view.oneWish === null ? (
+              <>
+                <p className="text-[15px] leading-normal text-muted">{GIVER_COPY.stuck.helper}</p>
+                {props.stuck ? <StuckButton action={props.stuck} /> : null}
+              </>
+            ) : (
+              <Card className="flex flex-col gap-1.5 bg-quote">
+                <Label>{GIVER_COPY.stuck.revealedLabel(name)}</Label>
+                <p className="text-[19px] font-bold leading-[1.4]">{view.oneWish}</p>
+              </Card>
+            )}
+          </section>
+        ) : null}
       </div>
     </>
   );
