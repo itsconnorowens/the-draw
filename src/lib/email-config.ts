@@ -7,7 +7,7 @@
 
 export const DEFAULT_FROM = "The Draw <hello@draw.con.codes>";
 
-/** Connor chose a send cap as the pilot's abuse guard, 2026-11-29. A 20-person exchange's peak day is about 40. */
+/** Connor chose a send cap as the pilot's abuse guard, 2026-11-29. How it is shared out: `sendLimits` below. */
 export const DEFAULT_DAILY_SEND_CAP = 40;
 
 /** No setting can raise the cap past this, whatever is typed. */
@@ -34,12 +34,18 @@ export function dailySendCap(env: Env = process.env): number {
 
 /**
  * How the one shared cap is divided (Connor chose reserved reveal slots and a per-exchange budget,
- * 2026-12-03, so outside traffic can't crowd out a family's draw):
- * - `revealReserve`: slots only reveal emails may use, so the draw-day emails always have room. 15 of 40
- *   holds a 15-person draw's reveals; 34 of 90 after the email move.
- * - `exchangeBudget`: the most one exchange may send in 24 hours of the kinds an outsider can drive
- *   (organizer links, join, link again, nudge). Half the cap: 20 of 40, 45 of 90.
+ * 2026-12-03):
+ * - `revealReserve`: slots only reveal emails may use, so other kinds of email can't take the draw-day
+ *   room. 15 of 40 holds a 15-person draw's reveals; 34 of 90 after the email move.
+ * - `exchangeBudget`: the most one exchange may send in 24 hours of organizer links, joins, link-agains
+ *   and nudges. Half the cap: 20 of 40, 45 of 90. Reveals and reminders don't count against it.
  * Every cap keeps at least one slot outside the reserve, and a budget of at least one.
+ *
+ * This stops one busy exchange crowding out the others. It doesn't stop a deliberate stranger: a join is
+ * kept even when its email is refused, so a fake exchange can grow to 50 people, and its draw's reveals
+ * may use the whole cap, reserve included. A second fake exchange beats any per-exchange limit, so only a
+ * per-IP limit or a bot check (BotID) closes that, and Connor deferred both until outside usage shows up
+ * (2026-12-03). The cap itself always holds, so The Draw never sends past its share of the Resend quota.
  */
 export interface SendLimits {
   readonly cap: number;

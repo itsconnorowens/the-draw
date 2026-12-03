@@ -9,7 +9,8 @@ import { reserveSendSlot } from "./send-slots";
 /**
  * At most this many sends in any rolling 24 hours, across the whole app: `DAILY_SEND_CAP`, or 40 while
  * The Draw shares Orchestrator's Resend quota (CLAUDE.md rule 8). Connor chose a send cap as the pilot's
- * abuse guard, 2026-11-29. A 20-person exchange's peak day is about 40.
+ * abuse guard, 2026-11-29. At 40, a 15-person exchange's busiest possible day fits: the organizer email
+ * and 15 joins (16 of its budget of 20) plus 15 reveals from the reserve, 31 sends in all.
  */
 export const DAILY_SEND_CAP = dailySendCap();
 
