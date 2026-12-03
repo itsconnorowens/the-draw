@@ -14,6 +14,8 @@ to settle by editing the suite.
 - A different model's agent implements `src/core/budget.ts`, `schedule.ts`, `completion.ts`, `views.ts`
   and `draw.ts`, from this file, the contract and the suite alone. (Connor, 2026-11-29, chose "a
   different model", so the implementer is independent of the oracle's author.)
+- One exception: a Claude session implemented the giver view's `hasOneWish` in `views.ts` (Connor,
+  2026-12-03; see the [approval record](#approval-record)).
 - **Part one** (budget, schedule, completion, views) is due about Dec 4. **Part two** (the draw) is due
   about Dec 10.
 - The implementer never edits `contract.ts`, `index.ts` or anything in `__acceptance__/`.
@@ -63,12 +65,16 @@ Returns a list of problems; an empty list means valid. US dollars, whole dollars
     tap choices, leaving out "not-sure"; their prompt answers, leaving out blank ones; their "please
     no" line; plus the exchange name, the party time and the budget.
 14. The giver view's `oneWish` is null until the viewer has tapped "I'm stuck". After that it is the
-    recipient's one wish, or "" when they left it blank or didn't answer.
+    recipient's one wish, or "" when they left it blank or didn't answer. Its `hasOneWish` is known
+    before the tap: true when the recipient's one wish has text that is not blank after trimming
+    (whatever their prompt answers), false when they left it blank or didn't answer. So the page can
+    offer "Still stuck?" only when there is a wish behind it.
 15. **The giver view depends on nothing else.** Changing the name, email or answers of anyone other
     than the recipient (the viewer included), who gives to whom (apart from the viewer's own
     recipient), anyone else's "I'm stuck" flag, anyone's opened flag, nudges, completion times, or
-    keep-check answers leaves it exactly the same. So does changing the recipient's one
-    wish while the viewer hasn't tapped "I'm stuck".
+    keep-check answers leaves it exactly the same. So does changing the text of the recipient's one
+    wish while the viewer hasn't tapped "I'm stuck", as long as it stays blank or stays non-blank
+    (rule 14's `hasOneWish`).
 16. `organizerView(exchange, now)` shows the exchange name, party and draw times, budget, whether the
     draw happened, `canRedraw` (rule 7), counts (joined, answered, waiting), and for each person in
     join order: id, name, email, whether they answered (rule 11), first completion time, last nudge
@@ -151,3 +157,14 @@ recorded here in his own words, with the date, as he gave it in chat.
   13 or more always got the same, guessable draw. That breaks rule 32, which the suite only checked up
   to 10 people. Asked how to handle it, Connor chose **"Add a test, send #4 back"**. Rule 32 now says
   the seed must change the draw at every size, and `part2.draw.test.ts` gained the tests named there.
+- **2026-12-03, Connor (spec change):** the giver page's "Still stuck?" offered to reveal the
+  recipient's one wish even when they had left it blank, so the tap revealed nothing, which felt like a
+  gotcha. Rule 15 kept the giver view from knowing whether a wish exists before the tap. Asked how to
+  fix it (change the spec, require the wish to finish the questionnaire, or soften the copy), Connor
+  chose **"Change the spec"**: the giver view learns whether a wish exists, and the wish stays
+  optional. Rule 14 now defines `hasOneWish`, rule 15's last sentence covers only wish changes that
+  keep it blank or non-blank, `contract.ts` gained the field, and `part1.views.test.ts` and
+  `fixtures.ts` test it. Asked who writes the core line, given CLAUDE.md rule 6 (a different model
+  implements `src/core/`), he chose **"You, for this one part"**: a Claude session implemented
+  `hasOneWish` in `views.ts`. This is a named-part exception to rule 6, limited to that one field; the
+  rest of the core stays with the other model.

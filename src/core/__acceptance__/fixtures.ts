@@ -55,6 +55,11 @@ export function completeRef(answers: Answers | null): boolean {
   return answers !== null && answers.prompts.some((p) => p.text.trim() !== "");
 }
 
+/** The test's own statement of SPEC.md rule 14's `hasOneWish`. */
+export function wishRef(answers: Answers | null): boolean {
+  return answers !== null && answers.oneWish.trim() !== "";
+}
+
 export function flagsFor(people: readonly string[], values: readonly boolean[]): Record<string, boolean> {
   return Object.fromEntries(people.map((id, i) => [id, values[i % values.length] ?? false]));
 }
