@@ -6,7 +6,14 @@
  * stays off until The Draw has its own domain and email sender. Like `pitch.ts`, this file is shell copy
  * Connor approves in chat.
  *
- * Status: PENDING Connor's word-for-word approval
+ * Status: APPROVED by Connor, 2026-12-03 (approval record below).
+ *
+ * Approval record (agent commits are authored as Connor, so a commit can't prove his approval; his
+ * answers are recorded here as he gave them, through the question tool in the session that relayed them):
+ * - 2026-12-03, Connor: asked to approve this file word for word (version 2026-12-03.1), he chose
+ *   "Approve as written".
+ * - 2026-12-03, Connor: asked whether organizers see these too (a line in the organizer's email, the card
+ *   on their own answers page), he chose "Participants only, as built".
  *
  * Left out on purpose: the mock's "after the party" wording for the all-set card. The all-set screen only
  * exists before the draw, so that wording would never show.
