@@ -13,6 +13,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl("/")),
   title: { default: "The Draw", template: "%s · The Draw" },
   description: "A gift exchange where you draw a name and get a few good clues instead of a wishlist.",
+  // Every page stays out of search unless it says otherwise: only the home page does, after the public
+  // launch (src/lib/launch.ts).
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 };
