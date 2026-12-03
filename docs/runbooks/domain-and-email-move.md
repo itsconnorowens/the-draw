@@ -82,13 +82,16 @@ The app builds every link in emails, and the share card, from `APP_URL` (`src/li
    `src/lib/email-config.ts`, so no code change is needed:
    ```bash
    vercel env add EMAIL_FROM production --scope heyconnor      # The Draw <hello@<domain>>
-   vercel env add DAILY_SEND_CAP production --scope heyconnor  # 90, with Connor's yes
+   vercel env add DAILY_SEND_CAP production --scope heyconnor  # 90
    ```
+   - Connor chose (2026-12-03) to raise the cap to about 90 once this account is live: one cap shared
+     by every exchange, not separate allowances for his family and for strangers.
    - 90 a day stays under the free plan's 100 a day and 3,000 a month (90 × 30 = 2,700).
    - A Resend refusal for quota (429) already counts as hitting the cap, so nothing retries in a loop.
-   - A paid Resend plan, and a higher cap, are Connor's call. He is also weighing a split between
-     existing exchanges and new ones instead of one shared cap; if he chooses that, it is a code change
-     that lands before this step, and this step sets whatever it reads.
+   - Because the cap is shared, one busy stranger can still use it up. The per-IP limits or bot check
+     from the growth build's item 5 report are what protect it; check whether they've landed before
+     step 6 opens the door.
+   - A paid Resend plan, and a cap above 90, are Connor's call.
 6. **The contact address.** The Privacy page asks people to email about their data. Connor chose an
    address on the new domain (2026-12-03), such as `hello@<domain>`, forwarding to an inbox he picks.
    - **[Connor]** Choose how `hello@<domain>` forwards to that inbox, on a free plan (a forwarding
