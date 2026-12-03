@@ -145,6 +145,11 @@ Only once steps 1 to 5 are done and checked.
    ```
    And open a participant's page that has answered: the "Running another exchange?" card shows, and its
    button goes to `https://<domain>/start?ref=allset`.
+3. **[Agent]** Write down when the redeploy went live, in UTC, in the shared notes. Nothing logs who saw
+   a "Start your own" link, so the growth readout counts from existing columns, and only rows after this
+   moment count: `first_completed_at` (participants who reached the all-set screen; organizers don't see
+   the card), `reveal_opened_at` (givers who opened their page), and sent `email_log` rows of the kinds
+   that carry the line.
 
 ## 7. Search indexing (separate, and later)
 
