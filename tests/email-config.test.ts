@@ -11,6 +11,12 @@ describe("sendLimits", () => {
     expect(sendLimits(90)).toEqual({ cap: 90, revealReserve: 34, exchangeBudget: 45 });
   });
 
+  it("rounds the reserve up and the budget down, even at small or uneven caps", () => {
+    expect(sendLimits(1)).toEqual({ cap: 1, revealReserve: 0, exchangeBudget: 1 });
+    expect(sendLimits(9)).toEqual({ cap: 9, revealReserve: 4, exchangeBudget: 4 });
+    expect(sendLimits(100)).toEqual({ cap: 100, revealReserve: 38, exchangeBudget: 50 });
+  });
+
   it("always leaves room for both reveals and everything else, at any cap", () => {
     fc.assert(
       fc.property(fc.integer({ min: 1, max: MAX_DAILY_SEND_CAP }), (cap) => {

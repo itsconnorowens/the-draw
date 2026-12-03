@@ -58,6 +58,15 @@ describe("sendEmail and the daily cap", () => {
   }
 });
 
+describe("sendEmail and the reservation", () => {
+  it("reserves for the email's own kind, exchange and person, which the reserve and the budget depend on", async () => {
+    reserveSendSlot.mockResolvedValue(null);
+    const { sendEmail } = await loadEmail({});
+    await sendEmail(EMAIL);
+    expect(reserveSendSlot.mock.calls[0][1]).toMatchObject({ kind: "nudge", exchangeId: "x1", participantId: "p1" });
+  });
+});
+
 describe("sendEmail and the sender", () => {
   for (const [setting, from] of [
     ["", "The Draw <hello@draw.con.codes>"],
