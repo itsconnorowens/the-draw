@@ -2,17 +2,19 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { db, sqlClient } from "@/db/client";
 import { emailLog, type EmailKind } from "@/db/schema";
+import { dailySendCap, emailFrom } from "./email-config";
 import { refusalOutcome } from "./email-status";
 import { reserveSendSlot } from "./send-slots";
 
-const FROM = "The Draw <hello@draw.con.codes>";
-
 /**
- * At most this many sends in any rolling 24 hours, across the whole app. The Resend team's free quota
- * (100 a day) is shared with Orchestrator's client email (CLAUDE.md rule 8); Connor chose a send cap
- * as the pilot's abuse guard, 2026-11-29. A 20-person exchange's peak day is about 40.
+ * At most this many sends in any rolling 24 hours, across the whole app: `DAILY_SEND_CAP`, or 40 while
+ * The Draw shares Orchestrator's Resend quota (CLAUDE.md rule 8). Connor chose a send cap as the pilot's
+ * abuse guard, 2026-11-29. A 20-person exchange's peak day is about 40.
  */
-export const DAILY_SEND_CAP = 40;
+export const DAILY_SEND_CAP = dailySendCap();
+
+/** `EMAIL_FROM`, or the pilot's draw.con.codes sender (src/lib/email-config.ts). */
+const FROM = emailFrom();
 
 export interface OutgoingEmail {
   readonly kind: EmailKind;
