@@ -14,7 +14,7 @@ export default function Privacy() {
           href="/"
           className="-mt-4 inline-flex min-h-11 items-center self-start text-sm font-bold underline decoration-2 underline-offset-4"
         >
-          The Draw home
+          {PRIVACY.home}
         </Link>
         <Title kicker={PRIVACY.updated}>{PRIVACY.title}</Title>
         <p className="text-[17px] leading-normal">{PRIVACY.intro}</p>
