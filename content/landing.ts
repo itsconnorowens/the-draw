@@ -4,9 +4,17 @@
  * LandingDesktop mocks on the Direction C canvas, row 4). Like `pitch.ts`, this file is shell copy Connor
  * approves word for word in chat.
  *
- * Status: PENDING Connor's word-for-word approval. The headline is his choice (2026-12-02: "Secret Santa,
- * with gifts worth keeping."); everything else here is new. The page also reuses approved copy word for
- * word: `WHY_CLUES.home` under the headline, `WHY_CLUES.landing` in the "Why clues beat a wishlist" box,
+ * Status: APPROVED by Connor, 2026-12-03 (approval record below).
+ *
+ * Approval record (agent commits are authored as Connor, so a commit can't prove his approval; his
+ * answer is recorded here as he gave it, through the question tool in the session that relayed it):
+ * - 2026-12-02, Connor chose the headline: "Secret Santa, with gifts worth keeping."
+ * - 2026-12-03, Connor: asked to approve this file word for word (version 2026-12-04.1), including the
+ *   lines flagged for a second look ("Sincere gifts, funny ones, or let each person say: you set the
+ *   house rule.", the FAQ's "tips that work on anything they know about them" and white elephant's "Not
+ *   yet."), he chose "Approve as written".
+ *
+ * The page also reuses approved copy word for word: `WHY_CLUES.home` under the headline, `WHY_CLUES.landing` in the "Why clues beat a wishlist" box,
  * the giver page's worked examples (`clues.ts`), and the deck's own taps, prompts and vibe phrases.
  *
  * Nothing here claims what isn't true today: no user counts, no testimonials, no "no ads" promise, and
