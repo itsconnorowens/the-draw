@@ -150,8 +150,14 @@ function describeRecipient(
     taps: visibleTaps(answers),
     prompts: visiblePrompts(answers),
     pleaseNo: answers === null ? "" : answers.pleaseNo,
+    hasOneWish: hasWish(answers),
     oneWish: exchange.stuck[viewerId] === true ? visibleWish(answers) : null,
   };
+}
+
+/** SPEC.md rule 14: known before "I'm stuck", and only whether there is a wish, never its text. */
+function hasWish(answers: Answers | null): boolean {
+  return answers !== null && answers.oneWish.trim() !== "";
 }
 
 function visibleWish(answers: Answers | null): string {

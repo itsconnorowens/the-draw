@@ -112,6 +112,11 @@ export interface GiverView {
   readonly prompts: readonly PromptAnswer[];
   /** "" when blank or not answered. */
   readonly pleaseNo: string;
+  /**
+   * Whether the recipient left a one wish: true when it has text that isn't blank after trimming. Set
+   * before "I'm stuck", so the page can offer the tap only when there is a wish behind it.
+   */
+  readonly hasOneWish: boolean;
   /** null until the viewer taps "I'm stuck"; then the recipient's wish, or "". */
   readonly oneWish: string | null;
 }

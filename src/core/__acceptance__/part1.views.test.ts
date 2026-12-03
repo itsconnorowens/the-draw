@@ -20,6 +20,7 @@ import {
   flagsFor,
   makeExchange,
   PARTY_AT,
+  wishRef,
 } from "./fixtures";
 
 const CLOSE_AT = PARTY_AT + 6 * DAY;
@@ -47,6 +48,12 @@ function rewriteKeepingCompletion(answers: Answers): Answers {
     pleaseNo: answers.pleaseNo === "" ? "" : "rewritten no",
     oneWish: answers.oneWish === "" ? "rewritten wish" : "",
   };
+}
+
+/** New wish text that is blank exactly when the old text was (SPEC.md rules 14-15). */
+function changedWish(wish: string): string {
+  if (wish.trim() !== "") return "a changed wish";
+  return wish === "" ? "   " : "";
 }
 
 function totalsRef(exchange: Exchange): KeepTotals {
@@ -108,6 +115,7 @@ describe("giverView (SPEC rules 13-15)", () => {
               : {},
           );
           expect(view.pleaseNo).toBe(r.answers ? r.answers.pleaseNo : "");
+          expect(view.hasOneWish).toBe(wishRef(r.answers));
           expect(view.oneWish).toBe(
             c.exchange.stuck[v] ? (r.answers ? r.answers.oneWish : "") : null,
           );
@@ -135,7 +143,7 @@ describe("giverView (SPEC rules 13-15)", () => {
             participants: c.exchange.participants.map((p, i) => {
               if (p.id === r) {
                 if (stuckV || p.answers === null) return p;
-                return { ...p, answers: { ...p.answers, oneWish: "a changed wish" } };
+                return { ...p, answers: { ...p.answers, oneWish: changedWish(p.answers.oneWish) } };
               }
               const shape = alt[i];
               return {
@@ -159,6 +167,40 @@ describe("giverView (SPEC rules 13-15)", () => {
         }
       }),
     );
+  });
+
+  it("says whether the recipient left a wish, before and after \"I'm stuck\"", () => {
+    const answers = (oneWish: string, prompted = true): Answers => ({
+      taps: {},
+      prompts: prompted ? [{ promptId: "q0", text: "a farmers' market" }] : [],
+      pleaseNo: "",
+      oneWish,
+    });
+    const cases: [Answers | null, boolean][] = [
+      [null, false],
+      [answers(""), false],
+      [answers("   "), false],
+      [answers("x"), true],
+      // Whatever their prompt answers (rule 14).
+      [answers("x", false), true],
+    ];
+    for (const [recipientAnswers, expected] of cases) {
+      for (const stuck of [false, true]) {
+        const base = makeExchange({
+          assignment: { p0: "p1", p1: "p2", p2: "p3", p3: "p0" },
+          stuck: { p0: stuck },
+        });
+        const exchange: Exchange = {
+          ...base,
+          participants: base.participants.map((p) =>
+            p.id === "p1" ? { ...p, answers: recipientAnswers } : p,
+          ),
+        };
+        const view = giverView(exchange, "p0");
+        expect(view?.hasOneWish).toBe(expected);
+        expect(view?.oneWish).toBe(stuck ? (recipientAnswers ? recipientAnswers.oneWish : "") : null);
+      }
+    }
   });
 });
 
