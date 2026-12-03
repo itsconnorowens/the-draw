@@ -1,15 +1,34 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { Suspense, cache } from "react";
 import { participantView } from "@/core";
 import { loadExchange, resolveLink } from "@/lib/exchange";
+import { THEME_COLOR, selfPageField } from "@/lib/field";
 import { siteUrl } from "@/lib/site";
 import { CopyBox } from "../../copy-box";
 import { SelfPage } from "../../self-page";
 import { Loading, Notice, Shell } from "../../ui";
 
 export const metadata: Metadata = { title: "Your page" };
+
+// The browser bar matches the page (cobalt once names are drawn), which needs the link's data before the
+// first byte, so this route blocks on it rather than streaming a static shell.
+export const instant = false;
+
+/** The link and its exchange, loaded once per request for both the viewport and the page. */
+const load = cache(async (token: string) => {
+  const link = await resolveLink(token);
+  if (!link || link.kind !== "participant" || !link.participantId) return null;
+  const loaded = await loadExchange(link.exchangeId);
+  return loaded ? { loaded, participantId: link.participantId } : null;
+});
+
+export async function generateViewport({ params }: Pick<PageProps<"/p/[token]">, "params">): Promise<Viewport> {
+  const found = await load((await params).token);
+  const field = found ? selfPageField(found.loaded.exchange, found.participantId) : "marigold";
+  return { themeColor: THEME_COLOR[field] };
+}
 
 export default function ParticipantPage({ params, searchParams }: PageProps<"/p/[token]">) {
   // The page picks its own field colour (marigold before the draw, cobalt after), so the Shell is inside.
@@ -30,11 +49,10 @@ async function Participant(props: Pick<PageProps<"/p/[token]">, "params" | "sear
   await connection();
   const { token } = await props.params;
   const search = await props.searchParams;
-  const link = await resolveLink(token);
-  if (!link || link.kind !== "participant" || !link.participantId) notFound();
-  const loaded = await loadExchange(link.exchangeId);
-  const view = loaded ? participantView(loaded.exchange, link.participantId) : null;
-  if (!loaded || !view) notFound();
+  const found = await load(token);
+  const view = found ? participantView(found.loaded.exchange, found.participantId) : null;
+  if (!found || !view) notFound();
+  const { loaded, participantId } = found;
 
   const mailFailed = search.mail === "capped" || search.mail === "failed" || search.mail === "uncertain";
   const banner =
@@ -55,6 +73,6 @@ async function Participant(props: Pick<PageProps<"/p/[token]">, "params" | "sear
     ) : undefined;
 
   return (
-    <SelfPage loaded={loaded} participantId={link.participantId} credential={{ kind: "participant", token }} banner={banner} />
+    <SelfPage loaded={loaded} participantId={participantId} credential={{ kind: "participant", token }} banner={banner} />
   );
 }

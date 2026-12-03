@@ -1,5 +1,8 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
+import type { FieldColor } from "@/lib/field";
+
+export type { FieldColor };
 
 /*
  * Direction C's shared pieces. Every screen builds from these and the theme tokens in globals.css, so a
@@ -28,8 +31,6 @@ export const pillButtonClass =
 /** A text-only action (Remove), padded out to a 44px target. */
 export const linkButtonClass =
   "inline-flex min-h-11 items-center text-sm font-bold underline decoration-2 underline-offset-4 disabled:opacity-55";
-
-export type FieldColor = "marigold" | "cobalt";
 
 /**
  * The page: one bold field colour, the wordmark, and a narrow column. `flush` drops the bottom padding,
