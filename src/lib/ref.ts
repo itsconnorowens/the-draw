@@ -1,10 +1,12 @@
 /**
  * Where a new exchange's organizer came from, recorded on the exchange for the growth plan's readout
- * (2026-12-03): `allset`, `giver` and `email` are the "Start your own exchange" links participants see,
- * and `gads` is the Google Search test. Anything else is stored as null. No analytics script: this column
- * is the whole count.
+ * (2026-12-03): `allset`, `giver` and `email` are the "Start your own exchange" links participants see
+ * (`email` only in emails to participants and organizers), and `gads` is the Google Search test. The
+ * freebie still to come brings three more, accepted now so the column needs no second pass: `freebie` in
+ * its emails, `pdf` for the QR code on its PDF, `share` for its share message. Anything else is stored as
+ * null. No analytics script: this column is the whole count.
  */
-export const REFS = ["allset", "giver", "email", "gads"] as const;
+export const REFS = ["allset", "giver", "email", "gads", "freebie", "pdf", "share"] as const;
 
 export type Ref = (typeof REFS)[number];
 

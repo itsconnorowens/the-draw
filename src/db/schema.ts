@@ -35,8 +35,9 @@ export const exchanges = pgTable("exchanges", {
   joinCode: text("join_code").notNull().unique(),
   createdAt: instant("created_at").notNull().defaultNow(),
   /**
-   * Where the organizer came from (src/lib/ref.ts): a "Start your own exchange" link or the Google Search
-   * test. Null for everything else, including every exchange made before the growth plan.
+   * Where the organizer came from (src/lib/ref.ts): a "Start your own exchange" link, the Google Search
+   * test, or (later) the freebie. Null for everything else, including every exchange made before the
+   * growth plan.
    */
   ref: text("ref").$type<Ref>(),
   /** The draw, all null until the organizer presses Draw. A redraw replaces all four. */

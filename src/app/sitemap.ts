@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
-import { isPublicLaunch } from "../lib/launch";
+import { isSearchIndexing } from "../lib/launch";
 import { siteUrl } from "../lib/site";
 
-/** Public pages only, and none before the public launch. The questionnaire page joins later. */
+/** Public pages only, and none until indexing is switched on. The questionnaire page joins later. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  return isPublicLaunch() ? [{ url: siteUrl("/"), changeFrequency: "monthly", priority: 1 }] : [];
+  return isSearchIndexing() ? [{ url: siteUrl("/"), changeFrequency: "monthly", priority: 1 }] : [];
 }

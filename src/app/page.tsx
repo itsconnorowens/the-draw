@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { isPublicLaunch } from "@/lib/launch";
+import { isSearchIndexing } from "@/lib/launch";
 import { vibePhrases } from "@/lib/vibe";
 import { GIVER_COPY, READING_THE_CLUES, promptText } from "../../content/clues";
 import { LANDING } from "../../content/landing";
@@ -13,8 +13,8 @@ export const metadata: Metadata = {
   description: LANDING.meta.description,
   alternates: { canonical: "/" },
   openGraph: { title: LANDING.meta.title, description: LANDING.meta.description, siteName: "The Draw", type: "website" },
-  // The one page search engines may index, and only after the public launch (src/lib/launch.ts).
-  robots: isPublicLaunch() ? { index: true, follow: true } : { index: false, follow: false },
+  // The one page search engines may index, and only once indexing is switched on (src/lib/launch.ts).
+  robots: isSearchIndexing() ? { index: true, follow: true } : { index: false, follow: false },
 };
 
 /** The page's width, and its side padding: phone first, the desktop mock from `lg` up. */
