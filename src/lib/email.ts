@@ -2,16 +2,20 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { db, sqlClient } from "@/db/client";
 import { emailLog, type EmailKind } from "@/db/schema";
-import { dailySendCap, emailFrom } from "./email-config";
+import { dailySendCap, emailFrom, sendLimits } from "./email-config";
 import { refusalOutcome } from "./email-status";
 import { reserveSendSlot } from "./send-slots";
 
 /**
  * At most this many sends in any rolling 24 hours, across the whole app: `DAILY_SEND_CAP`, or 40 while
  * The Draw shares Orchestrator's Resend quota (CLAUDE.md rule 8). Connor chose a send cap as the pilot's
- * abuse guard, 2026-11-29. A 20-person exchange's peak day is about 40.
+ * abuse guard, 2026-11-29. At 40, a 15-person exchange's busiest possible day fits: the organizer email
+ * and 15 joins (16 of its budget of 20) plus 15 reveals from the reserve, 31 sends in all.
  */
 export const DAILY_SEND_CAP = dailySendCap();
+
+/** How the cap is shared out: reserved reveal slots and a per-exchange budget (src/lib/email-config.ts). */
+const SEND_LIMITS = sendLimits(DAILY_SEND_CAP);
 
 /** `EMAIL_FROM`, or the pilot's draw.con.codes sender (src/lib/email-config.ts). */
 const FROM = emailFrom();
@@ -49,7 +53,7 @@ async function settle(
 
 /** Sends one email through Resend's API, once: no retries. Every attempt is logged. */
 export async function sendEmail(email: OutgoingEmail): Promise<Outcome> {
-  const slot = await reserveSendSlot(sqlClient(), email, DAILY_SEND_CAP);
+  const slot = await reserveSendSlot(sqlClient(), email, SEND_LIMITS);
   if (slot === null) {
     await db()
       .insert(emailLog)

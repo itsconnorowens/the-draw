@@ -89,8 +89,15 @@ The app builds every link in emails, and the share card, from `APP_URL` (`src/li
    - 90 a day stays under the free plan's 100 a day and 3,000 a month (90 × 30 = 2,700).
    - A Resend refusal for quota (429) already counts as hitting the cap, so nothing retries in a loop.
    - Because the cap is shared, one busy exchange could use it up. Connor chose (2026-12-03) reserved
-     slots for reveal emails and a per-exchange daily budget, built in their own PR after the growth
-     build; check that it has landed before step 6 opens the door.
+     slots for reveal emails and a per-exchange daily budget (`sendLimits` in `src/lib/email-config.ts`).
+     Both scale with this cap: at 90, 34 slots are kept for reveal emails, and one exchange may send at
+     most 45 a day of organizer links, joins, link-agains and nudges. Check it has landed before step 6.
+   - What that doesn't stop: one deliberately fake exchange can still use a whole day's cap. A join is
+     kept even when its email is refused, so the exchange can grow to 50 people, and pressing Draw sends
+     reveal emails that may use the whole cap, reserve included. A second fake exchange beats any
+     per-exchange limit, so only a per-IP limit or BotID closes this. The cap still holds, so Resend's
+     quota is never exceeded: the cost is a day of refused emails for real exchanges. Step 6 says what to
+     watch for.
    - Deferred by Connor, to revisit if outside usage grows ("Let's keep an eye on this and we can make
      changes if we acquire users and think we're going to run out of email capacity"): a per-IP limit,
      a bot check (BotID), confirm-by-email at join, and an "email me my organizer link" button. Until
@@ -160,6 +167,18 @@ Only once steps 1 to 5 are done and checked.
    link-again, nudge, reveal, reminder; never organizer-links). Organizers who take part see the card
    and the giver-page section too (Connor, 2026-12-03), so count the organizer's own participant row
    (`exchanges.organizer_participant_id`) apart from everyone else's.
+4. **[Agent]** In the days after, watch for outside usage. These queries read only counts, never
+   addresses:
+   ```sql
+   -- Sends refused by the cap or an exchange's budget, per day and kind.
+   select date_trunc('day', created_at) as day, kind, count(*) from email_log
+   where status = 'capped' and created_at >= now() - interval '7 days' group by 1, 2 order by 1, 2;
+   -- The largest exchanges by headcount.
+   select exchange_id, count(*) as people from participants group by 1 order by 2 desc limit 5;
+   ```
+   Refused sends, or an exchange far bigger than a real group, mean outside usage has started. Bring it
+   to Connor. The fix to build then is a per-IP limit or BotID, which he deferred until this point
+   (2026-12-03). A tighter per-exchange limit won't do, because a second exchange gets around it.
 
 ## 7. Search indexing (separate, and later)
 

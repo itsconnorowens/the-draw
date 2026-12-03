@@ -4,6 +4,7 @@
  * and Resend are stubbed; nothing is sent.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { sendLimits } from "../src/lib/email-config";
 
 const reserveSendSlot = vi.fn();
 
@@ -52,9 +53,18 @@ describe("sendEmail and the daily cap", () => {
       expect(await sendEmail(EMAIL)).toBe("capped");
       expect(DAILY_SEND_CAP).toBe(cap);
       expect(reserveSendSlot).toHaveBeenCalledTimes(1);
-      expect(reserveSendSlot.mock.calls[0][2]).toBe(cap);
+      expect(reserveSendSlot.mock.calls[0][2]).toEqual(sendLimits(cap));
     });
   }
+});
+
+describe("sendEmail and the reservation", () => {
+  it("reserves for the email's own kind, exchange and person, which the reserve and the budget depend on", async () => {
+    reserveSendSlot.mockResolvedValue(null);
+    const { sendEmail } = await loadEmail({});
+    await sendEmail(EMAIL);
+    expect(reserveSendSlot.mock.calls[0][1]).toMatchObject({ kind: "nudge", exchangeId: "x1", participantId: "p1" });
+  });
 });
 
 describe("sendEmail and the sender", () => {
