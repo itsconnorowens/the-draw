@@ -11,8 +11,8 @@ export function isPublicLaunch(env: Record<string, string | undefined> = process
 /**
  * The search-indexing switch: `SEARCH_INDEXING=on`, which counts only while `PUBLIC_LAUNCH=on` too. It is
  * separate because indexing needs more than the domain move: ADR 023 invariant 4 keeps every page out of
- * search, so the home page may be indexed only once Connor has amended that ADR. Until then robots.txt
- * disallows everything, the sitemap is empty and every page says noindex. Flipping it needs a redeploy.
+ * search, so the home page may be indexed only once Connor has amended that ADR. Until then every page
+ * says noindex and the sitemap is empty. Flipping it needs a redeploy.
  */
 export function isSearchIndexing(env: Record<string, string | undefined> = process.env): boolean {
   return isPublicLaunch(env) && env.SEARCH_INDEXING === "on";

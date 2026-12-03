@@ -3,15 +3,13 @@ import { isSearchIndexing } from "../lib/launch";
 import { siteUrl } from "../lib/site";
 
 /**
- * Until indexing is switched on (src/lib/launch.ts), crawlers are asked to stay out entirely. After that,
- * they may crawl: every page but the home page sends `X-Robots-Tag: noindex` (next.config.ts), and
- * crawlers have to be able to fetch a private page to see that, so nothing else is disallowed. Private
- * links are never linked from a public page.
+ * Crawlers may always fetch pages, because a crawler that robots.txt shuts out never sees a page's
+ * `noindex`, and search engines can then list a leaked private link as a bare URL. What keeps pages out
+ * of search is `X-Robots-Tag: noindex` (next.config.ts): on every page until indexing is switched on
+ * (src/lib/launch.ts), and on every page but the home page after. The sitemap line appears only then.
+ * Private links are never linked from a public page.
  */
 export default function robots(): MetadataRoute.Robots {
-  if (!isSearchIndexing()) return { rules: { userAgent: "*", disallow: "/" } };
-  return {
-    rules: { userAgent: "*", allow: "/", disallow: "/api/" },
-    sitemap: siteUrl("/sitemap.xml"),
-  };
+  const rules = { userAgent: "*", allow: "/", disallow: "/api/" };
+  return isSearchIndexing() ? { rules, sitemap: siteUrl("/sitemap.xml") } : { rules };
 }

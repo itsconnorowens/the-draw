@@ -4,20 +4,25 @@ import sitemap from "../src/app/sitemap";
 
 afterEach(() => vi.unstubAllEnvs());
 
-const STAY_OUT = { rules: { userAgent: "*", disallow: "/" } };
+/**
+ * Crawlers may always fetch pages: a crawler that robots.txt shuts out never sees a page's noindex, and
+ * Google can then list a leaked private link as a bare URL. While indexing is off, every page says
+ * noindex instead (tests/noindex.test.ts), and there is no sitemap.
+ */
+const CRAWL_NO_SITEMAP = { rules: { userAgent: "*", allow: "/", disallow: "/api/" } };
 
 describe("robots.txt and the sitemap while indexing is off", () => {
-  it("asks every crawler to stay out, and lists nothing, before the public launch", () => {
+  it("lets crawlers in to read each page's noindex, and lists nothing, before the public launch", () => {
     vi.stubEnv("PUBLIC_LAUNCH", "");
     vi.stubEnv("SEARCH_INDEXING", "on");
-    expect(robots()).toEqual(STAY_OUT);
+    expect(robots()).toEqual(CRAWL_NO_SITEMAP);
     expect(sitemap()).toEqual([]);
   });
 
-  it("still keeps crawlers out after the public launch until indexing has its own yes", () => {
+  it("lists nothing after the public launch until indexing has its own yes", () => {
     vi.stubEnv("PUBLIC_LAUNCH", "on");
     vi.stubEnv("SEARCH_INDEXING", "");
-    expect(robots()).toEqual(STAY_OUT);
+    expect(robots()).toEqual(CRAWL_NO_SITEMAP);
     expect(sitemap()).toEqual([]);
   });
 });
