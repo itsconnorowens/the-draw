@@ -8,6 +8,7 @@ import { exchanges, linkTokens, participants, type HouseRule } from "@/db/schema
 import { organizerLinksEmail } from "@/emails/templates";
 import { sendEmail } from "@/lib/email";
 import { HOUSE_RULES } from "@/lib/labels";
+import { parseRef } from "@/lib/ref";
 import { siteUrl } from "@/lib/site";
 import { formatInstant, zonedToInstant } from "@/lib/time";
 import { hashToken, newId, newJoinCode, newToken } from "@/lib/tokens";
@@ -118,6 +119,7 @@ export async function createExchange(_prev: CreateState, formData: FormData): Pr
       receiptAsk: values.receiptAsk,
       houseRule,
       joinCode,
+      ref: parseRef(formData.get("ref")),
     }),
     db().insert(linkTokens).values({ tokenHash: hashToken(organizerToken), kind: "organizer", exchangeId }),
     ...(ownId && ownToken && organizerName

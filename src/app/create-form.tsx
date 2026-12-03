@@ -3,6 +3,7 @@
 import { useActionState, useState, useSyncExternalStore } from "react";
 import { createExchange, type CreateState } from "./actions/create";
 import { HOUSE_RULES } from "@/lib/labels";
+import { usePageRef } from "./start-link";
 import { Card, Field, Notice, buttonClass, inputClass } from "./ui";
 
 const noSubscription = () => () => {};
@@ -20,11 +21,14 @@ export function CreateForm({ zones }: { zones: readonly string[] }) {
   const zone = chosenZone ?? ownZone;
   const options = zones.includes(zone) ? zones : [zone, ...zones];
   const [takingPart, setTakingPart] = useState(true);
+  // Where the organizer came from (`/start?ref=...`), recorded on the new exchange.
+  const pageRef = usePageRef();
   const errors = state?.errors ?? {};
   const v = state?.values ?? {};
 
   return (
     <form action={action} className="mt-2 flex flex-col gap-[18px]" noValidate>
+      <input type="hidden" name="ref" value={pageRef} />
       {state?.formError ? <Notice tone="warn">{state.formError}</Notice> : null}
 
       <Field label="What's it called?" htmlFor="name" error={errors.name}>

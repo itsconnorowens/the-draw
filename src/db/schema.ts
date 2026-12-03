@@ -4,6 +4,7 @@
  */
 import { boolean, index, integer, jsonb, pgTable, primaryKey, text, timestamp, unique } from "drizzle-orm/pg-core";
 import type { Answers, Assignment, DrawMode } from "../core/contract";
+import type { Ref } from "../lib/ref";
 
 export type HouseRule = "sincere" | "each-person-says" | "gag-welcome";
 export type LinkKind = "participant" | "organizer";
@@ -33,6 +34,11 @@ export const exchanges = pgTable("exchanges", {
   /** The public join link's code (`/j/<code>`), shared in the group chat. */
   joinCode: text("join_code").notNull().unique(),
   createdAt: instant("created_at").notNull().defaultNow(),
+  /**
+   * Where the organizer came from (src/lib/ref.ts): a "Start your own exchange" link or the Google Search
+   * test. Null for everything else, including every exchange made before the growth plan.
+   */
+  ref: text("ref").$type<Ref>(),
   /** The draw, all null until the organizer presses Draw. A redraw replaces all four. */
   drawMode: text("draw_mode").$type<DrawMode>(),
   drawSeed: text("draw_seed"),
