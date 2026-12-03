@@ -1,5 +1,6 @@
+import { WHY_CLUES } from "../../content/pitch";
 import { CreateForm } from "./create-form";
-import { Drawing, Shell, Title } from "./ui";
+import { Card, Drawing, Label, Shell, Title } from "./ui";
 
 const COMMON_ZONES = ["America/Los_Angeles", "America/Denver", "America/Chicago", "America/New_York", "Europe/London"];
 
@@ -18,6 +19,10 @@ export default function Home() {
           Everyone answers a few quick questions, so whoever draws them gets some good clues instead of a
           wishlist. Nobody sees who drew whom, not even you.
         </p>
+        <Card className="flex flex-col gap-2">
+          <Label>{WHY_CLUES.heading}</Label>
+          <p className="text-base leading-normal">{WHY_CLUES.home}</p>
+        </Card>
         <CreateForm zones={zoneOptions()} />
       </div>
     </Shell>
