@@ -4,7 +4,14 @@
  * (ADR 023 Tier 1), so every line here must be true of the code today. Like `pitch.ts`, this file is copy
  * Connor approves word for word in chat.
  *
- * Status: PENDING Connor's word-for-word approval. His answers so far (question tool, 2026-12-03):
+ * Status: APPROVED by Connor, 2026-12-03 (approval record below).
+ *
+ * Approval record (agent commits are authored as Connor, so a commit can't prove his approval; his
+ * answers are recorded here as he gave them, through the question tool in the session that relayed them):
+ * - 2026-12-03, Connor: asked to approve this file word for word (version 2026-12-04.1), including the
+ *   lines flagged for a second look ("It will be deleted within a week." and "The person who runs The
+ *   Draw can reach the database to keep it working, and doesn't read exchanges otherwise."), he chose
+ *   "Approve as written".
  * - The contact address: "One on the new domain", such as hello@<new domain>, forwarding to an inbox he
  *   picks, set up during the domain move (docs/runbooks/domain-and-email-move.md). Until then
  *   `PRIVACY_CONTACT` stays null and the page shows a placeholder.
