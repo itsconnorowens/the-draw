@@ -4,10 +4,12 @@
  * (ADR 023 Tier 1), so every line here must be true of the code today. Like `pitch.ts`, this file is copy
  * Connor approves word for word in chat.
  *
- * Status: PENDING Connor's word-for-word approval, and two answers only he can give:
- * - `PRIVACY_CONTACT`: the address people write to. Until he chooses one, the page shows a placeholder.
- * - Whether exchanges are deleted automatically some time after the party. Nothing does that today, so
- *   the page doesn't say it does.
+ * Status: PENDING Connor's word-for-word approval. His answers so far (question tool, 2026-12-03):
+ * - The contact address: "One on the new domain", such as hello@<new domain>, forwarding to an inbox he
+ *   picks, set up during the domain move (docs/runbooks/domain-and-email-move.md). Until then
+ *   `PRIVACY_CONTACT` stays null and the page shows a placeholder.
+ * - Deletion: "Email us only". People email, and the data is deleted by hand. Nothing deletes exchanges
+ *   automatically, and the page doesn't say anything does.
  *
  * Checked against the code (2026-12-04): the organizer view has names, emails and who has answered, never
  * answers (src/core/contract.ts OrganizerPerson); the giver view has the one wish only after "I'm stuck";
@@ -17,7 +19,7 @@
 
 export const PRIVACY_VERSION = "2026-12-04.1";
 
-/** The address people write to about their data. Connor chooses it; null shows a placeholder. */
+/** The address people write to about their data: one on the new domain, filled in at the domain move. */
 export const PRIVACY_CONTACT: string | null = null;
 
 export const PRIVACY = {
