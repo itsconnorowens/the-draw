@@ -57,6 +57,7 @@ const pinned: Record<keyof typeof emails, { subject: string; text: string[] }> =
     text: [
       "Hi Sam,",
       "You're in. Answer a few quick questions so whoever draws you for Friends <gift> swap has some good clues. It takes about three minutes.",
+      "Clues beat a wishlist: they tell your giver who you are, not just what to buy, so a meaningful gift is easier to find.",
       "Your questions:\nhttps://example.com/p/sam",
       "You can change your answers until names are drawn on Sunday, December 13 at 7:00 PM PST.",
       DONT_FORWARD,
@@ -77,6 +78,7 @@ const pinned: Record<keyof typeof emails, { subject: string; text: string[] }> =
     text: [
       "“Friends <gift> swap” is ready. Share this join link with your group:",
       "The join link:\nhttps://example.com/j/k3xq9ve2pd",
+      "A wishlist tells people what to buy. Clues tell them who they're buying for. That's more help than a guess, and it makes a meaningful gift easier to find.",
       "Your organizer page shows who has joined and who is still answering, and lets you nudge them.",
       "Your organizer page:\nhttps://example.com/o/org",
       "The organizer link is just for you. Please don't forward it.",
@@ -91,6 +93,7 @@ const pinned: Record<keyof typeof emails, { subject: string; text: string[] }> =
     text: [
       "“Friends <gift> swap” is ready. Share this join link with your group:",
       "The join link:\nhttps://example.com/j/k3xq9ve2pd",
+      "A wishlist tells people what to buy. Clues tell them who they're buying for. That's more help than a guess, and it makes a meaningful gift easier to find.",
       "Your organizer page shows who has joined and who is still answering, and lets you nudge them.",
       "Your organizer page:\nhttps://example.com/o/org",
       "The organizer link is just for you. Please don't forward it.",
@@ -199,8 +202,21 @@ describe("email HTML (Direction C)", () => {
       const { html } = make();
       expect(html).toContain('<meta name="color-scheme" content="light only">');
       expect(html).toContain('<meta name="supported-color-schemes" content="light only">');
-      expect(html).toContain("The Draw · draw.example.com</td>");
+      expect(html).toContain(">The Draw</td>");
       expect(html).toContain("border-top:2px dashed #D9D2C3");
+    });
+
+    it(`${key} writes no URL or host anywhere a reader can see it, only in its links and images`, () => {
+      const { html } = make();
+      const visible = html
+        .replace(/<head>[\s\S]*<\/head>/, "")
+        .replace(/<[^>]*>/g, " ")
+        .replace(/&amp;/g, "&");
+      expect(visible).not.toMatch(/https?:|www\.|example\.com/);
+      // Every link the text body spells out is still a button's href.
+      for (const block of pinned[key].text.filter((b) => b.includes(":\nhttps://"))) {
+        expect(html).toContain(`href="${esc(block.split(":\n")[1])}"`);
+      }
     });
 
     if (COBALT.has(key)) {
@@ -210,7 +226,7 @@ describe("email HTML (Direction C)", () => {
         expect(html).toContain('src="https://draw.example.com/email/wordmark-white@2x.png" width="123" height="26" alt="The Draw"');
         expect(html).toContain('src="https://draw.example.com/email/envelope@2x.png" width="90" height="70" alt=""');
         expect(html).toMatch(/<p [^>]*font-size:12px;font-weight:700;[^>]*text-transform:uppercase;color:#5E574C[^>]*>Friends &lt;gift&gt; swap<\/p>\n<h1 [^>]*font-size:30px[^>]*>Your draw is ready<\/h1>/);
-        expect(html).toContain("color:#DCE2FB\">The Draw · draw.example.com</td>");
+        expect(html).toContain("color:#DCE2FB\">The Draw</td>");
         expect(html).not.toContain("#F4B42A");
         expect(html).not.toContain("tag@2x.png");
       });
@@ -221,7 +237,7 @@ describe("email HTML (Direction C)", () => {
         expect(html).toContain('src="https://draw.example.com/email/wordmark@2x.png" width="123" height="26" alt="The Draw"');
         expect(html).toContain('src="https://draw.example.com/email/tag@2x.png" width="78" height="100" alt=""');
         expect(html).toMatch(/<h1 [^>]*font-size:30px[^>]*>Friends &lt;gift&gt; swap<\/h1>/);
-        expect(html).toContain("color:#3F3416\">The Draw · draw.example.com</td>");
+        expect(html).toContain("color:#3F3416\">The Draw</td>");
         expect(html).not.toContain("#2443C6");
         expect(html).not.toContain("text-transform:uppercase");
       });

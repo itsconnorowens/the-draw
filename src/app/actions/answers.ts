@@ -2,11 +2,12 @@
 
 import { eq, sql } from "drizzle-orm";
 import { refresh } from "next/cache";
-import { isComplete, participantView, recordCompletion } from "@/core";
+import { participantView, recordCompletion } from "@/core";
 import { db } from "@/db/client";
 import { participants, type LinkKind } from "@/db/schema";
-import { parseAnswers } from "@/lib/answers";
+import { answersFromForm, enoughPrompts } from "@/lib/answers";
 import { loadExchange, resolveLink } from "@/lib/exchange";
+import { QUESTIONNAIRE_COPY } from "../../../content/prompts";
 
 export type SaveState = { ok: boolean; message: string; at: number } | null;
 
@@ -30,18 +31,9 @@ export async function saveAnswers(
   if (!participantId || !view) return fail("This link doesn't work anymore.");
   if (!view.canEdit) return fail("Names have been drawn, so answers are locked.");
 
-  const raw: { taps: Record<string, string>; prompts: { promptId: string; text: string }[]; pleaseNo: string; oneWish: string } = {
-    taps: {},
-    prompts: [],
-    pleaseNo: String(formData.get("pleaseNo") ?? ""),
-    oneWish: String(formData.get("oneWish") ?? ""),
-  };
-  for (const [key, value] of formData.entries()) {
-    if (typeof value !== "string") continue;
-    if (key.startsWith("tap:")) raw.taps[key.slice(4)] = value;
-    if (key.startsWith("text:")) raw.prompts.push({ promptId: key.slice(5), text: value });
-  }
-  const answers = parseAnswers(raw, { funnyTap: loaded.settings.houseRule === "each-person-says" });
+  const answers = answersFromForm(formData, { funnyTap: loaded.settings.houseRule === "each-person-says" });
+  // The page checks this before it saves; this is the rule itself. Nothing is written, so nothing is lost.
+  if (!enoughPrompts(answers)) return fail(QUESTIONNAIRE_COPY.promptsShort);
 
   const previous = loaded.exchange.participants.find((p) => p.id === participantId)?.firstCompletedAt ?? null;
   const firstCompletedAt = recordCompletion({ previous, answers, now: Date.now() });
@@ -55,11 +47,6 @@ export async function saveAnswers(
     .where(eq(participants.id, participantId));
 
   refresh();
-  return {
-    ok: true,
-    message: isComplete(answers)
-      ? "Saved. Your giver has some clues now."
-      : "Saved. Answer at least one of the prompts so your giver has a clue.",
-    at: Date.now(),
-  };
+  // The page swaps to the "all set" screen on success, so this message is only a fallback.
+  return { ok: true, message: "Saved. Your giver has some clues now.", at: Date.now() };
 }

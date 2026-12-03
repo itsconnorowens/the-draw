@@ -5,7 +5,8 @@ import {
   PLEASE_NO,
   PROMPT_MAX_LENGTH,
   PROMPTS,
-  PROMPTS_TO_PICK,
+  PROMPTS_MAX,
+  PROMPTS_MIN,
   TAPS,
 } from "../../content/prompts";
 
@@ -26,7 +27,7 @@ function clip(v: unknown, max: number): string {
 
 /**
  * Turns whatever a form posted into answers the deck allows: known taps with known choices, at most
- * two known and distinct prompts with non-blank text, and the closing fields trimmed and capped.
+ * `PROMPTS_MAX` known and distinct prompts with non-blank text, and the closing fields trimmed and capped.
  * Never throws; junk becomes empty answers.
  */
 export function parseAnswers(raw: unknown, opts: { funnyTap: boolean }): Answers {
@@ -44,7 +45,7 @@ export function parseAnswers(raw: unknown, opts: { funnyTap: boolean }): Answers
   const prompts: PromptAnswer[] = [];
   if (Array.isArray(input.prompts)) {
     for (const item of input.prompts) {
-      if (prompts.length === PROMPTS_TO_PICK) break;
+      if (prompts.length === PROMPTS_MAX) break;
       if (!isRecord(item) || typeof item.promptId !== "string") continue;
       const { promptId } = item;
       if (!PROMPT_IDS.has(promptId) || prompts.some((p) => p.promptId === promptId)) continue;
@@ -59,4 +60,32 @@ export function parseAnswers(raw: unknown, opts: { funnyTap: boolean }): Answers
     pleaseNo: clip(input.pleaseNo, PLEASE_NO.maxLength),
     oneWish: clip(input.oneWish, ONE_WISH.maxLength),
   };
+}
+
+/**
+ * The questionnaire form's fields as answers: `tap:<id>` radios, `text:<promptId>` answers and the two
+ * closing fields, through `parseAnswers`. The browser runs it to check before saving, and the server runs
+ * it to save, so both read the form the same way.
+ */
+export function answersFromForm(formData: FormData, opts: { funnyTap: boolean }): Answers {
+  const raw: { taps: Record<string, string>; prompts: { promptId: string; text: string }[]; pleaseNo: string; oneWish: string } = {
+    taps: {},
+    prompts: [],
+    pleaseNo: String(formData.get("pleaseNo") ?? ""),
+    oneWish: String(formData.get("oneWish") ?? ""),
+  };
+  for (const [key, value] of formData.entries()) {
+    if (typeof value !== "string") continue;
+    if (key.startsWith("tap:")) raw.taps[key.slice(4)] = value;
+    if (key.startsWith("text:")) raw.prompts.push({ promptId: key.slice(5), text: value });
+  }
+  return parseAnswers(raw, opts);
+}
+
+/**
+ * Whether answers have enough prompts to save: at least `PROMPTS_MIN` (a page rule, Connor's choice
+ * 2026-12-02). Stricter than the core's `isComplete`, which counts one as answered (SPEC.md rule 11).
+ */
+export function enoughPrompts(answers: Pick<Answers, "prompts">): boolean {
+  return answers.prompts.length >= PROMPTS_MIN;
 }

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Corben, Figtree } from "next/font/google";
+import { THEME_COLOR } from "@/lib/field";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -16,8 +17,8 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
-// Marigold, the entry screens' field colour.
-export const viewport: Viewport = { themeColor: "#f4b42a" };
+// Marigold, the entry screens' field colour. A person's own page picks its own (cobalt after the draw).
+export const viewport: Viewport = { themeColor: THEME_COLOR.marigold };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

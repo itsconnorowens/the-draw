@@ -1,5 +1,8 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
+import type { FieldColor } from "@/lib/field";
+
+export type { FieldColor };
 
 /*
  * Direction C's shared pieces. Every screen builds from these and the theme tokens in globals.css, so a
@@ -28,8 +31,6 @@ export const pillButtonClass =
 /** A text-only action (Remove), padded out to a 44px target. */
 export const linkButtonClass =
   "inline-flex min-h-11 items-center text-sm font-bold underline decoration-2 underline-offset-4 disabled:opacity-55";
-
-export type FieldColor = "marigold" | "cobalt";
 
 /**
  * The page: one bold field colour, the wordmark, and a narrow column. `flush` drops the bottom padding,
@@ -157,12 +158,16 @@ export function Label({ children }: { children: ReactNode }) {
   return <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">{children}</p>;
 }
 
-/** Pill chips, such as the giver's vibe line. */
-export function Chips({ items }: { items: readonly string[] }) {
+/**
+ * Pill chips, such as the giver's vibe line. `tint` is the chips' fill: the warm chip tint by default, or
+ * the pale blue quote tint on cobalt pages, which carry no yellow (prod walk, 2026-12-02).
+ */
+export function Chips({ items, tint = "chip" }: { items: readonly string[]; tint?: "chip" | "quote" }) {
+  const fill = tint === "quote" ? "bg-quote" : "bg-chip";
   return (
     <div className="flex flex-wrap gap-2">
       {items.map((item) => (
-        <span key={item} className="rounded-full border-2 border-ink bg-chip px-[13px] py-[7px] text-[15px] font-medium text-ink">
+        <span key={item} className={`rounded-full border-2 border-ink px-[13px] py-[7px] text-[15px] font-medium text-ink ${fill}`}>
           {item}
         </span>
       ))}
@@ -180,17 +185,41 @@ export function Quote({ question, answer }: { question: string; answer: string }
   );
 }
 
-/** Prompt answers as cards: the question small, the answer below it. */
-export function AnswerList({ items }: { items: readonly { key: string; question: string; answer: string }[] }) {
+/** Prompt answers as cards: the question small, the answer below it, and an optional note under that. */
+export function AnswerList({
+  items,
+}: {
+  items: readonly { key: string; question: string; answer: string; note?: string }[];
+}) {
   return (
     <ul className="flex flex-col gap-3">
       {items.map((item) => (
         <li key={item.key} className="surface flex flex-col gap-1.5 rounded-2xl border-2 border-ink bg-card p-4 text-ink">
           <p className="text-sm text-muted">{item.question}</p>
           <p className="whitespace-pre-line text-[19px] leading-[1.4]">{item.answer}</p>
+          {item.note ? <p className="text-sm text-muted">{item.note}</p> : null}
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Numbered steps in a ticket, such as the join page's "How it works". The list itself carries the numbers. */
+export function Steps({ items }: { items: readonly string[] }) {
+  return (
+    <ol className="surface flex flex-col rounded-2xl border-2 border-ink bg-card px-4 py-1 text-ink">
+      {items.map((item, i) => (
+        <li key={item} className={`flex gap-3 py-3.5 text-base leading-normal ${i > 0 ? "border-t-2 border-dashed border-dash" : ""}`}>
+          <span
+            aria-hidden="true"
+            className="flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-ink text-sm font-bold"
+          >
+            {i + 1}
+          </span>
+          <span className="pt-0.5">{item}</span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
