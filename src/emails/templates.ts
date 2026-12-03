@@ -178,7 +178,8 @@ export function organizerLinksEmail(input: {
   ownUrl: string | null;
   drawLabel: string;
   partyLabel: string;
-} & StartYourOwnInput): Email {
+}): Email {
+  // No "Start your own" line here: the organizer has just started one (Connor, 2026-12-03).
   return render(`Your exchange is set up: ${input.exchangeName}`, input.exchangeName, [
     { p: `“${input.exchangeName}” is ready. Share this join link with your group:` },
     { link: input.joinUrl, label: "The join link" },
@@ -195,7 +196,6 @@ export function organizerLinksEmail(input: {
       : []),
     { p: `Names are drawn ${input.drawLabel}. The party is ${input.partyLabel}.`, rule: true },
     { small: "Nobody sees who drew whom, not even you." },
-    ...startYourOwn(input.startYourOwnUrl),
   ]);
 }
 

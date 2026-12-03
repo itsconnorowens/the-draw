@@ -272,18 +272,11 @@ describe("email HTML (Direction C)", () => {
   });
 });
 
-/** All six kinds, taking the "Start your own exchange" link the way their callers pass it. */
+/**
+ * Every kind sent to people in an exchange, taking the "Start your own exchange" link the way their
+ * callers pass it. The organizer's set-up email never carries it (Connor, 2026-12-03); see below.
+ */
 const footed: Record<string, (startYourOwnUrl: string | null) => Email> = {
-  organizer: (startYourOwnUrl) =>
-    organizerLinksEmail({
-      exchangeName: name,
-      joinUrl: "https://example.com/j/k3xq9ve2pd",
-      organizerUrl: "https://example.com/o/org",
-      ownUrl: "https://example.com/p/own",
-      drawLabel: draw,
-      partyLabel: party,
-      startYourOwnUrl,
-    }),
   join: (startYourOwnUrl) =>
     joinEmail({ exchangeName: name, name: "Sam", url: "https://example.com/p/sam", drawLabel: draw, again: false, startYourOwnUrl }),
   linkAgain: (startYourOwnUrl) =>
@@ -324,6 +317,25 @@ const footed: Record<string, (startYourOwnUrl: string | null) => Email> = {
       startYourOwnUrl,
     }),
 };
+
+describe("the organizer's set-up email", () => {
+  it("never carries the Start your own line, even with the launch switch on", () => {
+    vi.stubEnv("PUBLIC_LAUNCH", "on");
+    vi.stubEnv("APP_URL", "https://draw.example.com");
+    const email = organizerLinksEmail({
+      exchangeName: name,
+      joinUrl: "https://example.com/j/k3xq9ve2pd",
+      organizerUrl: "https://example.com/o/org",
+      ownUrl: "https://example.com/p/own",
+      drawLabel: draw,
+      partyLabel: party,
+    });
+    vi.unstubAllEnvs();
+    expect(email.html).not.toContain("Running another exchange");
+    expect(email.text).not.toContain("Running another exchange");
+    expect(email.html).not.toContain("/start");
+  });
+});
 
 describe("the Start your own line at the foot of every email", () => {
   const START = "https://draw.example.com/start?ref=email";
