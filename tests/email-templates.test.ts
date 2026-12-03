@@ -177,6 +177,8 @@ describe("email subjects and plain-text bodies", () => {
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const PRIMARY_EDGE = "border-right:6px solid #1A1712";
+/** The reveal email is cobalt, like the draw screens; every other email stays marigold. */
+const COBALT = new Set<keyof typeof emails>(["reveal", "revealWithReminder", "revealAgain"]);
 
 describe("email HTML (Direction C)", () => {
   beforeEach(() => vi.stubEnv("APP_URL", "https://draw.example.com"));
@@ -193,17 +195,37 @@ describe("email HTML (Direction C)", () => {
       expect(html).not.toContain("<gift>");
     });
 
-    it(`${key} has the marigold field, the header images and the footer`, () => {
+    it(`${key} has the light-only metas, the footer and a dashed line`, () => {
       const { html } = make();
-      expect(html).toContain('<body style="margin:0;padding:0;background:#F4B42A;');
       expect(html).toContain('<meta name="color-scheme" content="light only">');
       expect(html).toContain('<meta name="supported-color-schemes" content="light only">');
-      expect(html).toContain('src="https://draw.example.com/email/wordmark@2x.png" width="123" height="26" alt="The Draw"');
-      expect(html).toContain('src="https://draw.example.com/email/tag@2x.png" width="78" height="100" alt=""');
-      expect(html).toMatch(/<h1 [^>]*font-size:30px[^>]*>Friends &lt;gift&gt; swap<\/h1>/);
       expect(html).toContain("The Draw · draw.example.com</td>");
       expect(html).toContain("border-top:2px dashed #D9D2C3");
     });
+
+    if (COBALT.has(key)) {
+      it(`${key} is cobalt, with the white wordmark, the envelope and the sealed screen's headline`, () => {
+        const { html } = make();
+        expect(html).toContain('<body style="margin:0;padding:0;background:#2443C6;');
+        expect(html).toContain('src="https://draw.example.com/email/wordmark-white@2x.png" width="123" height="26" alt="The Draw"');
+        expect(html).toContain('src="https://draw.example.com/email/envelope@2x.png" width="90" height="70" alt=""');
+        expect(html).toMatch(/<p [^>]*font-size:12px;font-weight:700;[^>]*text-transform:uppercase;color:#5E574C[^>]*>Friends &lt;gift&gt; swap<\/p>\n<h1 [^>]*font-size:30px[^>]*>Your draw is ready<\/h1>/);
+        expect(html).toContain("color:#DCE2FB\">The Draw · draw.example.com</td>");
+        expect(html).not.toContain("#F4B42A");
+        expect(html).not.toContain("tag@2x.png");
+      });
+    } else {
+      it(`${key} is marigold, with the ink wordmark, the tag and the exchange name as its headline`, () => {
+        const { html } = make();
+        expect(html).toContain('<body style="margin:0;padding:0;background:#F4B42A;');
+        expect(html).toContain('src="https://draw.example.com/email/wordmark@2x.png" width="123" height="26" alt="The Draw"');
+        expect(html).toContain('src="https://draw.example.com/email/tag@2x.png" width="78" height="100" alt=""');
+        expect(html).toMatch(/<h1 [^>]*font-size:30px[^>]*>Friends &lt;gift&gt; swap<\/h1>/);
+        expect(html).toContain("color:#3F3416\">The Draw · draw.example.com</td>");
+        expect(html).not.toContain("#2443C6");
+        expect(html).not.toContain("text-transform:uppercase");
+      });
+    }
 
     it(`${key} makes only its first link the primary button`, () => {
       const { html } = make();
@@ -217,6 +239,14 @@ describe("email HTML (Direction C)", () => {
   it("puts the dashed line above the don't-forward note in a participant email", () => {
     const { html } = emails.joinFirst();
     expect(html).toContain(`border-top:2px dashed #D9D2C3;font-family:'Figtree','Helvetica Neue',Arial,sans-serif;font-size:13px;line-height:1.45;color:#5E574C">${esc(DONT_FORWARD)}`);
+  });
+
+  it("puts both of the reveal email's fine-print lines under one dashed line, close together", () => {
+    const { html } = emails.reveal();
+    expect(html.match(/border-top:2px dashed/g)).toHaveLength(1);
+    expect(html).toContain(
+      `margin:16px 0 0;padding-top:14px;border-top:2px dashed #D9D2C3;font-family:'Figtree','Helvetica Neue',Arial,sans-serif;font-size:13px;line-height:1.45;color:#5E574C">Nobody else can see who you drew, not even the organizer.</p>\n<p style="margin:8px 0 0;font-family:'Figtree','Helvetica Neue',Arial,sans-serif;font-size:13px;line-height:1.45;color:#5E574C">${esc(DONT_FORWARD)}`,
+    );
   });
 
   it("splits the organizer email into sections with dashed lines", () => {

@@ -2,11 +2,13 @@
  * The Draw's emails, in the product's voice: the organizer is never the nag, and every email with a
  * private link says not to forward it. Each returns a subject, an HTML body and a plain-text body.
  *
- * The HTML follows the JoinEmail and OrganizerEmail artboards (Direction C): a marigold field, the
- * wordmark and gift tag as images, then a white card with the exchange name as its headline. It is
+ * The HTML follows the JoinEmail, OrganizerEmail and RevealEmail artboards (Direction C): a bold field
+ * with the wordmark and a sticker as images, then a white card with the headline. Join-day emails are
+ * marigold with the gift tag; the reveal email is cobalt with the envelope, like the draw screens. It is
  * table-based with every style inline, so it holds up in mail apps; the plain-text body is unchanged.
  */
 
+import { REVEAL_COPY } from "../../content/clues";
 import { siteUrl } from "../lib/site";
 
 export interface Email {
@@ -25,11 +27,36 @@ type Block = { p: string; rule?: boolean } | { link: string; label: string } | {
 
 const INK = "#1A1712";
 const MUTED = "#5E574C";
-const FIELD = "#F4B42A";
 const HEAD_FONT = "'Corben','Cooper Black',Georgia,serif";
 const BODY_FONT = "'Figtree','Helvetica Neue',Arial,sans-serif";
 const RULE = "border-top:2px dashed #D9D2C3;";
 const TABLE = 'role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"';
+
+/** The field an email sits on: its colour, the wordmark and sticker images (in public/email/), the footer. */
+interface Look {
+  readonly field: string;
+  readonly wordmark: string;
+  /** The wordmark's colour, for its alt text when images are blocked. */
+  readonly wordmarkColor: string;
+  readonly sticker: { readonly file: string; readonly width: number; readonly height: number };
+  readonly footer: string;
+}
+
+const MARIGOLD: Look = {
+  field: "#F4B42A",
+  wordmark: "wordmark@2x.png",
+  wordmarkColor: INK,
+  sticker: { file: "tag@2x.png", width: 78, height: 100 },
+  footer: "#3F3416",
+};
+
+const COBALT: Look = {
+  field: "#2443C6",
+  wordmark: "wordmark-white@2x.png",
+  wordmarkColor: "#FFFFFF",
+  sticker: { file: "envelope@2x.png", width: 90, height: 70 },
+  footer: "#DCE2FB",
+};
 
 /**
  * A link is a button with its URL written out underneath. The email's first link is the primary button
@@ -48,11 +75,13 @@ function linkHtml(link: string, label: string, primary: boolean): string {
 </td></tr></table>`;
 }
 
-function render(subject: string, headline: string, blocks: Block[]): Email {
+/** `head` is the card's headline, or a headline under a small kicker (the reveal email). */
+function render(subject: string, head: string | { kicker: string; title: string }, blocks: Block[], look: Look = MARIGOLD): Email {
   const images = siteUrl("/email");
+  const { kicker, title } = typeof head === "string" ? { kicker: null, title: head } : head;
   let linked = false;
   const body = blocks
-    .map((b) => {
+    .map((b, i) => {
       if ("link" in b) {
         const html = linkHtml(b.link, b.label, !linked);
         linked = true;
@@ -62,7 +91,10 @@ function render(subject: string, headline: string, blocks: Block[]): Email {
         const spacing = b.rule ? `margin:24px 0 0;padding-top:18px;${RULE}` : "margin:16px 0 0;";
         return `<p style="${spacing}font-family:${BODY_FONT};font-size:16px;line-height:1.5;color:${INK}">${esc(b.p)}</p>`;
       }
-      const spacing = b.rule ? `margin:16px 0 0;padding-top:14px;${RULE}` : "margin:16px 0 0;";
+      // Fine print right under more fine print sits closer, as one group.
+      const after = blocks[i - 1];
+      const gap = after && "small" in after ? 8 : 16;
+      const spacing = b.rule ? `margin:${gap}px 0 0;padding-top:14px;${RULE}` : `margin:${gap}px 0 0;`;
       return `<p style="${spacing}font-family:${BODY_FONT};font-size:13px;line-height:1.45;color:${MUTED}">${esc(b.small)}</p>`;
     })
     .join("\n");
@@ -77,20 +109,20 @@ function render(subject: string, headline: string, blocks: Block[]): Email {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Corben:wght@700&amp;family=Figtree:wght@400;700&amp;display=swap">
 <style>:root{color-scheme:light only;supported-color-schemes:light only}a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important}</style>
 </head>
-<body style="margin:0;padding:0;background:${FIELD};-webkit-text-size-adjust:100%">
-<table ${TABLE} bgcolor="${FIELD}" style="background:${FIELD}"><tr><td align="center" style="padding:22px 16px 28px">
+<body style="margin:0;padding:0;background:${look.field};-webkit-text-size-adjust:100%">
+<table ${TABLE} bgcolor="${look.field}" style="background:${look.field}"><tr><td align="center" style="padding:22px 16px 28px">
 <table ${TABLE} style="max-width:480px;border-collapse:separate">
 <tr><td style="padding:0 4px 16px">
 <table ${TABLE}><tr>
-<td valign="middle"><img src="${esc(images)}/wordmark@2x.png" width="123" height="26" alt="The Draw" style="display:block;border:0;outline:none;font-family:${HEAD_FONT};font-size:20px;font-weight:700;color:${INK}"></td>
-<td valign="middle" align="right"><img src="${esc(images)}/tag@2x.png" width="78" height="100" alt="" style="display:block;border:0;outline:none"></td>
+<td valign="middle"><img src="${esc(images)}/${look.wordmark}" width="123" height="26" alt="The Draw" style="display:block;border:0;outline:none;font-family:${HEAD_FONT};font-size:20px;font-weight:700;color:${look.wordmarkColor}"></td>
+<td valign="middle" align="right"><img src="${esc(images)}/${look.sticker.file}" width="${look.sticker.width}" height="${look.sticker.height}" alt="" style="display:block;border:0;outline:none"></td>
 </tr></table>
 </td></tr>
 <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;border:2px solid ${INK};border-radius:16px;padding:24px 20px">
-<h1 style="margin:0;font-family:${HEAD_FONT};font-weight:700;font-size:30px;line-height:1.08;letter-spacing:-0.01em;color:${INK};overflow-wrap:break-word">${esc(headline)}</h1>
+${kicker === null ? "" : `<p style="margin:0 0 8px;font-family:${BODY_FONT};font-size:12px;font-weight:700;line-height:1.3;letter-spacing:0.12em;text-transform:uppercase;color:${MUTED};overflow-wrap:break-word">${esc(kicker)}</p>\n`}<h1 style="margin:0;font-family:${HEAD_FONT};font-weight:700;font-size:30px;line-height:1.08;letter-spacing:-0.01em;color:${INK};overflow-wrap:break-word">${esc(title)}</h1>
 ${body}
 </td></tr>
-<tr><td align="center" style="padding-top:16px;font-family:${BODY_FONT};font-size:12px;line-height:1.4;color:#3F3416">The Draw · ${esc(new URL(siteUrl("/")).host)}</td></tr>
+<tr><td align="center" style="padding-top:16px;font-family:${BODY_FONT};font-size:12px;line-height:1.4;color:${look.footer}">The Draw · ${esc(new URL(siteUrl("/")).host)}</td></tr>
 </table>
 </td></tr></table>
 </body>
@@ -160,7 +192,9 @@ export function revealEmail(input: {
   /** "Email me my link" after the draw: the same email, saying it's a fresh link. */
   again?: boolean;
 }): Email {
-  return render(input.again ? `Your link for ${input.exchangeName}` : `Your draw is ready: ${input.exchangeName}`, input.exchangeName, [
+  // Cobalt like the draw screens. It names nobody, so its headline is the sealed screen's, under the exchange.
+  const subject = input.again ? `Your link for ${input.exchangeName}` : `Your draw is ready: ${input.exchangeName}`;
+  return render(subject, { kicker: input.exchangeName, title: REVEAL_COPY.heading }, [
     { p: `Hi ${input.name},` },
     {
       p: `${input.again ? "Here's your link again. " : `Names have been drawn for ${input.exchangeName}. `}Your private page shows who you're giving to, with a few clues about them.`,
@@ -172,7 +206,7 @@ export function revealEmail(input: {
     // One line above both notes, so the fine print sits together.
     { small: "Nobody else can see who you drew, not even the organizer.", rule: true },
     { small: DONT_FORWARD },
-  ]);
+  ], COBALT);
 }
 
 /** The gift-receipt and budget reminder, at `reminderAt` or when the organizer sends it early. */

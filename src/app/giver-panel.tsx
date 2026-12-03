@@ -32,8 +32,13 @@ export function GiverPanel(props: {
 
   return (
     <>
-      {props.banner ? <div className="mb-5">{props.banner}</div> : null}
-      <header className="relative flex flex-col gap-2.5 pb-[60px]">
+      {/* data-reveal: the parts the first opening fades in and slides up (reveal-gate.tsx, globals.css). */}
+      {props.banner ? (
+        <div data-reveal="head" className="mb-5">
+          {props.banner}
+        </div>
+      ) : null}
+      <header data-reveal="head" className="relative flex flex-col gap-2.5 pb-[60px]">
         <p className="text-xs font-bold uppercase tracking-[0.12em] text-cobalt-soft">{view.exchangeName}</p>
         <h1 className="max-w-[230px] font-display text-[38px] font-bold leading-[1.05] tracking-[-0.015em]">
           {GIVER_COPY.heading(name)}
@@ -41,7 +46,10 @@ export function GiverPanel(props: {
         <Drawing name="present" className="absolute -right-2 top-1 w-[118px] rotate-[7deg]" />
       </header>
 
-      <div className="surface -mx-[22px] flex flex-1 flex-col gap-[30px] rounded-t-[28px] bg-card px-[22px] pb-12 pt-7 text-ink">
+      <div
+        data-reveal="sheet"
+        className="surface -mx-[22px] flex flex-1 flex-col gap-[30px] rounded-t-[28px] bg-card px-[22px] pb-12 pt-7 text-ink"
+      >
         {view.recipientAnswered ? (
           <>
             {vibe.length > 0 ? (
