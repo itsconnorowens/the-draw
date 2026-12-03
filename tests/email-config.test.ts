@@ -1,5 +1,28 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_DAILY_SEND_CAP, DEFAULT_FROM, dailySendCap, emailFrom } from "../src/lib/email-config";
+import { DEFAULT_DAILY_SEND_CAP, DEFAULT_FROM, MAX_DAILY_SEND_CAP, dailySendCap, emailFrom, sendLimits } from "../src/lib/email-config";
+
+describe("sendLimits", () => {
+  it("holds 15 of today's 40 for reveal emails, and lets one exchange send 20 of the rest", () => {
+    expect(sendLimits(40)).toEqual({ cap: 40, revealReserve: 15, exchangeBudget: 20 });
+  });
+
+  it("scales with the cap after the email move (90)", () => {
+    expect(sendLimits(90)).toEqual({ cap: 90, revealReserve: 34, exchangeBudget: 45 });
+  });
+
+  it("always leaves room for both reveals and everything else, at any cap", () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 1, max: MAX_DAILY_SEND_CAP }), (cap) => {
+        const { revealReserve, exchangeBudget } = sendLimits(cap);
+        expect(revealReserve).toBeGreaterThanOrEqual(0);
+        expect(cap - revealReserve).toBeGreaterThanOrEqual(1);
+        expect(exchangeBudget).toBeGreaterThanOrEqual(1);
+        expect(exchangeBudget).toBeLessThanOrEqual(cap);
+      }),
+    );
+  });
+});
 
 describe("emailFrom", () => {
   it("is the pilot sender until EMAIL_FROM is set", () => {

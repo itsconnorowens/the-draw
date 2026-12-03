@@ -89,8 +89,9 @@ The app builds every link in emails, and the share card, from `APP_URL` (`src/li
    - 90 a day stays under the free plan's 100 a day and 3,000 a month (90 × 30 = 2,700).
    - A Resend refusal for quota (429) already counts as hitting the cap, so nothing retries in a loop.
    - Because the cap is shared, one busy exchange could use it up. Connor chose (2026-12-03) reserved
-     slots for reveal emails and a per-exchange daily budget, built in their own PR after the growth
-     build; check that it has landed before step 6 opens the door.
+     slots for reveal emails and a per-exchange daily budget (`sendLimits` in `src/lib/email-config.ts`).
+     Both scale with this cap: at 90, 34 slots are kept for reveal emails, and one exchange may send at
+     most 45 a day of organizer links, joins, link-agains and nudges. Check it has landed before step 6.
    - Deferred by Connor, to revisit if outside usage grows ("Let's keep an eye on this and we can make
      changes if we acquire users and think we're going to run out of email capacity"): a per-IP limit,
      a bot check (BotID), confirm-by-email at join, and an "email me my organizer link" button. Until

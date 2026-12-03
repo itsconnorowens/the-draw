@@ -2,7 +2,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { db, sqlClient } from "@/db/client";
 import { emailLog, type EmailKind } from "@/db/schema";
-import { dailySendCap, emailFrom } from "./email-config";
+import { dailySendCap, emailFrom, sendLimits } from "./email-config";
 import { refusalOutcome } from "./email-status";
 import { reserveSendSlot } from "./send-slots";
 
@@ -12,6 +12,9 @@ import { reserveSendSlot } from "./send-slots";
  * abuse guard, 2026-11-29. A 20-person exchange's peak day is about 40.
  */
 export const DAILY_SEND_CAP = dailySendCap();
+
+/** How the cap is shared out: reserved reveal slots and a per-exchange budget (src/lib/email-config.ts). */
+const SEND_LIMITS = sendLimits(DAILY_SEND_CAP);
 
 /** `EMAIL_FROM`, or the pilot's draw.con.codes sender (src/lib/email-config.ts). */
 const FROM = emailFrom();
@@ -49,7 +52,7 @@ async function settle(
 
 /** Sends one email through Resend's API, once: no retries. Every attempt is logged. */
 export async function sendEmail(email: OutgoingEmail): Promise<Outcome> {
-  const slot = await reserveSendSlot(sqlClient(), email, DAILY_SEND_CAP);
+  const slot = await reserveSendSlot(sqlClient(), email, SEND_LIMITS);
   if (slot === null) {
     await db()
       .insert(emailLog)

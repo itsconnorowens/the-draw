@@ -31,3 +31,26 @@ export function dailySendCap(env: Env = process.env): number {
   const cap = Number(raw);
   return cap >= 1 && cap <= MAX_DAILY_SEND_CAP ? cap : DEFAULT_DAILY_SEND_CAP;
 }
+
+/**
+ * How the one shared cap is divided (Connor chose reserved reveal slots and a per-exchange budget,
+ * 2026-12-03, so outside traffic can't crowd out a family's draw):
+ * - `revealReserve`: slots only reveal emails may use, so the draw-day emails always have room. 15 of 40
+ *   holds a 15-person draw's reveals; 34 of 90 after the email move.
+ * - `exchangeBudget`: the most one exchange may send in 24 hours of the kinds an outsider can drive
+ *   (organizer links, join, link again, nudge). Half the cap: 20 of 40, 45 of 90.
+ * Every cap keeps at least one slot outside the reserve, and a budget of at least one.
+ */
+export interface SendLimits {
+  readonly cap: number;
+  readonly revealReserve: number;
+  readonly exchangeBudget: number;
+}
+
+export function sendLimits(cap: number): SendLimits {
+  return {
+    cap,
+    revealReserve: Math.min(Math.ceil((cap * 3) / 8), cap - 1),
+    exchangeBudget: Math.max(1, Math.floor(cap / 2)),
+  };
+}
