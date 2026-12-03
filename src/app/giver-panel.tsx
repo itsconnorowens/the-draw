@@ -3,7 +3,7 @@ import type { ExchangeSettings } from "@/lib/exchange";
 import { budgetLabel, houseRuleLabel } from "@/lib/labels";
 import { formatInstant } from "@/lib/time";
 import { vibePhrases } from "@/lib/vibe";
-import { GIVER_COPY, READING_THE_CLUES, promptText } from "../../content/clues";
+import { GIVER_COPY, READING_THE_CLUES, promptText, readingTip } from "../../content/clues";
 import { StuckButton, type StuckAction } from "./stuck-button";
 import { AnswerList, Card, Chips, Drawing, Facts, Label, Notice, Quote, SectionHeading } from "./ui";
 
@@ -55,7 +55,7 @@ export function GiverPanel(props: {
             {vibe.length > 0 ? (
               <section className="flex flex-col gap-3">
                 <Label>{GIVER_COPY.vibeLabel}</Label>
-                <Chips items={vibe} />
+                <Chips items={vibe} tint="quote" />
               </section>
             ) : null}
             <section className="flex flex-col gap-3">
@@ -70,7 +70,7 @@ export function GiverPanel(props: {
         )}
 
         {view.pleaseNo !== "" ? (
-          <section className="flex flex-col gap-1.5 rounded-2xl border-2 border-ink bg-marigold p-4">
+          <section className="flex flex-col gap-1.5 rounded-2xl border-2 border-ink bg-cobalt-soft p-4">
             <p className="text-xs font-bold uppercase tracking-[0.12em]">{GIVER_COPY.pleaseNoLabel}</p>
             <p className="whitespace-pre-line text-[19px] leading-[1.4]">{view.pleaseNo}</p>
           </section>
@@ -98,7 +98,7 @@ export function GiverPanel(props: {
               </li>
             ))}
           </ol>
-          <p className="text-[15px] leading-normal text-muted">{READING_THE_CLUES.tip}</p>
+          <p className="text-[15px] leading-normal text-muted">{readingTip(view.pleaseNo !== "")}</p>
         </section>
 
         <section className="flex flex-col gap-3">

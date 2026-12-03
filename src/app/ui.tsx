@@ -157,12 +157,16 @@ export function Label({ children }: { children: ReactNode }) {
   return <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">{children}</p>;
 }
 
-/** Pill chips, such as the giver's vibe line. */
-export function Chips({ items }: { items: readonly string[] }) {
+/**
+ * Pill chips, such as the giver's vibe line. `tint` is the chips' fill: the warm chip tint by default, or
+ * the pale blue quote tint on cobalt pages, which carry no yellow (prod walk, 2026-12-02).
+ */
+export function Chips({ items, tint = "chip" }: { items: readonly string[]; tint?: "chip" | "quote" }) {
+  const fill = tint === "quote" ? "bg-quote" : "bg-chip";
   return (
     <div className="flex flex-wrap gap-2">
       {items.map((item) => (
-        <span key={item} className="rounded-full border-2 border-ink bg-chip px-[13px] py-[7px] text-[15px] font-medium text-ink">
+        <span key={item} className={`rounded-full border-2 border-ink px-[13px] py-[7px] text-[15px] font-medium text-ink ${fill}`}>
           {item}
         </span>
       ))}

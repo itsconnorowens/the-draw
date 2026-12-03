@@ -4,6 +4,9 @@
  * `prompts.ts`, this file is shell copy Connor approves in chat; his words go in the record below.
  *
  * Status: APPROVED by Connor, 2026-11-30 (approval record below).
+ * Pending: the post-walk changes of 2026-12-03 (the tip without its Please no sentence, and "I'm stuck"
+ * without "if they named one", version 2026-12-03.1) await Connor's approval; the record below covers
+ * version 2026-11-30.1 only.
  *
  * The examples quote the deck's own example answers (the greyed-out placeholders in `prompts.ts`), so a
  * giver sees the same voice their recipient saw. Bump `CLUES_VERSION` on any wording change.
@@ -21,7 +24,7 @@
 
 import { PROMPTS } from "./prompts";
 
-export const CLUES_VERSION = "2026-11-30.1";
+export const CLUES_VERSION = "2026-12-03.1";
 
 export interface WorkedExample {
   /** The move, as a short imperative. */
@@ -62,8 +65,23 @@ export const READING_THE_CLUES = {
       ideas: "“Plans over things”: a drop-in class. “Things over plans”: an air-dry clay kit.",
     },
   ] satisfies readonly WorkedExample[],
-  tip: "Before you buy, check their Please no line. Then go with the clue you can most easily picture them enjoying.",
+  /** The closing tip, in parts: see `readingTip`. */
+  tip: {
+    pleaseNo: "Before you buy, check their Please no line.",
+    pick: "Go with the clue you can most easily picture them enjoying.",
+    pickAfterPleaseNo: "Then go with the clue you can most easily picture them enjoying.",
+  },
 } as const;
+
+/**
+ * The closing tip under the worked examples. Its Please no sentence shows only when the recipient wrote a
+ * Please no line (Connor, prod walk 2026-12-02: telling a giver to check a line that isn't there reads as
+ * a mistake).
+ */
+export function readingTip(hasPleaseNo: boolean): string {
+  const { tip } = READING_THE_CLUES;
+  return hasPleaseNo ? `${tip.pleaseNo} ${tip.pickAfterPleaseNo}` : tip.pick;
+}
 
 /** The organizer's draw screens. "How the draw works" is the roadmap's own three lines (Wave 2 item 3). */
 export const DRAW_COPY = {
@@ -109,7 +127,7 @@ export const GIVER_COPY = {
   stuck: {
     heading: "Still stuck?",
     helper:
-      "Tap below and we'll show you one thing they'd love, if they named one. Try the clues first: a surprise they didn't ask for usually goes further.",
+      "Tap below and we'll show you one thing they'd love. Try the clues first: a surprise they didn't ask for usually goes further.",
     button: "I'm stuck",
     revealedLabel: (name: string) => `${name}'s one thing`,
     blank: (name: string) =>
