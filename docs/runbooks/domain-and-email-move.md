@@ -4,7 +4,8 @@
 The pilot setup is `trythedraw.vercel.app`, sending from `draw.con.codes` through Orchestrator's Resend
 team. The move is what CLAUDE.md rule 8 and the ADR 023 pilot exception require before anyone outside
 Connor's network uses the product. It stops The Draw sharing Orchestrator's 100-a-day email quota. Its
-last step turns on the public launch: search indexing and the "Start your own exchange" links.
+last step turns on the public launch: the "Start your own exchange" links. Search indexing is a separate
+switch (step 7) that waits for ADR 023 to be amended, so this move alone never opens the site to search.
 
 **How long.** About 30 minutes of work once the domain is bought. DNS checks can add a few minutes of
 waiting.
@@ -49,7 +50,7 @@ The app builds every link in emails, and the share card, from `APP_URL` (`src/li
    vercel env add APP_URL production --scope heyconnor
    ```
    (The second command asks for the value.)
-2. Leave `PUBLIC_LAUNCH` alone for now. It stays off until step 6.
+2. Leave `PUBLIC_LAUNCH` and `SEARCH_INDEXING` alone for now. They stay off until steps 6 and 7.
 
 ## 3. Email on the domain (about 10 minutes)
 
@@ -85,7 +86,17 @@ The app builds every link in emails, and the share card, from `APP_URL` (`src/li
    ```
    - 90 a day stays under the free plan's 100 a day and 3,000 a month (90 × 30 = 2,700).
    - A Resend refusal for quota (429) already counts as hitting the cap, so nothing retries in a loop.
-   - A paid Resend plan, and a higher cap, are Connor's call.
+   - A paid Resend plan, and a higher cap, are Connor's call. He is also weighing a split between
+     existing exchanges and new ones instead of one shared cap; if he chooses that, it is a code change
+     that lands before this step, and this step sets whatever it reads.
+6. **The contact address.** The Privacy page asks people to email about their data. Connor chose an
+   address on the new domain (2026-12-03), such as `hello@<domain>`, forwarding to an inbox he picks.
+   - **[Connor]** Choose how `hello@<domain>` forwards to that inbox, on a free plan (a forwarding
+     service, or Resend's inbound email). Anything paid is his call (CLAUDE.md rule 7). Its MX records
+     go on the apex `<domain>`, apart from Resend's sending records on `send`, so the two don't clash.
+   - **[Agent]** Add the records the forwarding service shows in Vercel DNS, as in item 2.
+   - **[Agent]** In a small PR, set `PRIVACY_CONTACT` in `content/privacy.ts` to that address (until
+     then the page shows a placeholder). It deploys with step 4's redeploy, or the next merge.
 
 ## 4. Redeploy and check (about 5 minutes)
 
@@ -104,6 +115,8 @@ The app builds every link in emails, and the share card, from `APP_URL` (`src/li
    - Check that the organizer email comes from `hello@<domain>`, lands in the inbox rather than spam,
      and links to `https://<domain>/...`.
    - Then an agent deletes that exchange by its id, with your yes.
+4. **[Connor]** Email `hello@<domain>` once from another address, and check it reaches your inbox. Then
+   open `https://<domain>/privacy` and check it shows the address, not the placeholder.
 
 ## 5. Redirect the old address (about 2 minutes)
 
@@ -120,10 +133,29 @@ The app builds every link in emails, and the share card, from `APP_URL` (`src/li
 
 Only once steps 1 to 5 are done and checked.
 
-1. **[Agent, with Connor's yes]** Turn on the public launch for Production. It switches on search indexing
-   for `/` and the "Start your own exchange" links (`src/lib/launch.ts`):
+1. **[Agent, with Connor's yes]** Turn on the public launch for Production. It switches on the "Start
+   your own exchange" links (`src/lib/launch.ts`), and nothing about search:
    ```bash
    vercel env add PUBLIC_LAUNCH production --scope heyconnor   # on
+   ```
+2. **[Agent]** Redeploy (as in step 4), then check:
+   ```bash
+   curl -s https://<domain>/robots.txt          # still "Disallow: /"
+   curl -sI https://<domain>/ | grep -i x-robots-tag   # still noindex
+   ```
+   And open a participant's page that has answered: the "Running another exchange?" card shows, and its
+   button goes to `https://<domain>/start?ref=allset`.
+
+## 7. Search indexing (separate, and later)
+
+Only after ADR 023 is amended. Its invariant 4 keeps every page of Connor's estate out of search, so
+indexing the home page needs his yes recorded there first. The Orchestrator session amends the ADR;
+nothing in this repo writes to Orchestrator (CLAUDE.md rule 1). `SEARCH_INDEXING` counts only while
+`PUBLIC_LAUNCH` is on.
+
+1. **[Agent, with Connor's yes]** Turn on indexing for Production:
+   ```bash
+   vercel env add SEARCH_INDEXING production --scope heyconnor   # on
    ```
 2. **[Agent]** Redeploy (as in step 4), then check:
    ```bash
@@ -135,7 +167,7 @@ Only once steps 1 to 5 are done and checked.
 3. **[Connor, optional]** Add `<domain>` to Google Search Console as a domain property (one DNS TXT record,
    which an agent can add), then submit `https://<domain>/sitemap.xml`.
 
-## 7. Close the pilot exception
+## 8. Close the pilot exception
 
 - [ ] **[Connor]** In Orchestrator's Resend team, revoke the key that was restricted to `draw.con.codes`.
       The Draw no longer uses it.
@@ -150,7 +182,8 @@ Only once steps 1 to 5 are done and checked.
 ## Undo
 
 Every step is an env var or a domain setting:
-- Remove `PUBLIC_LAUNCH`, `EMAIL_FROM` and `DAILY_SEND_CAP`.
+- Remove `SEARCH_INDEXING`, `PUBLIC_LAUNCH`, `EMAIL_FROM` and `DAILY_SEND_CAP`.
+- Set `PRIVACY_CONTACT` back to null (a code change) if the address goes away.
 - Set `APP_URL` back to `https://trythedraw.vercel.app`, restore the old `RESEND_API_KEY` (Connor), and
   remove the redirect.
 - Then redeploy production. The defaults in `src/lib/email-config.ts` are the pilot's sender and its
