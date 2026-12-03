@@ -184,17 +184,41 @@ export function Quote({ question, answer }: { question: string; answer: string }
   );
 }
 
-/** Prompt answers as cards: the question small, the answer below it. */
-export function AnswerList({ items }: { items: readonly { key: string; question: string; answer: string }[] }) {
+/** Prompt answers as cards: the question small, the answer below it, and an optional note under that. */
+export function AnswerList({
+  items,
+}: {
+  items: readonly { key: string; question: string; answer: string; note?: string }[];
+}) {
   return (
     <ul className="flex flex-col gap-3">
       {items.map((item) => (
         <li key={item.key} className="surface flex flex-col gap-1.5 rounded-2xl border-2 border-ink bg-card p-4 text-ink">
           <p className="text-sm text-muted">{item.question}</p>
           <p className="whitespace-pre-line text-[19px] leading-[1.4]">{item.answer}</p>
+          {item.note ? <p className="text-sm text-muted">{item.note}</p> : null}
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Numbered steps in a ticket, such as the join page's "How it works". The list itself carries the numbers. */
+export function Steps({ items }: { items: readonly string[] }) {
+  return (
+    <ol className="surface flex flex-col rounded-2xl border-2 border-ink bg-card px-4 py-1 text-ink">
+      {items.map((item, i) => (
+        <li key={item} className={`flex gap-3 py-3.5 text-base leading-normal ${i > 0 ? "border-t-2 border-dashed border-dash" : ""}`}>
+          <span
+            aria-hidden="true"
+            className="flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-ink text-sm font-bold"
+          >
+            {i + 1}
+          </span>
+          <span className="pt-0.5">{item}</span>
+        </li>
+      ))}
+    </ol>
   );
 }
 

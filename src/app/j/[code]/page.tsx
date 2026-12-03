@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense, cache } from "react";
@@ -6,13 +7,18 @@ import { canJoin } from "@/core";
 import { loadExchangeByJoinCode } from "@/lib/exchange";
 import { budgetLabel } from "@/lib/labels";
 import { formatInstant } from "@/lib/time";
+import { HOW_IT_WORKS, JOIN_COPY, WHY_CLUES } from "../../../../content/pitch";
 import { JoinForm } from "./join-form";
-import { Drawing, Facts, Loading, Notice, Shell, Title } from "../../ui";
+import { Drawing, Facts, Loading, Notice, SectionHeading, Shell, Steps, Title, buttonClass } from "../../ui";
 
 /** One load per request, shared by the metadata and the page. */
 const load = cache(loadExchangeByJoinCode);
 
 /**
+ * The join link's landing page: what The Draw is, how it works, why clues beat a wishlist, and a Join
+ * button to the form at `/j/[code]/join` (Connor's choice on the prod walk, 2026-12-02). After the draw it
+ * says joining is closed and keeps "Already in? Email me my link" here.
+ *
  * The join link's preview names the exchange: the tab reads "<name> · The Draw", and the share card is
  * `opengraph-image.tsx` beside this file. The join link is meant for the whole group, so its name is
  * no secret; private links never get this.
@@ -48,6 +54,7 @@ async function Join({ params }: { params: PageProps<"/j/[code]">["params"] }) {
   if (!loaded) notFound();
   const { exchange, settings } = loaded;
   const open = canJoin(exchange);
+  const drawDate = formatInstant(settings.drawnAt ?? settings.drawAt, settings.timeZone, "date");
 
   return (
     <div className="flex flex-col gap-[22px]">
@@ -63,13 +70,29 @@ async function Join({ params }: { params: PageProps<"/j/[code]">["params"] }) {
       </p>
       <Facts
         items={[
-          ["Names drawn", formatInstant(settings.drawnAt ?? settings.drawAt, settings.timeZone, "date")],
+          ["Names drawn", drawDate],
           ["The party", formatInstant(settings.partyAt, settings.timeZone, "date")],
           ["Budget", budgetLabel(settings.budget)],
         ]}
       />
       {open ? (
-        <JoinForm code={code} />
+        <>
+          <section className="flex flex-col gap-3">
+            <SectionHeading size="md">{HOW_IT_WORKS.heading}</SectionHeading>
+            <Steps items={HOW_IT_WORKS.steps(drawDate)} />
+          </section>
+          <section className="flex flex-col gap-3">
+            <SectionHeading size="md">{WHY_CLUES.heading}</SectionHeading>
+            {WHY_CLUES.landing.map((line) => (
+              <p key={line} className="text-[17px] leading-normal">
+                {line}
+              </p>
+            ))}
+          </section>
+          <Link href={`/j/${code}/join`} className={`${buttonClass} mt-1.5`}>
+            {JOIN_COPY.button}
+          </Link>
+        </>
       ) : (
         <>
           <Notice>Names have been drawn, so joining is closed. Ask the organizer if you think you should be in.</Notice>
