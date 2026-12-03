@@ -5,10 +5,15 @@
  * The HTML follows the JoinEmail, OrganizerEmail and RevealEmail artboards (Direction C): a bold field
  * with the wordmark and a sticker as images, then a white card with the headline. Join-day emails are
  * marigold with the gift tag; the reveal email is cobalt with the envelope, like the draw screens. It is
- * table-based with every style inline, so it holds up in mail apps; the plain-text body is unchanged.
+ * table-based with every style inline, so it holds up in mail apps.
+ *
+ * No URL is written out in the HTML, under a button or in the footer (prod walk, 2026-12-02: the long
+ * links and the vercel.app host looked messy). The buttons carry the links, the organizer page has a Copy
+ * button for the join link, and the plain-text body still spells every link out.
  */
 
 import { REVEAL_COPY } from "../../content/clues";
+import { WHY_CLUES } from "../../content/pitch";
 import { siteUrl } from "../lib/site";
 
 export interface Email {
@@ -59,8 +64,8 @@ const COBALT: Look = {
 };
 
 /**
- * A link is a button with its URL written out underneath. The email's first link is the primary button
- * (the heavier bottom-right edge); any later ones are secondary.
+ * A link is a button, with no URL written out. The email's first link is the primary button (the heavier
+ * bottom-right edge); any later ones are secondary.
  */
 function linkHtml(link: string, label: string, primary: boolean): string {
   const edge = primary
@@ -71,7 +76,6 @@ function linkHtml(link: string, label: string, primary: boolean): string {
 <table ${TABLE} style="border-collapse:separate"><tr><td align="center" bgcolor="#FFFFFF" style="background:#FFFFFF;${edge}border-radius:12px;mso-padding-alt:${pad}">
 <a href="${esc(link)}" style="display:block;padding:${pad};font-family:${BODY_FONT};font-size:${primary ? 17 : 16}px;font-weight:700;line-height:1.25;color:${INK};text-decoration:none;text-align:center">${esc(label)}</a>
 </td></tr></table>
-<p style="margin:8px 0 0;font-family:${BODY_FONT};font-size:12px;line-height:1.4;color:${MUTED};word-break:break-all"><a href="${esc(link)}" style="color:${MUTED};text-decoration:none">${esc(link)}</a></p>
 </td></tr></table>`;
 }
 
@@ -122,7 +126,7 @@ function render(subject: string, head: string | { kicker: string; title: string 
 ${kicker === null ? "" : `<p style="margin:0 0 8px;font-family:${BODY_FONT};font-size:12px;font-weight:700;line-height:1.3;letter-spacing:0.12em;text-transform:uppercase;color:${MUTED};overflow-wrap:break-word">${esc(kicker)}</p>\n`}<h1 style="margin:0;font-family:${HEAD_FONT};font-weight:700;font-size:30px;line-height:1.08;letter-spacing:-0.01em;color:${INK};overflow-wrap:break-word">${esc(title)}</h1>
 ${body}
 </td></tr>
-<tr><td align="center" style="padding-top:16px;font-family:${BODY_FONT};font-size:12px;line-height:1.4;color:${look.footer}">The Draw · ${esc(new URL(siteUrl("/")).host)}</td></tr>
+<tr><td align="center" style="padding-top:16px;font-family:${BODY_FONT};font-size:12px;line-height:1.4;color:${look.footer}">The Draw</td></tr>
 </table>
 </td></tr></table>
 </body>
@@ -170,6 +174,8 @@ export function joinEmail(input: {
     {
       p: `${input.again ? "Here's your link again." : "You're in."} Answer a few quick questions so whoever draws you for ${input.exchangeName} has some good clues. It takes about three minutes.`,
     },
+    // The welcome email says once why it's worth the three minutes; the link-again copy doesn't repeat it.
+    ...(input.again ? [] : [{ p: WHY_CLUES.short }]),
     { link: input.url, label: "Your questions" },
     { p: `You can change your answers until names are drawn ${input.drawLabel}.` },
     { small: DONT_FORWARD, rule: true },
