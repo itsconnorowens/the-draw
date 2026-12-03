@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { isSearchIndexing } from "@/lib/launch";
 import { vibePhrases } from "@/lib/vibe";
 import { GIVER_COPY, READING_THE_CLUES, promptText } from "../../content/clues";
@@ -86,6 +87,9 @@ export default function Home() {
       <footer className="bg-ink text-[#f2efe9]">
         <div className={`${WIDE} flex items-center justify-between py-[22px] text-sm lg:py-[26px] lg:text-[15px]`}>
           <p className="font-display text-[17px] font-bold lg:text-[19px]">The Draw</p>
+          <Link href="/privacy" className="inline-flex min-h-11 items-center underline decoration-1 underline-offset-4">
+            Privacy
+          </Link>
         </div>
       </footer>
     </div>
