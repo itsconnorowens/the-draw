@@ -88,9 +88,13 @@ The app builds every link in emails, and the share card, from `APP_URL` (`src/li
      by every exchange, not separate allowances for his family and for strangers.
    - 90 a day stays under the free plan's 100 a day and 3,000 a month (90 × 30 = 2,700).
    - A Resend refusal for quota (429) already counts as hitting the cap, so nothing retries in a loop.
-   - Because the cap is shared, one busy stranger can still use it up. The per-IP limits or bot check
-     from the growth build's item 5 report are what protect it; check whether they've landed before
-     step 6 opens the door.
+   - Because the cap is shared, one busy exchange could use it up. Connor chose (2026-12-03) reserved
+     slots for reveal emails and a per-exchange daily budget, built in their own PR after the growth
+     build; check that it has landed before step 6 opens the door.
+   - Deferred by Connor, to revisit if outside usage grows ("Let's keep an eye on this and we can make
+     changes if we acquire users and think we're going to run out of email capacity"): a per-IP limit,
+     a bot check (BotID), confirm-by-email at join, and an "email me my organizer link" button. Until
+     then anyone with a join link can join with someone else's email address and answer as them.
    - A paid Resend plan, and a cap above 90, are Connor's call.
 6. **The contact address.** The Privacy page asks people to email about their data. Connor chose an
    address on the new domain (2026-12-03), such as `hello@<domain>`, forwarding to an inbox he picks.
