@@ -130,8 +130,6 @@ export const GIVER_COPY = {
       "Tap below and we'll show you one thing they'd love. Try the clues first: a surprise they didn't ask for usually goes further.",
     button: "I'm stuck",
     revealedLabel: (name: string) => `${name}'s one thing`,
-    blank: (name: string) =>
-      `${name} didn't name one thing. Go with the clue you can most easily picture them enjoying, and start there.`,
   },
 } as const;
 
