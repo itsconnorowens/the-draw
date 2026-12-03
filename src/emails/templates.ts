@@ -148,6 +148,8 @@ export function organizerLinksEmail(input: {
   return render(`Your exchange is set up: ${input.exchangeName}`, input.exchangeName, [
     { p: `“${input.exchangeName}” is ready. Share this join link with your group:` },
     { link: input.joinUrl, label: "The join link" },
+    // The pitch for the person sharing the link (Connor, 2026-12-03): the organizer-facing version.
+    { p: WHY_CLUES.home },
     { p: "Your organizer page shows who has joined and who is still answering, and lets you nudge them.", rule: true },
     { link: input.organizerUrl, label: "Your organizer page" },
     { small: "The organizer link is just for you. Please don't forward it." },

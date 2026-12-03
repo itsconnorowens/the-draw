@@ -4,9 +4,6 @@
  * approves its wording in chat before the join link goes out, and his words are recorded below.
  *
  * Status: APPROVED by Connor, 2026-11-29 (approval record at the end of this comment).
- * Pending: the post-walk changes of 2026-12-03 (two to four prompts, the prompt counter and the "all set"
- * screen, version 2026-12-03.1) await Connor's approval from screenshots; the record below covers
- * version 2026-11-29.1 only.
  *
  * Rules for editing it once people have answered:
  * - Never rename or reuse an `id`. Stored answers point at tap and prompt ids, so changing what an id
@@ -23,6 +20,10 @@
  *   12 prompts, the Please no line, the hidden one-thing field) as the wording for the December
  *   pilot?", after seeing it rendered at phone width. He chose "Approve as written". This file's
  *   wording is exactly what he saw (version 2026-11-29.1).
+ * - 2026-12-03, Connor: asked to approve the post-walk copy (two to four prompts, "Pick two to four",
+ *   the "{n} picked" counter, the answer-at-least-two message and the "all set" screen) after seeing it
+ *   rendered at phone width, he chose "Approve as written" (version 2026-12-03.1). Asked whether the
+ *   "all set" screen should be shorter, he chose "Keep it as built", "Back without saving" included.
  */
 
 export const DECK_VERSION = "2026-12-03.1";

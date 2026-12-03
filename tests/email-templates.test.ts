@@ -78,6 +78,7 @@ const pinned: Record<keyof typeof emails, { subject: string; text: string[] }> =
     text: [
       "“Friends <gift> swap” is ready. Share this join link with your group:",
       "The join link:\nhttps://example.com/j/k3xq9ve2pd",
+      "A wishlist tells people what to buy. Clues tell them who they're buying for. That's more help than a guess, and it makes a meaningful gift easier to find.",
       "Your organizer page shows who has joined and who is still answering, and lets you nudge them.",
       "Your organizer page:\nhttps://example.com/o/org",
       "The organizer link is just for you. Please don't forward it.",
@@ -92,6 +93,7 @@ const pinned: Record<keyof typeof emails, { subject: string; text: string[] }> =
     text: [
       "“Friends <gift> swap” is ready. Share this join link with your group:",
       "The join link:\nhttps://example.com/j/k3xq9ve2pd",
+      "A wishlist tells people what to buy. Clues tell them who they're buying for. That's more help than a guess, and it makes a meaningful gift easier to find.",
       "Your organizer page shows who has joined and who is still answering, and lets you nudge them.",
       "Your organizer page:\nhttps://example.com/o/org",
       "The organizer link is just for you. Please don't forward it.",

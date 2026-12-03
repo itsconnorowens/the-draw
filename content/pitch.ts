@@ -3,8 +3,15 @@
  * Connor asked for "why this is valuable" copy on four surfaces, and a join landing page before the form).
  * Like `prompts.ts` and `clues.ts`, this file is shell copy Connor approves in chat.
  *
- * Status: DRAFT, awaiting Connor's approval from the 2026-12-03 post-walk screenshots. Record his answer
- * here, as he gives it, once he does.
+ * Status: APPROVED by Connor, 2026-12-03 (approval record below).
+ *
+ * Approval record (agent commits are authored as Connor, so a commit can't prove his approval; his
+ * answer is recorded here as he gave it in chat):
+ * - 2026-12-03, Connor: asked to approve the post-walk copy (this file's pitch, steps and join copy,
+ *   plus the questionnaire and giver-page changes) after seeing it rendered at phone width in the
+ *   post-walk screenshots, he chose "Approve as written" (version 2026-12-03.1). Asked whether the pitch
+ *   should also go in the organizer's "Your exchange is set up" email, he chose "Add it to the organizer
+ *   email": it carries `home`, the organizer-facing version, under the join link.
  *
  * The point to make, in his words: clues are helpful, and they make a meaningful gift easier to find.
  */

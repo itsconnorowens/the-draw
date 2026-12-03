@@ -4,9 +4,6 @@
  * `prompts.ts`, this file is shell copy Connor approves in chat; his words go in the record below.
  *
  * Status: APPROVED by Connor, 2026-11-30 (approval record below).
- * Pending: the post-walk changes of 2026-12-03 (the tip without its Please no sentence, and "I'm stuck"
- * without "if they named one", version 2026-12-03.1) await Connor's approval; the record below covers
- * version 2026-11-30.1 only.
  *
  * The examples quote the deck's own example answers (the greyed-out placeholders in `prompts.ts`), so a
  * giver sees the same voice their recipient saw. Bump `CLUES_VERSION` on any wording change.
@@ -20,6 +17,9 @@
  *   saw (version 2026-11-30.1). In the same card he chose tap-to-reveal: the reveal counts as opened
  *   when the giver taps "Show me who I drew", not on the first page view, so email link scanners can't
  *   lock redraws.
+ * - 2026-12-03, Connor: asked to approve the post-walk copy (the tip without its Please no sentence when
+ *   there is none, and "I'm stuck" without "if they named one") after seeing it rendered at phone width,
+ *   he chose "Approve as written" (version 2026-12-03.1).
  */
 
 import { PROMPTS } from "./prompts";
