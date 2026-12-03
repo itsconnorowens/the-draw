@@ -155,9 +155,11 @@ Only once steps 1 to 5 are done and checked.
    button goes to `https://<domain>/start?ref=allset`.
 3. **[Agent]** Write down when the redeploy went live, in UTC, in the shared notes. Nothing logs who saw
    a "Start your own" link, so the growth readout counts from existing columns, and only rows after this
-   moment count: `first_completed_at` (participants who reached the all-set screen; organizers don't see
-   the card), `reveal_opened_at` (givers who opened their page), and sent `email_log` rows of the kinds
-   that carry the line.
+   moment count: `first_completed_at` (people who reached the all-set screen), `reveal_opened_at`
+   (givers who opened their page), and sent `email_log` rows of the kinds that carry the line (join,
+   link-again, nudge, reveal, reminder; never organizer-links). Organizers who take part see the card
+   and the giver-page section too (Connor, 2026-12-03), so count the organizer's own participant row
+   (`exchanges.organizer_participant_id`) apart from everyone else's.
 
 ## 7. Search indexing (separate, and later)
 
