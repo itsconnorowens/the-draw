@@ -4,6 +4,7 @@ import { budgetLabel, houseRuleLabel } from "@/lib/labels";
 import { formatInstant } from "@/lib/time";
 import { vibePhrases } from "@/lib/vibe";
 import { GIVER_COPY, READING_THE_CLUES, promptText, readingTip } from "../../content/clues";
+import { StartYourOwnSection } from "./start-your-own";
 import { StuckButton, type StuckAction } from "./stuck-button";
 import { AnswerList, Card, Chips, Drawing, Facts, Label, Notice, Quote, SectionHeading } from "./ui";
 
@@ -18,6 +19,8 @@ export function GiverPanel(props: {
   settings: ExchangeSettings;
   /** Records the viewer's "I'm stuck" tap. Null hides the button (the wish is already showing). */
   stuck: StuckAction | null;
+  /** The "Start your own exchange" link (`startYourOwnUrl("giver")`). Null hides the section. */
+  startYourOwnUrl: string | null;
   banner?: React.ReactNode;
 }) {
   const { view, settings } = props;
@@ -118,6 +121,9 @@ export function GiverPanel(props: {
             )}
           </section>
         ) : null}
+
+        {/* The sheet's last block, after "Still stuck?". */}
+        <StartYourOwnSection url={props.startYourOwnUrl} />
       </div>
     </>
   );

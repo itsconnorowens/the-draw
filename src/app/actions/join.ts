@@ -12,6 +12,7 @@ import { budgetLabel } from "@/lib/labels";
 import { retireOtherLinks } from "@/lib/link-rotation";
 import { insertParticipant } from "@/lib/roster";
 import { siteUrl } from "@/lib/site";
+import { startYourOwnUrl } from "@/lib/start-your-own";
 import { formatInstant } from "@/lib/time";
 import { hashToken, newId } from "@/lib/tokens";
 import { cleanName, normalizeEmail } from "@/lib/validate";
@@ -72,7 +73,14 @@ export async function join(code: string, _prev: JoinState, formData: FormData): 
   const status = await sendEmail({
     kind: "join",
     to: email,
-    ...joinEmail({ exchangeName: loaded.settings.name, name, url: siteUrl(`/p/${token}`), drawLabel: drawLabel(loaded), again: false }),
+    ...joinEmail({
+      exchangeName: loaded.settings.name,
+      name,
+      url: siteUrl(`/p/${token}`),
+      drawLabel: drawLabel(loaded),
+      again: false,
+      startYourOwnUrl: startYourOwnUrl("email"),
+    }),
     exchangeId,
     participantId: id,
   });
@@ -111,7 +119,14 @@ async function linkAgain(loaded: Loaded, email: string): Promise<JoinState> {
   const url = siteUrl(`/p/${token}`);
   const { settings } = loaded;
   const content = canJoin(loaded.exchange)
-    ? joinEmail({ exchangeName: settings.name, name: person.name, url, drawLabel: drawLabel(loaded), again: true })
+    ? joinEmail({
+        exchangeName: settings.name,
+        name: person.name,
+        url,
+        drawLabel: drawLabel(loaded),
+        again: true,
+        startYourOwnUrl: startYourOwnUrl("email"),
+      })
     : revealEmail({
         exchangeName: settings.name,
         name: person.name,
@@ -121,6 +136,7 @@ async function linkAgain(loaded: Loaded, email: string): Promise<JoinState> {
         receiptAsk: settings.receiptAsk,
         withReminder: false,
         again: true,
+        startYourOwnUrl: startYourOwnUrl("email"),
       });
   const status = await sendEmail({
     kind: "link-again",

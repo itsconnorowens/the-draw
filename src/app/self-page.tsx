@@ -1,6 +1,7 @@
 import { giverView, participantView } from "@/core";
 import type { LinkKind } from "@/db/schema";
 import type { Loaded } from "@/lib/exchange";
+import { startYourOwnUrl } from "@/lib/start-your-own";
 import { reveal, stuck } from "./actions/giver";
 import { saveAnswers } from "./actions/answers";
 import { GiverPanel } from "./giver-panel";
@@ -25,7 +26,13 @@ export function SelfPage(props: {
   if (!view.drawn) {
     return (
       <Shell>
-        <ParticipantPanel view={view} settings={loaded.settings} save={saveAnswers.bind(null, credential)} banner={props.banner} />
+        <ParticipantPanel
+          view={view}
+          settings={loaded.settings}
+          save={saveAnswers.bind(null, credential)}
+          startYourOwnUrl={startYourOwnUrl("allset")}
+          banner={props.banner}
+        />
       </Shell>
     );
   }
@@ -56,6 +63,7 @@ export function SelfPage(props: {
           view={giving}
           settings={loaded.settings}
           stuck={giving.oneWish === null ? stuck.bind(null, credential) : null}
+          startYourOwnUrl={startYourOwnUrl("giver")}
           banner={props.banner}
         />
       </RevealGate>

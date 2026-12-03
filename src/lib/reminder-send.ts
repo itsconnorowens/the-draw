@@ -10,6 +10,7 @@ import { budgetLabel } from "./labels";
 import { dueReminders } from "./reminders";
 import { sendToEach } from "./send-loop";
 import { siteUrl } from "./site";
+import { startYourOwnUrl } from "./start-your-own";
 import { formatInstant } from "./time";
 import { hashToken } from "./tokens";
 
@@ -41,6 +42,7 @@ async function sendReminder(loaded: Loaded, person: { id: string; name: string; 
         budgetLabel: budgetLabel(settings.budget),
         partyLabel: `on ${formatInstant(settings.partyAt, settings.timeZone, "long")}`,
         receiptAsk: settings.receiptAsk,
+        startYourOwnUrl: startYourOwnUrl("email"),
       }),
       exchangeId: settings.id,
       participantId: id,

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { joinEmail, nudgeEmail, organizerLinksEmail, reminderEmail, revealEmail } from "../src/emails/templates";
+import { type Email, joinEmail, nudgeEmail, organizerLinksEmail, reminderEmail, revealEmail } from "../src/emails/templates";
+import { startYourOwnUrl } from "../src/lib/start-your-own";
 
 // The exchange name carries markup on purpose: the text body keeps it as typed.
 const name = "Friends <gift> swap";
@@ -269,4 +270,108 @@ describe("email HTML (Direction C)", () => {
     expect(emails.organizerOwn().html.match(/border-top:2px dashed/g)).toHaveLength(3);
     expect(emails.organizerNoOwn().html.match(/border-top:2px dashed/g)).toHaveLength(2);
   });
+});
+
+/** All six kinds, taking the "Start your own exchange" link the way their callers pass it. */
+const footed: Record<string, (startYourOwnUrl: string | null) => Email> = {
+  organizer: (startYourOwnUrl) =>
+    organizerLinksEmail({
+      exchangeName: name,
+      joinUrl: "https://example.com/j/k3xq9ve2pd",
+      organizerUrl: "https://example.com/o/org",
+      ownUrl: "https://example.com/p/own",
+      drawLabel: draw,
+      partyLabel: party,
+      startYourOwnUrl,
+    }),
+  join: (startYourOwnUrl) =>
+    joinEmail({ exchangeName: name, name: "Sam", url: "https://example.com/p/sam", drawLabel: draw, again: false, startYourOwnUrl }),
+  linkAgain: (startYourOwnUrl) =>
+    joinEmail({ exchangeName: name, name: "Sam", url: "https://example.com/p/sam", drawLabel: draw, again: true, startYourOwnUrl }),
+  nudge: (startYourOwnUrl) =>
+    nudgeEmail({ exchangeName: name, name: "Ana", url: "https://example.com/p/ana", drawLabel: draw, startYourOwnUrl }),
+  reveal: (startYourOwnUrl) =>
+    revealEmail({
+      exchangeName: name,
+      name: "Sam",
+      url: "https://example.com/p/sam",
+      budgetLabel: "$30–$50",
+      partyLabel: party,
+      receiptAsk: true,
+      withReminder: false,
+      startYourOwnUrl,
+    }),
+  revealAgain: (startYourOwnUrl) =>
+    revealEmail({
+      exchangeName: name,
+      name: "Sam",
+      url: "https://example.com/p/sam",
+      budgetLabel: "$30–$50",
+      partyLabel: party,
+      receiptAsk: false,
+      withReminder: false,
+      again: true,
+      startYourOwnUrl,
+    }),
+  reminder: (startYourOwnUrl) =>
+    reminderEmail({
+      exchangeName: name,
+      name: "Sam",
+      url: "https://example.com/p/sam",
+      budgetLabel: "$30–$50",
+      partyLabel: party,
+      receiptAsk: true,
+      startYourOwnUrl,
+    }),
+};
+
+describe("the Start your own line at the foot of every email", () => {
+  const START = "https://draw.example.com/start?ref=email";
+  const LINE = "Running another exchange this year?";
+  const LINK = "Start one with The Draw";
+  const rules = (html: string) => html.match(/border-top:2px dashed/g)?.length ?? 0;
+  const buttons = (html: string) => html.match(/<td align="center" bgcolor="#FFFFFF"/g)?.length ?? 0;
+
+  beforeEach(() => vi.stubEnv("APP_URL", "https://draw.example.com"));
+  afterEach(() => vi.unstubAllEnvs());
+
+  for (const [key, make] of Object.entries(footed)) {
+    it(`${key} has no line while the launch switch is off`, () => {
+      vi.stubEnv("PUBLIC_LAUNCH", "");
+      const email = make(startYourOwnUrl("email"));
+      expect(email).toEqual(make(null));
+      expect(email.html).not.toContain(LINE);
+      expect(email.text).not.toContain(LINE);
+      expect(email.html).not.toContain("/start");
+    });
+
+    it(`${key} ends with the line and its ref=email link once the switch is on`, () => {
+      vi.stubEnv("PUBLIC_LAUNCH", "on");
+      const url = startYourOwnUrl("email");
+      expect(url).toBe(START);
+      const email = make(url);
+      const without = make(null);
+
+      // Plain text: the link spelled out, as the email's last line before the footer.
+      expect(email.text).toBe(without.text.replace(/\n\nThe Draw\n$/, `\n\n${LINE} ${LINK}: ${START}\n\nThe Draw\n`));
+
+      // HTML: the words, then a link whose text is the call to action, then a full stop, as the card's last
+      // block, under a dashed line of its own.
+      expect(email.html).toMatch(
+        new RegExp(
+          `<p style="margin:16px 0 0;padding-top:14px;border-top:2px dashed #D9D2C3;[^"]*font-size:13px;[^"]*">` +
+            `${LINE.replace("?", "\\?")} <a href="${START.replace(/[.?]/g, "\\$&")}" [^>]*>${LINK}</a>\\.</p>\n</td></tr>`,
+        ),
+      );
+      expect(rules(email.html)).toBe(rules(without.html) + 1);
+      // A text link, not another button.
+      expect(buttons(email.html)).toBe(buttons(without.html));
+      // No URL is written out where a reader can see it.
+      const visible = email.html
+        .replace(/<head>[\s\S]*<\/head>/, "")
+        .replace(/<[^>]*>/g, " ")
+        .replace(/&amp;/g, "&");
+      expect(visible).not.toMatch(/https?:|www\.|example\.com/);
+    });
+  }
 });

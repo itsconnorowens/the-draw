@@ -16,6 +16,7 @@ import {
 } from "../../content/prompts";
 import type { SaveState } from "./actions/answers";
 import { Questionnaire } from "./questionnaire";
+import { StartYourOwnCard } from "./start-your-own";
 import { AnswerList, Facts, Notice, SectionHeading, Title, buttonClass, linkButtonClass } from "./ui";
 
 /** How a stored tap reads back to its author: the label they tapped. */
@@ -38,6 +39,8 @@ export function AnswersFlow(props: {
   drawDate: string;
   facts: [string, string][];
   save: (prev: SaveState, formData: FormData) => Promise<SaveState>;
+  /** The all-set screen's "Start your own exchange" link (`startYourOwnUrl("allset")`). Null hides the card. */
+  startYourOwnUrl: string | null;
   banner?: React.ReactNode;
 }) {
   const [editing, setEditing] = useState(!props.answered);
@@ -132,6 +135,8 @@ export function AnswersFlow(props: {
         </button>
         <p className="text-center text-sm text-muted">{editNote}</p>
       </div>
+      {/* Last on the all-set screen only: never on the questionnaire itself. */}
+      <StartYourOwnCard url={props.startYourOwnUrl} />
     </div>
   );
 }
