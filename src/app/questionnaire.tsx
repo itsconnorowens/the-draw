@@ -9,11 +9,12 @@ import {
   PLEASE_NO,
   PROMPT_MAX_LENGTH,
   PROMPTS,
-  PROMPTS_TO_PICK,
+  PROMPTS_MAX,
   QUESTIONNAIRE_COPY,
   TAPS,
   type TapPair,
 } from "../../content/prompts";
+import { answersFromForm, enoughPrompts } from "@/lib/answers";
 import type { SaveState } from "./actions/answers";
 import { Notice, SectionHeading, buttonClass, linkButtonClass, textareaClass } from "./ui";
 
@@ -49,12 +50,20 @@ export function Questionnaire(props: {
   action: Save;
   /** Shown under the Save button, e.g. "You can change these until names are drawn on Thursday, December 11." */
   editNote: string;
+  /** Called with what was saved, once a Save succeeds (the page then shows the "all set" screen). */
+  onSaved?: (answers: Answers) => void;
 }) {
+  const { onSaved, funnyTap } = props;
+  // Save needs `PROMPTS_MIN` answered prompts. Checked here first, so a short form never leaves the page
+  // and nothing typed is touched; the server checks it again.
+  const [short, setShort] = useState(false);
   // A Save that can't reach the server says so instead of throwing to an error page, and the form is
   // submitted by hand (not through `action`) so React never resets what the person typed.
   const [state, save, pending] = useActionState<SaveState, FormData>(async (prev, formData) => {
     try {
-      return await props.action(prev, formData);
+      const result = await props.action(prev, formData);
+      if (result?.ok) onSaved?.(answersFromForm(formData, { funnyTap }));
+      return result;
     } catch {
       return {
         ok: false,
@@ -66,7 +75,10 @@ export function Questionnaire(props: {
   const initialText = Object.fromEntries((props.answers?.prompts ?? []).map((p) => [p.promptId, p.text]));
   const [picked, setPicked] = useState<string[]>(() => (props.answers?.prompts ?? []).map((p) => p.promptId));
   const taps = props.answers?.taps ?? {};
-  const full = picked.length >= PROMPTS_TO_PICK;
+  const full = picked.length >= PROMPTS_MAX;
+  const notice = short
+    ? { ok: false, message: QUESTIONNAIRE_COPY.promptsShort }
+    : state;
 
   return (
     <form
@@ -74,7 +86,9 @@ export function Questionnaire(props: {
       onSubmit={(event) => {
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
-        startTransition(() => save(formData));
+        const enough = enoughPrompts(answersFromForm(formData, { funnyTap }));
+        setShort(!enough);
+        if (enough) startTransition(() => save(formData));
       }}
     >
       <section className="flex flex-col gap-3">
@@ -92,7 +106,7 @@ export function Questionnaire(props: {
         <div className="flex items-baseline justify-between">
           <SectionHeading>{QUESTIONNAIRE_COPY.promptsHeading}</SectionHeading>
           <p className="text-sm font-bold text-muted" aria-live="polite">
-            {picked.length} of {PROMPTS_TO_PICK} picked
+            {QUESTIONNAIRE_COPY.promptsCount(picked.length)}
           </p>
         </div>
         <p className="text-muted">{QUESTIONNAIRE_COPY.promptsHelper}</p>
@@ -126,7 +140,7 @@ export function Questionnaire(props: {
               key={prompt.id}
               type="button"
               disabled={full}
-              onClick={() => setPicked((ids) => (ids.length < PROMPTS_TO_PICK ? [...ids, prompt.id] : ids))}
+              onClick={() => setPicked((ids) => (ids.length < PROMPTS_MAX ? [...ids, prompt.id] : ids))}
               className="surface block min-h-12 w-full rounded-2xl border-2 border-ink bg-card p-4 text-left font-bold text-ink disabled:cursor-not-allowed disabled:opacity-45"
             >
               {prompt.text}
@@ -160,7 +174,7 @@ export function Questionnaire(props: {
       </section>
 
       <div className="flex flex-col gap-3">
-        {state ? <Notice tone={state.ok ? "info" : "warn"}>{state.message}</Notice> : null}
+        {notice ? <Notice tone={notice.ok ? "info" : "warn"}>{notice.message}</Notice> : null}
         <button type="submit" disabled={pending} className={buttonClass}>
           {pending ? "Saving…" : "Save my answers"}
         </button>

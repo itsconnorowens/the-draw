@@ -4,6 +4,9 @@
  * approves its wording in chat before the join link goes out, and his words are recorded below.
  *
  * Status: APPROVED by Connor, 2026-11-29 (approval record at the end of this comment).
+ * Pending: the post-walk changes of 2026-12-03 (two to four prompts, the prompt counter and the "all set"
+ * screen, version 2026-12-03.1) await Connor's approval from screenshots; the record below covers
+ * version 2026-11-29.1 only.
  *
  * Rules for editing it once people have answered:
  * - Never rename or reuse an `id`. Stored answers point at tap and prompt ids, so changing what an id
@@ -22,7 +25,7 @@
  *   wording is exactly what he saw (version 2026-11-29.1).
  */
 
-export const DECK_VERSION = "2026-11-29.1";
+export const DECK_VERSION = "2026-12-03.1";
 
 // ---------------------------------------------------------------- taps
 
@@ -102,8 +105,13 @@ export interface Prompt {
   readonly placeholder: string;
 }
 
-/** How many prompts each person picks. Answering one is enough to count as answered (SPEC.md rule 11). */
-export const PROMPTS_TO_PICK = 2;
+/**
+ * How many prompts each person answers: Save needs at least `PROMPTS_MIN` (a page rule, Connor's choice on
+ * 2026-12-02), and at most `PROMPTS_MAX` can be picked. The core still counts one answer as answered
+ * (SPEC.md rule 11), so someone who saved one before this rule is still answered.
+ */
+export const PROMPTS_MIN = 2;
+export const PROMPTS_MAX = 4;
 
 /** Longest prompt answer, in characters. */
 export const PROMPT_MAX_LENGTH = 280;
@@ -206,7 +214,26 @@ export const QUESTIONNAIRE_COPY = {
   intro: "A few questions so whoever draws you has some good clues. About three minutes.",
   tapsHeading: "Quick taps",
   tapsHelper: "So your giver gets a feel for you. Tap whichever is closer.",
-  promptsHeading: "Pick two",
+  promptsHeading: "Pick two to four",
   promptsHelper: "Answer each in a line. Specific beats complete: your giver reads these as clues.",
+  /** Beside the heading, as prompts are picked. */
+  promptsCount: (picked: number) => `${picked} picked`,
+  /** When Save is pressed with fewer than `PROMPTS_MIN` answered. Nothing typed is lost. */
+  promptsShort: "Answer at least two prompts before you save. Everything you typed is still here.",
   closingHeading: "Last thing",
+} as const;
+
+/** The "all set" screen: after a Save, and whenever someone who has answered opens their link before the draw. */
+export const ALL_SET_COPY = {
+  heading: "You're in",
+  next: (drawDate: string) =>
+    `Names are drawn on ${drawDate}. Then you'll get an email with a private link to see who you're giving to.`,
+  /** Shown once, right after a Save. */
+  saved: "Your answers are saved.",
+  answersHeading: "Your answers",
+  /** Under the one-thing answer, so nobody worries their giver can read it. */
+  oneWishNote: "Hidden unless your giver gets stuck.",
+  edit: "Edit my answers",
+  /** Above the form opened by Edit: back to "all set", leaving the saved answers as they were. */
+  back: "Back without saving",
 } as const;

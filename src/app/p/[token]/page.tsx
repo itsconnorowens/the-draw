@@ -40,8 +40,9 @@ async function Participant(props: Pick<PageProps<"/p/[token]">, "params" | "sear
   const banner =
     search.joined === "1" ? (
       <Notice tone={mailFailed ? "warn" : "info"}>
-        <p className="font-bold">You&apos;re in.</p>
-        <p className="mt-1">
+        {/* Once they have answered, the "all set" screen's heading says it. */}
+        {view.answered ? null : <p className="mb-1 font-bold">You&apos;re in.</p>}
+        <p>
           {mailFailed
             ? "We couldn't email you just now, so keep this link: it's the only way back to your page."
             : "This page is your private link. We've emailed it to you too, in case you want to come back."}{" "}
