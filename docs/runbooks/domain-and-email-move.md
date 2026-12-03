@@ -115,7 +115,8 @@ The app builds every link in emails, and the share card, from `APP_URL` (`src/li
 2. **[Agent]** Check the site:
    ```bash
    curl -s https://<domain>/ | grep -o '<link rel="canonical"[^>]*>'   # the new domain
-   curl -s https://<domain>/robots.txt                                  # still "Disallow: /"
+   curl -s https://<domain>/robots.txt                                  # no Sitemap line yet
+   curl -sI https://<domain>/ | grep -i x-robots-tag                   # noindex
    ```
 3. **[Connor]** Send one real email to yourself only:
    - Create a throwaway exchange at `https://<domain>/start` with your own address.
@@ -147,7 +148,7 @@ Only once steps 1 to 5 are done and checked.
    ```
 2. **[Agent]** Redeploy (as in step 4), then check:
    ```bash
-   curl -s https://<domain>/robots.txt          # still "Disallow: /"
+   curl -s https://<domain>/robots.txt          # still no Sitemap line
    curl -sI https://<domain>/ | grep -i x-robots-tag   # still noindex
    ```
    And open a participant's page that has answered: the "Running another exchange?" card shows, and its
@@ -171,7 +172,7 @@ nothing in this repo writes to Orchestrator (CLAUDE.md rule 1). `SEARCH_INDEXING
    ```
 2. **[Agent]** Redeploy (as in step 4), then check:
    ```bash
-   curl -s https://<domain>/robots.txt                          # "Allow: /" and the sitemap line
+   curl -s https://<domain>/robots.txt                          # now has the Sitemap line
    curl -s https://<domain>/sitemap.xml                         # lists https://<domain>/
    curl -s https://<domain>/ | grep -o '<meta name="robots"[^>]*>'   # index, follow
    curl -sI https://<domain>/start | grep -i x-robots-tag      # still noindex
