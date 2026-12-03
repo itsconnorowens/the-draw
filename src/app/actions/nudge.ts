@@ -9,6 +9,7 @@ import { nudgeEmail } from "@/emails/templates";
 import { sendEmail } from "@/lib/email";
 import { loadExchange, mintLink, resolveLink } from "@/lib/exchange";
 import { siteUrl } from "@/lib/site";
+import { startYourOwnUrl } from "@/lib/start-your-own";
 import { formatInstant } from "@/lib/time";
 
 export type NudgeState = { ok: boolean; message: string } | null;
@@ -54,6 +55,7 @@ export async function nudge(organizerToken: string, participantId: string): Prom
       name: person.name,
       url: siteUrl(`/p/${token}`),
       drawLabel: `on ${formatInstant(loaded.settings.drawAt, loaded.settings.timeZone, "long")}`,
+      startYourOwnUrl: startYourOwnUrl("email"),
     }),
     exchangeId: link.exchangeId,
     participantId,

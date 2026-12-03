@@ -10,6 +10,7 @@ import { budgetLabel } from "./labels";
 import { revealCarriesReminder } from "./reminders";
 import { sendToEach } from "./send-loop";
 import { siteUrl } from "./site";
+import { startYourOwnUrl } from "./start-your-own";
 import { formatInstant } from "./time";
 import { hashToken } from "./tokens";
 
@@ -45,6 +46,7 @@ async function sendReveal(settings: ExchangeSettings, person: { id: string; name
         partyLabel: `on ${formatInstant(settings.partyAt, settings.timeZone, "long")}`,
         receiptAsk: settings.receiptAsk,
         withReminder,
+        startYourOwnUrl: startYourOwnUrl("email"),
       }),
       exchangeId: settings.id,
       participantId: person.id,

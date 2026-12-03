@@ -16,6 +16,8 @@ export function ParticipantPanel(props: {
   view: ParticipantView;
   settings: ExchangeSettings;
   save: (prev: SaveState, formData: FormData) => Promise<SaveState>;
+  /** The all-set screen's "Start your own exchange" link, or null to hide it. */
+  startYourOwnUrl: string | null;
   banner?: React.ReactNode;
 }) {
   const { view, settings } = props;
@@ -38,6 +40,7 @@ export function ParticipantPanel(props: {
         drawDate={drawDate}
         facts={facts}
         save={props.save}
+        startYourOwnUrl={props.startYourOwnUrl}
         banner={props.banner}
       />
     );

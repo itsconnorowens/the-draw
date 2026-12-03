@@ -10,9 +10,15 @@
  * No URL is written out in the HTML, under a button or in the footer (prod walk, 2026-12-02: the long
  * links and the vercel.app host looked messy). The buttons carry the links, the organizer page has a Copy
  * button for the join link, and the plain-text body still spells every link out.
+ *
+ * Every email can end with the "Start your own exchange" line (`content/growth.ts`) under its own rule.
+ * The templates stay pure: each takes an optional `startYourOwnUrl`, and no URL means no line. Callers
+ * fill it with `startYourOwnUrl("email")` (src/lib/start-your-own.ts), which is null while the launch
+ * switch is off.
  */
 
 import { REVEAL_COPY } from "../../content/clues";
+import { START_YOUR_OWN } from "../../content/growth";
 import { WHY_CLUES } from "../../content/pitch";
 import { siteUrl } from "../lib/site";
 
@@ -27,8 +33,23 @@ const esc = (s: string) =>
 
 const DONT_FORWARD = "This link is just for you. Please don't forward it: anyone with it can open your page.";
 
-/** `rule` draws the dashed line above a block: the fine print, and the organizer email's sections. */
-type Block = { p: string; rule?: boolean } | { link: string; label: string } | { small: string; rule?: boolean };
+/**
+ * `rule` draws the dashed line above a block: the fine print, and the organizer email's sections.
+ * `startYourOwn` is the closing "Start your own exchange" line, always under a rule of its own.
+ */
+type Block =
+  | { p: string; rule?: boolean }
+  | { link: string; label: string }
+  | { small: string; rule?: boolean }
+  | { startYourOwn: string };
+
+/** The optional input every template takes: the "Start your own exchange" link, or none for no line. */
+interface StartYourOwnInput {
+  readonly startYourOwnUrl?: string | null;
+}
+
+/** The closing line, as the last block of an email, or nothing without a link. */
+const startYourOwn = (url: string | null | undefined): Block[] => (url ? [{ startYourOwn: url }] : []);
 
 const INK = "#1A1712";
 const MUTED = "#5E574C";
@@ -95,6 +116,11 @@ function render(subject: string, head: string | { kicker: string; title: string 
         const spacing = b.rule ? `margin:24px 0 0;padding-top:18px;${RULE}` : "margin:16px 0 0;";
         return `<p style="${spacing}font-family:${BODY_FONT};font-size:16px;line-height:1.5;color:${INK}">${esc(b.p)}</p>`;
       }
+      if ("startYourOwn" in b) {
+        // Fine print's size and colour, its link in ink. The link's words carry it: no URL is written out.
+        const link = `<a href="${esc(b.startYourOwn)}" style="color:${INK};font-weight:700;text-decoration:underline">${esc(START_YOUR_OWN.email.link)}</a>`;
+        return `<p style="margin:16px 0 0;padding-top:14px;${RULE}font-family:${BODY_FONT};font-size:13px;line-height:1.45;color:${MUTED}">${esc(START_YOUR_OWN.email.line)} ${link}.</p>`;
+      }
       // Fine print right under more fine print sits closer, as one group.
       const after = blocks[i - 1];
       const gap = after && "small" in after ? 8 : 16;
@@ -132,7 +158,15 @@ ${body}
 </body>
 </html>`;
   const text = `${blocks
-    .map((b) => ("p" in b ? b.p : "link" in b ? `${b.label}:\n${b.link}` : b.small))
+    .map((b) =>
+      "p" in b
+        ? b.p
+        : "link" in b
+          ? `${b.label}:\n${b.link}`
+          : "startYourOwn" in b
+            ? `${START_YOUR_OWN.email.line} ${START_YOUR_OWN.email.link}: ${b.startYourOwn}`
+            : b.small,
+    )
     .join("\n\n")}\n\nThe Draw\n`;
   return { subject, html, text };
 }
@@ -145,6 +179,7 @@ export function organizerLinksEmail(input: {
   drawLabel: string;
   partyLabel: string;
 }): Email {
+  // No "Start your own" line here: the organizer has just started one (Connor, 2026-12-03).
   return render(`Your exchange is set up: ${input.exchangeName}`, input.exchangeName, [
     { p: `“${input.exchangeName}” is ready. Share this join link with your group:` },
     { link: input.joinUrl, label: "The join link" },
@@ -170,7 +205,7 @@ export function joinEmail(input: {
   url: string;
   drawLabel: string;
   again: boolean;
-}): Email {
+} & StartYourOwnInput): Email {
   return render(input.again ? `Your link for ${input.exchangeName}` : `You're in: ${input.exchangeName}`, input.exchangeName, [
     { p: `Hi ${input.name},` },
     {
@@ -181,6 +216,7 @@ export function joinEmail(input: {
     { link: input.url, label: "Your questions" },
     { p: `You can change your answers until names are drawn ${input.drawLabel}.` },
     { small: DONT_FORWARD, rule: true },
+    ...startYourOwn(input.startYourOwnUrl),
   ]);
 }
 
@@ -199,7 +235,7 @@ export function revealEmail(input: {
   withReminder: boolean;
   /** "Email me my link" after the draw: the same email, saying it's a fresh link. */
   again?: boolean;
-}): Email {
+} & StartYourOwnInput): Email {
   // Cobalt like the draw screens. It names nobody, so its headline is the sealed screen's, under the exchange.
   const subject = input.again ? `Your link for ${input.exchangeName}` : `Your draw is ready: ${input.exchangeName}`;
   return render(subject, { kicker: input.exchangeName, title: REVEAL_COPY.heading }, [
@@ -214,6 +250,7 @@ export function revealEmail(input: {
     // One line above both notes, so the fine print sits together.
     { small: "Nobody else can see who you drew, not even the organizer.", rule: true },
     { small: DONT_FORWARD },
+    ...startYourOwn(input.startYourOwnUrl),
   ], COBALT);
 }
 
@@ -225,7 +262,7 @@ export function reminderEmail(input: {
   budgetLabel: string;
   partyLabel: string;
   receiptAsk: boolean;
-}): Email {
+} & StartYourOwnInput): Email {
   return render(`A reminder before you shop: ${input.exchangeName}`, input.exchangeName, [
     { p: `Hi ${input.name},` },
     {
@@ -234,10 +271,11 @@ export function reminderEmail(input: {
     { p: "Your clues are on your private page, if you want another look." },
     { link: input.url, label: "Your clues" },
     { small: DONT_FORWARD, rule: true },
+    ...startYourOwn(input.startYourOwnUrl),
   ]);
 }
 
-export function nudgeEmail(input: { exchangeName: string; name: string; url: string; drawLabel: string }): Email {
+export function nudgeEmail(input: { exchangeName: string; name: string; url: string; drawLabel: string } & StartYourOwnInput): Email {
   return render(`A nudge for ${input.exchangeName}`, input.exchangeName, [
     { p: `Hi ${input.name},` },
     {
@@ -246,5 +284,6 @@ export function nudgeEmail(input: { exchangeName: string; name: string; url: str
     { link: input.url, label: "Your questions" },
     { p: `Names are drawn ${input.drawLabel}. You can change your answers until then.` },
     { small: DONT_FORWARD, rule: true },
+    ...startYourOwn(input.startYourOwnUrl),
   ]);
 }
