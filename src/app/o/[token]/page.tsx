@@ -111,7 +111,7 @@ async function Organizer(props: Pick<PageProps<"/o/[token]">, "params" | "search
             : (["Names drawn", `Done, ${formatInstant(settings.drawnAt, settings.timeZone, "date")}`] as const),
           ["The party", formatInstant(view.partyAt, settings.timeZone, "long")],
           ["Budget", budgetLabel(view.budget)],
-          ["Gifts", houseRuleLabel(settings.houseRule)],
+          ["Funny gifts welcome?", houseRuleLabel(settings.houseRule)],
           ...(settings.receiptAsk ? [["Gift receipts", "Asked for"] as const] : []),
         ]}
       />
