@@ -84,7 +84,7 @@ export const TAPS: readonly TapPair[] = [
 ];
 
 /**
- * Shown only when the organizer's house rule is "Each person says" (roadmap Wave 1 item 4). Stored
+ * Shown only when the organizer's house rule is "Recipient's preference" (roadmap Wave 1 item 4). Stored
  * under `taps` like the others: "Love them" is "a", "Please don't" is "b", and "Maybe" is "not-sure",
  * so a maybe never reaches the giver and the gift stays sincere by default.
  */

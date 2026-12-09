@@ -29,7 +29,7 @@ export function GiverPanel(props: {
   const rules: [string, string][] = [
     ["Budget", budgetLabel(view.budget)],
     ["The party", formatInstant(view.partyAt, settings.timeZone, "long")],
-    ["Gifts", houseRuleLabel(settings.houseRule)],
+    ["Funny gifts welcome?", houseRuleLabel(settings.houseRule)],
   ];
   if (settings.receiptAsk) rules.push(["Gift receipt", GIVER_COPY.receipt]);
 

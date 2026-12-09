@@ -6,15 +6,15 @@ export function budgetLabel(budget: Budget): string {
 }
 
 export const HOUSE_RULES: readonly { value: HouseRule; label: string; helper: string }[] = [
-  { value: "sincere", label: "Sincere", helper: "Real gifts people will keep." },
+  { value: "sincere", label: "Sincere only please", helper: "Real gifts people will keep." },
   {
     value: "each-person-says",
-    label: "Each person says",
+    label: "Recipient's preference",
     helper: "Everyone answers whether they like funny gifts.",
   },
-  { value: "gag-welcome", label: "Gag gifts welcome", helper: "Anything goes, the sillier the better." },
+  { value: "gag-welcome", label: "Anything goes", helper: "Gag gifts welcome, the sillier the better." },
 ];
 
 export function houseRuleLabel(rule: HouseRule): string {
-  return HOUSE_RULES.find((r) => r.value === rule)?.label ?? "Sincere";
+  return HOUSE_RULES.find((r) => r.value === rule)?.label ?? "Sincere only please";
 }
