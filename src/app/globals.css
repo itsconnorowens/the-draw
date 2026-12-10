@@ -9,9 +9,10 @@
  * HOLIDAY EDITION (Connor, 2026-12-10, for the December ads; revert this PR in January). The token names
  * stay Direction C's so the revert is one commit, but their values are the holiday palette: "marigold" is
  * pine (the freebie mock's field) and "cobalt" is cranberry. Both are dark, so both fields carry white
- * text, light secondary text and a gold offset shadow. One seasonal motif is allowed: the sprig drawing
- * beside the wordmark. Contrast, all WCAG AA: white on pine 6.4:1, #CFE6DA on pine 4.9:1, white on
- * cranberry 5.9:1, #FBE3E7 on cranberry 4.8:1; the gold shadow is 3.5:1 on pine and 3.2:1 on cranberry.
+ * text, light secondary text and an ink offset shadow. No yellow is left: the chip tint is pale cranberry.
+ * One seasonal motif is allowed: the sprig drawing beside the wordmark and the home headline. Contrast,
+ * all WCAG AA: white on pine 6.4:1, #CFE6DA on pine 4.9:1, white on cranberry 5.9:1, #FBE3E7 on
+ * cranberry 4.8:1, ink on the #FBE3E7 chip 14.7:1.
  */
 @theme {
   --color-marigold: #1f6b4f;
@@ -19,7 +20,7 @@
   --color-ink: #1a1712;
   --color-card: #ffffff;
   /* Tints: vibe chips (and warnings), quote boxes, dashed dividers. */
-  --color-chip: #fce6ae;
+  --color-chip: #fbe3e7;
   --color-quote: #e6f1ea;
   --color-quote-label: #4a5a50;
   --color-dash: #d9d2c3;
@@ -32,7 +33,7 @@
 /*
  * Secondary text depends on what it sits on, so `text-muted` reads a variable each surface sets:
  * #5E574C on white, #CFE6DA on the pine field, #FBE3E7 on the cranberry field (all 4.5:1 or better). The
- * primary button's offset shadow is ink on white and gold on both fields.
+ * primary button's offset shadow is ink everywhere in the holiday edition.
  */
 /*
  * The shadow is read as var(--tone-shadow) in the button classes, not var(--color-shadow): an arbitrary
@@ -54,13 +55,13 @@
 
 .field-marigold {
   --tone-muted: #cfe6da;
-  --tone-shadow: #f4b42a;
+  --tone-shadow: #1a1712;
   --tone-focus: #ffffff;
 }
 
 .field-cobalt {
   --tone-muted: #fbe3e7;
-  --tone-shadow: #f4b42a;
+  --tone-shadow: #1a1712;
   --tone-focus: #ffffff;
 }
 

@@ -41,13 +41,15 @@ export default function Home() {
 
       <main className="flex flex-1 flex-col">
         <section className={`${WIDE} grid gap-10 pb-14 pt-7 lg:grid-cols-2 lg:items-center lg:gap-[72px] lg:pb-[104px] lg:pt-10`}>
-          <div className="relative flex flex-col gap-[18px] lg:gap-5">
-            {/* Holiday edition: a larger sprig beside the headline, desktop only (on a phone the headline needs the width). */}
-            <Drawing name="sprig" className="absolute -top-4 right-0 hidden w-[112px] rotate-[12deg] lg:block" />
+          <div className="flex flex-col gap-[18px] lg:gap-5">
             <div className="flex flex-col gap-2.5">
               <p className="text-xs font-bold uppercase tracking-[0.12em] lg:text-[13px]">{LANDING.kicker}</p>
               <h1 className="max-w-[300px] font-display text-[40px] font-bold leading-[1.04] tracking-[-0.015em] lg:max-w-[540px] lg:text-[64px] lg:leading-[1.02] lg:tracking-[-0.02em]">
                 {LANDING.headline}
+                {/* Holiday edition: a sprig hangs off the headline's last word, so it follows the text at any width. Desktop only. */}
+                <span aria-hidden className="relative hidden w-0 lg:inline-block">
+                  <Drawing name="sprig" className="absolute bottom-[0.06em] left-[0.22em] w-[0.62em] max-w-none rotate-[16deg]" />
+                </span>
               </h1>
             </div>
             <p className="text-[17px] leading-normal lg:max-w-[500px] lg:text-xl">{WHY_CLUES.home}</p>
