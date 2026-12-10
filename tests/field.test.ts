@@ -47,6 +47,7 @@ describe("the page colour of a person's own page, which sets the browser bar", (
   });
 
   it("maps each field to its theme colour", () => {
-    expect(THEME_COLOR).toEqual({ marigold: "#f4b42a", cobalt: "#2443c6" });
+    // Pine and cranberry under Direction C's names.
+    expect(THEME_COLOR).toEqual({ marigold: "#1f6b4f", cobalt: "#b23a48" });
   });
 });

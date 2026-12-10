@@ -112,7 +112,7 @@ export function Questionnaire(props: {
         <p className="text-muted">{QUESTIONNAIRE_COPY.promptsHelper}</p>
         {PROMPTS.map((prompt) =>
           picked.includes(prompt.id) ? (
-            <div key={prompt.id} className="surface flex flex-col gap-2 rounded-2xl border-2 border-ink bg-chip p-4 text-ink">
+            <div key={prompt.id} className="surface flex flex-col gap-2 rounded-2xl border-2 border-ink bg-tint p-4 text-ink">
               <div className="flex items-start justify-between gap-3">
                 <label htmlFor={`text-${prompt.id}`} className="pt-2.5 font-bold">
                   {prompt.text}

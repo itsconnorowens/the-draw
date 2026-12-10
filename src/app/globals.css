@@ -2,59 +2,101 @@
 
 /*
  * Direction C, "illustrated warmth" (Connor approved the mocks, 2026-11-30; it replaces the warm-paper
- * look). One bold field colour per screen: marigold for the entry screens, cobalt for the draw. Ink lines
- * on white cards, no shadows except the one primary button's offset shadow. No gradients, emoji,
- * sparkles, seasonal motifs or coloured left borders.
+ * look). One bold field colour per screen: one for the entry screens, one for the draw. Ink lines on white
+ * cards, no shadows except the one primary button's offset shadow. No gradients, emoji, sparkles or
+ * coloured left borders.
+ *
+ * THE PINE AND CRANBERRY PALETTE (Connor, 2026-12-10). It began as the holiday edition for the December
+ * ads and is now the default. Direction C's original marigold and cobalt are kept, not applied, in
+ * .theme-classic at the end of this file. The token names stay Direction C's: "marigold" is pine (the
+ * entry screens) and "cobalt" is cranberry (the draw). Both are dark, so both fields carry white text,
+ * light secondary text and an ink offset shadow. One seasonal motif: the sprig drawing beside the wordmark
+ * and the home headline.
+ *
+ * Tints follow the field they belong to, never a third colour: on a pine page every tinted box is a shade
+ * of pine, and on a cranberry page (or a piece of one, like the home page's sample giver page, marked
+ * .tint-cranberry) a shade of cranberry. `bg-tint` is the stronger one (callouts, warnings, chips, a
+ * selected option), `bg-tint-quiet` the lighter one (quote boxes, demo panels), `text-tint-label` the
+ * small label inside a quiet box. Dividers and neutral text are cool greys, so nothing reads as tan.
+ *
+ * Contrast, all WCAG AA: white on pine 6.4:1, #CFE6DA on pine 4.9:1, white on cranberry 5.9:1, #FBE3E7 on
+ * cranberry 4.8:1; ink on every tint 14:1 or better; tint labels 6.7:1 or better; muted text on white 7.0:1.
  */
 @theme {
-  --color-marigold: #f4b42a;
-  --color-cobalt: #2443c6;
+  --color-marigold: #1f6b4f;
+  --color-cobalt: #b23a48;
   --color-ink: #1a1712;
   --color-card: #ffffff;
-  /* Tints: vibe chips (and warnings), quote boxes, dashed dividers. */
-  --color-chip: #fce6ae;
-  --color-quote: #eef1fd;
-  --color-quote-label: #4c5266;
-  --color-dash: #d9d2c3;
-  --color-cobalt-soft: #dce2fb;
-  --color-cobalt-pale: #eef1fd;
+  --color-dash: #d3dbd6;
+  /* Light text on the cranberry field. */
+  --color-cobalt-soft: #fbe3e7;
+  --color-cobalt-pale: #fdf1f3;
   /* Placeholder text in white inputs. */
-  --color-faint: #857c70;
+  --color-faint: #7a827d;
 }
 
 /*
  * Secondary text depends on what it sits on, so `text-muted` reads a variable each surface sets:
- * #5E574C on white, #3F3416 on marigold, #DCE2FB on cobalt (all 4.5:1 or better). The primary button's
- * offset shadow is ink on light backgrounds and marigold on cobalt.
+ * #545B57 on white, #CFE6DA on the pine field, #FBE3E7 on the cranberry field (all 4.5:1 or better). The
+ * primary button's offset shadow is ink everywhere. The tints read variables the same way, so a white
+ * sheet on a pine page keeps pine tints (.surface does not reset them).
+ */
+/*
+ * The shadow is read as var(--tone-shadow) in the button classes, not var(--color-shadow): an arbitrary
+ * value keeps the theme variable as written, and --color-shadow resolves once at :root, so the field
+ * classes never reached it (found 2026-12-10: the draw field's button shadow was ink, not marigold).
  */
 @theme inline {
   --color-muted: var(--tone-muted);
   --color-shadow: var(--tone-shadow);
+  --color-tint: var(--tone-tint);
+  --color-tint-quiet: var(--tone-tint-quiet);
+  --color-tint-label: var(--tone-tint-label);
   --font-sans: var(--font-figtree), "Helvetica Neue", Arial, sans-serif;
   --font-display: var(--font-corben), "Cooper Black", Georgia, serif;
 }
 
 :root {
-  --tone-muted: #5e574c;
+  --tone-muted: #545b57;
   --tone-shadow: #1a1712;
   --tone-focus: #1a1712;
+  --tone-tint: #d6ebde;
+  --tone-tint-quiet: #edf6f0;
+  --tone-tint-label: #3f5248;
 }
 
 .field-marigold {
-  --tone-muted: #3f3416;
+  --tone-muted: #cfe6da;
+  --tone-shadow: #1a1712;
+  --tone-focus: #ffffff;
 }
 
 .field-cobalt {
-  --tone-muted: #dce2fb;
-  --tone-shadow: #f4b42a;
+  --tone-muted: #fbe3e7;
+  --tone-shadow: #1a1712;
   --tone-focus: #ffffff;
 }
 
 /* White cards and sheets, wherever they sit. */
 .surface {
-  --tone-muted: #5e574c;
+  --tone-muted: #545b57;
   --tone-shadow: #1a1712;
   --tone-focus: #1a1712;
+}
+
+/* The tints, by field. A .tint-* class sets them alone, for a piece of one page shown on another. */
+.field-marigold,
+.tint-pine {
+  --tone-tint: #d6ebde;
+  --tone-tint-quiet: #edf6f0;
+  --tone-tint-label: #3f5248;
+}
+
+.field-cobalt,
+.tint-cranberry {
+  --tone-tint: #fbe3e7;
+  --tone-tint-quiet: #fdf2f4;
+  --tone-tint-label: #6e3e47;
 }
 
 html {
@@ -125,8 +167,46 @@ body {
   }
 }
 
-/* A visible focus ring everywhere: a 2px outline with an offset, ink on light and white on cobalt. */
+/* A visible focus ring everywhere: a 2px outline with an offset, ink on white and white on both fields. */
 :focus-visible {
   outline: 2px solid var(--tone-focus);
   outline-offset: 2px;
+}
+
+/*
+ * Direction C's original palette (Connor approved, 2026-11-30), kept but hidden: nothing sets this class.
+ * Putting it on <html> brings back the colours below, but not everything: marigold is a light field, so
+ * the white text that ui.tsx and page.tsx now put on it would need to go back to ink, and the email,
+ * icon, share-card and browser-bar colours (src/emails/templates.ts, src/lib/field.ts, src/app/icon.svg,
+ * apple-icon.tsx, j/[code]/opengraph-image.tsx) are in the commit before the holiday edition, 2355466.
+ */
+.theme-classic {
+  --color-marigold: #f4b42a;
+  --color-cobalt: #2443c6;
+  --color-dash: #d9d2c3;
+  --color-cobalt-soft: #dce2fb;
+  --color-cobalt-pale: #eef1fd;
+  --color-faint: #857c70;
+  --tone-muted: #5e574c;
+}
+.theme-classic .field-marigold,
+.theme-classic .tint-pine {
+  --tone-muted: #3f3416;
+  --tone-shadow: #1a1712;
+  --tone-focus: #1a1712;
+  --tone-tint: #fce6ae;
+  --tone-tint-quiet: #f2efe9;
+  --tone-tint-label: #4c5266;
+}
+.theme-classic .field-cobalt,
+.theme-classic .tint-cranberry {
+  --tone-muted: #dce2fb;
+  --tone-shadow: #f4b42a;
+  --tone-focus: #ffffff;
+  --tone-tint: #dce2fb;
+  --tone-tint-quiet: #eef1fd;
+  --tone-tint-label: #4c5266;
+}
+.theme-classic .surface {
+  --tone-muted: #5e574c;
 }

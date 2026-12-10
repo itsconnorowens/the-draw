@@ -68,20 +68,22 @@ interface Look {
   readonly footer: string;
 }
 
+// Pine and cranberry (globals.css; the original marigold and cobalt are in commit 2355466): the join-day field is pine and the reveal field is
+// cranberry, both dark, so both use the white wordmark and a light footer (4.9:1 and 4.8:1).
 const MARIGOLD: Look = {
-  field: "#F4B42A",
-  wordmark: "wordmark@2x.png",
-  wordmarkColor: INK,
+  field: "#1F6B4F",
+  wordmark: "wordmark-white@2x.png",
+  wordmarkColor: "#FFFFFF",
   sticker: { file: "tag@2x.png", width: 78, height: 100 },
-  footer: "#3F3416",
+  footer: "#CFE6DA",
 };
 
 const COBALT: Look = {
-  field: "#2443C6",
+  field: "#B23A48",
   wordmark: "wordmark-white@2x.png",
   wordmarkColor: "#FFFFFF",
   sticker: { file: "envelope@2x.png", width: 90, height: 70 },
-  footer: "#DCE2FB",
+  footer: "#FBE3E7",
 };
 
 /**
