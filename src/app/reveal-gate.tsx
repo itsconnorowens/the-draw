@@ -205,7 +205,7 @@ export function RevealGate(props: {
                   ? {
                       opacity: 0,
                       transform: "translate(3px, 3px)",
-                      boxShadow: "2px 2px 0 var(--color-shadow)",
+                      boxShadow: "2px 2px 0 var(--tone-shadow)",
                       pointerEvents: "none",
                       transition: FADE,
                     }

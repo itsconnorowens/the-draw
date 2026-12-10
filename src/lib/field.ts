@@ -1,11 +1,14 @@
 import { giverView, participantView } from "../core";
 import type { Exchange, ParticipantId } from "../core/contract";
 
-/** A page's one bold field colour: marigold for the group side, cobalt for the private draw. */
+/**
+ * A page's one bold field colour: "marigold" for the group side, "cobalt" for the private draw. In the
+ * holiday edition (globals.css, revert in January) the names stay but the colours are pine and cranberry.
+ */
 export type FieldColor = "marigold" | "cobalt";
 
 /** Each field colour as the browser bar's `theme-color`, so the bar matches the page under it. */
-export const THEME_COLOR: Record<FieldColor, string> = { marigold: "#f4b42a", cobalt: "#2443c6" };
+export const THEME_COLOR: Record<FieldColor, string> = { marigold: "#1f6b4f", cobalt: "#b23a48" };
 
 /**
  * The field a person's own page sits on (`self-page.tsx`): marigold before the draw, cobalt for the sealed

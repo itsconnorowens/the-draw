@@ -7,7 +7,7 @@ import { LANDING } from "../../content/landing";
 import { WHY_CLUES } from "../../content/pitch";
 import { NOT_SURE, TAPS } from "../../content/prompts";
 import { StartLink } from "./start-link";
-import { Drawing, Quote, buttonClass } from "./ui";
+import { Drawing, Quote, Wordmark, buttonClass } from "./ui";
 
 export const metadata: Metadata = {
   title: { absolute: LANDING.meta.title },
@@ -31,17 +31,19 @@ const BOX = "rounded-2xl border-2 border-ink lg:rounded-[20px]";
  */
 export default function Home() {
   return (
-    <div className="field-marigold flex min-h-dvh flex-col overflow-x-clip bg-marigold text-ink">
+    <div className="field-marigold flex min-h-dvh flex-col overflow-x-clip bg-marigold text-card">
       <header className={`${WIDE} flex items-center justify-between pt-5 lg:pt-7`}>
-        <p className="font-display text-xl font-bold tracking-[-0.01em] lg:text-2xl">The Draw</p>
-        <StartLink className="surface hidden min-h-11 items-center rounded-xl border-2 border-ink bg-card px-[18px] font-bold lg:inline-flex">
+        <Wordmark className="text-xl lg:text-2xl" />
+        <StartLink className="surface hidden min-h-11 items-center rounded-xl border-2 border-ink bg-card px-[18px] font-bold text-ink lg:inline-flex">
           {LANDING.cta}
         </StartLink>
       </header>
 
       <main className="flex flex-1 flex-col">
         <section className={`${WIDE} grid gap-10 pb-14 pt-7 lg:grid-cols-2 lg:items-center lg:gap-[72px] lg:pb-[104px] lg:pt-10`}>
-          <div className="flex flex-col gap-[18px] lg:gap-5">
+          <div className="relative flex flex-col gap-[18px] lg:gap-5">
+            {/* Holiday edition: a larger sprig beside the headline, desktop only (on a phone the headline needs the width). */}
+            <Drawing name="sprig" className="absolute -top-4 right-0 hidden w-[112px] rotate-[12deg] lg:block" />
             <div className="flex flex-col gap-2.5">
               <p className="text-xs font-bold uppercase tracking-[0.12em] lg:text-[13px]">{LANDING.kicker}</p>
               <h1 className="max-w-[300px] font-display text-[40px] font-bold leading-[1.04] tracking-[-0.015em] lg:max-w-[540px] lg:text-[64px] lg:leading-[1.02] lg:tracking-[-0.02em]">

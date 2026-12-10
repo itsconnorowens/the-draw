@@ -2,30 +2,42 @@
 
 /*
  * Direction C, "illustrated warmth" (Connor approved the mocks, 2026-11-30; it replaces the warm-paper
- * look). One bold field colour per screen: marigold for the entry screens, cobalt for the draw. Ink lines
- * on white cards, no shadows except the one primary button's offset shadow. No gradients, emoji,
- * sparkles, seasonal motifs or coloured left borders.
+ * look). One bold field colour per screen: one for the entry screens, one for the draw. Ink lines on white
+ * cards, no shadows except the one primary button's offset shadow. No gradients, emoji, sparkles or
+ * coloured left borders.
+ *
+ * HOLIDAY EDITION (Connor, 2026-12-10, for the December ads; revert this PR in January). The token names
+ * stay Direction C's so the revert is one commit, but their values are the holiday palette: "marigold" is
+ * pine (the freebie mock's field) and "cobalt" is cranberry. Both are dark, so both fields carry white
+ * text, light secondary text and a gold offset shadow. One seasonal motif is allowed: the sprig drawing
+ * beside the wordmark. Contrast, all WCAG AA: white on pine 6.4:1, #CFE6DA on pine 4.9:1, white on
+ * cranberry 5.9:1, #FBE3E7 on cranberry 4.8:1; the gold shadow is 3.5:1 on pine and 3.2:1 on cranberry.
  */
 @theme {
-  --color-marigold: #f4b42a;
-  --color-cobalt: #2443c6;
+  --color-marigold: #1f6b4f;
+  --color-cobalt: #b23a48;
   --color-ink: #1a1712;
   --color-card: #ffffff;
   /* Tints: vibe chips (and warnings), quote boxes, dashed dividers. */
   --color-chip: #fce6ae;
-  --color-quote: #eef1fd;
-  --color-quote-label: #4c5266;
+  --color-quote: #e6f1ea;
+  --color-quote-label: #4a5a50;
   --color-dash: #d9d2c3;
-  --color-cobalt-soft: #dce2fb;
-  --color-cobalt-pale: #eef1fd;
+  --color-cobalt-soft: #fbe3e7;
+  --color-cobalt-pale: #fdf1f3;
   /* Placeholder text in white inputs. */
   --color-faint: #857c70;
 }
 
 /*
  * Secondary text depends on what it sits on, so `text-muted` reads a variable each surface sets:
- * #5E574C on white, #3F3416 on marigold, #DCE2FB on cobalt (all 4.5:1 or better). The primary button's
- * offset shadow is ink on light backgrounds and marigold on cobalt.
+ * #5E574C on white, #CFE6DA on the pine field, #FBE3E7 on the cranberry field (all 4.5:1 or better). The
+ * primary button's offset shadow is ink on white and gold on both fields.
+ */
+/*
+ * The shadow is read as var(--tone-shadow) in the button classes, not var(--color-shadow): an arbitrary
+ * value keeps the theme variable as written, and --color-shadow resolves once at :root, so the field
+ * classes never reached it (found 2026-12-10: the draw field's button shadow was ink, not marigold).
  */
 @theme inline {
   --color-muted: var(--tone-muted);
@@ -41,11 +53,13 @@
 }
 
 .field-marigold {
-  --tone-muted: #3f3416;
+  --tone-muted: #cfe6da;
+  --tone-shadow: #f4b42a;
+  --tone-focus: #ffffff;
 }
 
 .field-cobalt {
-  --tone-muted: #dce2fb;
+  --tone-muted: #fbe3e7;
   --tone-shadow: #f4b42a;
   --tone-focus: #ffffff;
 }
@@ -125,7 +139,7 @@ body {
   }
 }
 
-/* A visible focus ring everywhere: a 2px outline with an offset, ink on light and white on cobalt. */
+/* A visible focus ring everywhere: a 2px outline with an offset, ink on white and white on both fields. */
 :focus-visible {
   outline: 2px solid var(--tone-focus);
   outline-offset: 2px;

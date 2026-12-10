@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- The tab icon (2026-12-01 mock, "TabIcon"): a solid ink gift tag, rotated -24deg, on a marigold
-       rounded square with an ink border. Drawn for 16px, where the line drawings blur. -->
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="#F4B42A" stroke="#1A1712" stroke-width="4"/>
+  <!-- The tab icon (2026-12-01 mock, "TabIcon"): a solid gift tag, rotated -24deg, on a rounded square
+       with an ink border. Drawn for 16px, where the line drawings blur. Holiday edition (revert in
+       January): a cream tag on pine. -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#1F6B4F" stroke="#1A1712" stroke-width="4"/>
   <g transform="translate(8.96 8.96) scale(0.72) rotate(-24 32 32)">
-    <path d="M6 32 L20 17 H54 a4 4 0 0 1 4 4 V43 a4 4 0 0 1 -4 4 H20 Z" fill="#1A1712"/>
-    <circle cx="25" cy="32" r="4.5" fill="#F4B42A"/>
+    <path d="M6 32 L20 17 H54 a4 4 0 0 1 4 4 V43 a4 4 0 0 1 -4 4 H20 Z" fill="#FBF7EE"/>
+    <circle cx="25" cy="32" r="4.5" fill="#1F6B4F"/>
   </g>
 </svg>

@@ -181,7 +181,10 @@ describe("email subjects and plain-text bodies", () => {
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const PRIMARY_EDGE = "border-right:6px solid #1A1712";
-/** The reveal email is cobalt, like the draw screens; every other email stays marigold. */
+/**
+ * The reveal email is cobalt, like the draw screens; every other email stays marigold. Holiday edition
+ * (revert in January): those two fields are cranberry and pine, both with the white wordmark.
+ */
 const COBALT = new Set<keyof typeof emails>(["reveal", "revealWithReminder", "revealAgain"]);
 
 describe("email HTML (Direction C)", () => {
@@ -221,25 +224,25 @@ describe("email HTML (Direction C)", () => {
     });
 
     if (COBALT.has(key)) {
-      it(`${key} is cobalt, with the white wordmark, the envelope and the sealed screen's headline`, () => {
+      it(`${key} is cobalt (cranberry), with the white wordmark, the envelope and the sealed screen's headline`, () => {
         const { html } = make();
-        expect(html).toContain('<body style="margin:0;padding:0;background:#2443C6;');
+        expect(html).toContain('<body style="margin:0;padding:0;background:#B23A48;');
         expect(html).toContain('src="https://draw.example.com/email/wordmark-white@2x.png" width="123" height="26" alt="The Draw"');
         expect(html).toContain('src="https://draw.example.com/email/envelope@2x.png" width="90" height="70" alt=""');
         expect(html).toMatch(/<p [^>]*font-size:12px;font-weight:700;[^>]*text-transform:uppercase;color:#5E574C[^>]*>Friends &lt;gift&gt; swap<\/p>\n<h1 [^>]*font-size:30px[^>]*>Your draw is ready<\/h1>/);
-        expect(html).toContain("color:#DCE2FB\">The Draw</td>");
-        expect(html).not.toContain("#F4B42A");
+        expect(html).toContain("color:#FBE3E7\">The Draw</td>");
+        expect(html).not.toContain("#1F6B4F");
         expect(html).not.toContain("tag@2x.png");
       });
     } else {
-      it(`${key} is marigold, with the ink wordmark, the tag and the exchange name as its headline`, () => {
+      it(`${key} is marigold (pine), with the white wordmark, the tag and the exchange name as its headline`, () => {
         const { html } = make();
-        expect(html).toContain('<body style="margin:0;padding:0;background:#F4B42A;');
-        expect(html).toContain('src="https://draw.example.com/email/wordmark@2x.png" width="123" height="26" alt="The Draw"');
+        expect(html).toContain('<body style="margin:0;padding:0;background:#1F6B4F;');
+        expect(html).toContain('src="https://draw.example.com/email/wordmark-white@2x.png" width="123" height="26" alt="The Draw"');
         expect(html).toContain('src="https://draw.example.com/email/tag@2x.png" width="78" height="100" alt=""');
         expect(html).toMatch(/<h1 [^>]*font-size:30px[^>]*>Friends &lt;gift&gt; swap<\/h1>/);
-        expect(html).toContain("color:#3F3416\">The Draw</td>");
-        expect(html).not.toContain("#2443C6");
+        expect(html).toContain("color:#CFE6DA\">The Draw</td>");
+        expect(html).not.toContain("#B23A48");
         expect(html).not.toContain("text-transform:uppercase");
       });
     }
