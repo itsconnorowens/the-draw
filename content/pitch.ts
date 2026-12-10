@@ -3,7 +3,12 @@
  * Connor asked for "why this is valuable" copy on four surfaces, and a join landing page before the form).
  * Like `prompts.ts` and `clues.ts`, this file is shell copy Connor approves in chat.
  *
- * Status: APPROVED by Connor, 2026-12-03 (approval record below).
+ * Status: APPROVED by Connor, 2026-12-10 (version 2026-12-10.1). Asked "Do you approve the new wording in
+ * the copy PR (itsconnorowens/the-draw#24) as written, after seeing it at phone width?", he chose
+ * "Approve as written". The same answer covers clues, landing, growth and prompts. Connor's direction that
+ * day: no visitor should think "Did AI write this?", and most exchanges start with a bare name and no
+ * list at all, so the pitch leads with that case and keeps the wishlist second; the heading is "Why the
+ * questions?". The wording before this was approved 2026-12-03 (approval record below).
  *
  * Approval record (agent commits are authored as Connor, so a commit can't prove his approval; his
  * answer is recorded here as he gave it in chat):
@@ -16,19 +21,19 @@
  * The point to make, in his words: clues are helpful, and they make a meaningful gift easier to find.
  */
 
-export const PITCH_VERSION = "2026-12-03.1";
+export const PITCH_VERSION = "2026-12-10.1";
 
 export const WHY_CLUES = {
-  heading: "Why clues beat a wishlist",
+  heading: "Why the questions?",
   /** The join landing page: the main pitch, to someone deciding whether to join. */
   landing: [
-    "A wishlist tells your giver what to buy. Clues tell them who you are.",
-    "That's more help than a guess, and it makes a meaningful gift easier to find: something you'd never think to put on a list.",
+    "Normally whoever draws you gets your name and has to guess. If there's a wishlist, they buy something off it.",
+    "Your answers give them something better to go on, and a shot at a gift you'd never have thought to ask for.",
   ],
   /** The home page, to an organizer deciding whether to start an exchange. */
-  home: "A wishlist tells people what to buy. Clues tell them who they're buying for. That's more help than a guess, and it makes a meaningful gift easier to find.",
+  home: "Usually you draw a name and get nothing else to go on, or at best a list of things to buy. Here, everyone answers a few quick questions, so you know a bit about who you're shopping for.",
   /** One sentence: the top of the questionnaire, and the welcome email. */
-  short: "Clues beat a wishlist: they tell your giver who you are, not just what to buy, so a meaningful gift is easier to find.",
+  short: "Without them, all your giver has is your name.",
 } as const;
 
 /** The join landing page's three steps. */

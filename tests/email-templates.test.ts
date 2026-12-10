@@ -58,7 +58,7 @@ const pinned: Record<keyof typeof emails, { subject: string; text: string[] }> =
     text: [
       "Hi Sam,",
       "You're in. Answer a few quick questions so whoever draws you for Friends <gift> swap has some good clues. It takes about three minutes.",
-      "Clues beat a wishlist: they tell your giver who you are, not just what to buy, so a meaningful gift is easier to find.",
+      "Without them, all your giver has is your name.",
       "Your questions:\nhttps://example.com/p/sam",
       "You can change your answers until names are drawn on Sunday, December 13 at 7:00 PM PST.",
       DONT_FORWARD,
@@ -79,7 +79,7 @@ const pinned: Record<keyof typeof emails, { subject: string; text: string[] }> =
     text: [
       "“Friends <gift> swap” is ready. Share this join link with your group:",
       "The join link:\nhttps://example.com/j/k3xq9ve2pd",
-      "A wishlist tells people what to buy. Clues tell them who they're buying for. That's more help than a guess, and it makes a meaningful gift easier to find.",
+      "Usually you draw a name and get nothing else to go on, or at best a list of things to buy. Here, everyone answers a few quick questions, so you know a bit about who you're shopping for.",
       "Your organizer page shows who has joined and who is still answering, and lets you nudge them.",
       "Your organizer page:\nhttps://example.com/o/org",
       "The organizer link is just for you. Please don't forward it.",
@@ -94,7 +94,7 @@ const pinned: Record<keyof typeof emails, { subject: string; text: string[] }> =
     text: [
       "“Friends <gift> swap” is ready. Share this join link with your group:",
       "The join link:\nhttps://example.com/j/k3xq9ve2pd",
-      "A wishlist tells people what to buy. Clues tell them who they're buying for. That's more help than a guess, and it makes a meaningful gift easier to find.",
+      "Usually you draw a name and get nothing else to go on, or at best a list of things to buy. Here, everyone answers a few quick questions, so you know a bit about who you're shopping for.",
       "Your organizer page shows who has joined and who is still answering, and lets you nudge them.",
       "Your organizer page:\nhttps://example.com/o/org",
       "The organizer link is just for you. Please don't forward it.",

@@ -3,7 +3,9 @@
  * worked examples of turning an answer into an idea (roadmap Wave 2 item 6). Like the deck in
  * `prompts.ts`, this file is shell copy Connor approves in chat; his words go in the record below.
  *
- * Status: APPROVED by Connor, 2026-11-30 (approval record below).
+ * Status: APPROVED by Connor, 2026-12-10 (version 2026-12-10.1; his answer is recorded in `pitch.ts`): the copy review for
+ * the bare-name pitch (see `pitch.ts`). The wording before this was approved 2026-11-30 and 2026-12-03
+ * (approval record below).
  *
  * The examples quote the deck's own example answers (the greyed-out placeholders in `prompts.ts`), so a
  * giver sees the same voice their recipient saw. Bump `CLUES_VERSION` on any wording change.
@@ -24,7 +26,7 @@
 
 import { PROMPTS } from "./prompts";
 
-export const CLUES_VERSION = "2026-12-03.1";
+export const CLUES_VERSION = "2026-12-10.1";
 
 export interface WorkedExample {
   /** The move, as a short imperative. */
@@ -41,10 +43,10 @@ export interface WorkedExample {
 export const READING_THE_CLUES = {
   heading: "Reading the clues",
   intro:
-    "Their answers aren't a wishlist. They're clues about what makes them happy. Three ways to turn a clue into a gift:",
+    "Three ways to get from something they've said to a gift:",
   examples: [
     {
-      move: "Follow the feeling, not the thing",
+      move: "Think about the feeling behind it",
       promptId: "saturday-smell",
       answer: "Coffee, then cut grass, then something in the oven",
       reading: "Don't stop at coffee. This is someone who loves a slow morning at home.",
@@ -54,7 +56,7 @@ export const READING_THE_CLUES = {
       move: "Upgrade what they already use",
       promptId: "picky-about",
       answer: "Pens. Fine point, black ink, no exceptions.",
-      reading: "They've told you the exact standard. Meet it; don't reinvent it.",
+      reading: "They've told you exactly what they like. Don't try to improve on it.",
       ideas: "A box of the fine-point black pen they'd never splurge on, or a notebook worthy of it.",
     },
     {
@@ -123,11 +125,11 @@ export const GIVER_COPY = {
   rulesLabel: "The rules",
   receipt: "Please get one",
   noAnswers: (name: string) =>
-    `${name} didn't get to the questions, so there are no clues this time. Go with what you know about them: the examples below work on anything they've said or done.`,
+    `${name} didn't get to the questions, so you'll be going on what you already know. The examples below work just as well with things you've heard them say.`,
   stuck: {
     heading: "Still stuck?",
     helper:
-      "Tap below and we'll show you one thing they'd love. Try the clues first: a surprise they didn't ask for usually goes further.",
+      "They named one thing, in case you got stuck. Try the clues first, though. A gift they didn't ask for often means more.",
     button: "I'm stuck",
     revealedLabel: (name: string) => `${name}'s one thing`,
   },

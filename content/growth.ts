@@ -6,7 +6,9 @@
  * stays off until The Draw has its own domain and email sender. Like `pitch.ts`, this file is shell copy
  * Connor approves in chat.
  *
- * Status: APPROVED by Connor, 2026-12-03 (approval record below).
+ * Status: APPROVED by Connor, 2026-12-10 (version 2026-12-10.1; his answer is recorded in `pitch.ts`): the copy review for
+ * the bare-name pitch (see `pitch.ts`). The wording before this was approved 2026-12-03 (approval
+ * record below).
  *
  * Approval record (agent commits are authored as Connor, so a commit can't prove his approval; his
  * answers are recorded here as he gave them, through the question tool in the session that relayed them):
@@ -19,17 +21,17 @@
  * exists before the draw, so that wording would never show.
  */
 
-export const GROWTH_VERSION = "2026-12-03.1";
+export const GROWTH_VERSION = "2026-12-10.1";
 
 export const START_YOUR_OWN = {
   /** The card at the end of the "all set" screen, after a participant has answered. */
   allSet: {
     heading: "Running another exchange?",
-    body: "The office swap, the friends one: start it here. It's free, and nobody needs an account.",
+    body: "Start one here for the office or your friends. It's free, and nobody needs an account.",
   },
   /** The last section of the giver page, after "Still stuck?". */
   giver: {
-    heading: "Liked getting clues instead of a list?",
+    heading: "Liked having clues to go on?",
     body: "Start an exchange for another group. It's free, and nobody needs an account.",
   },
   /** The button in both places. */

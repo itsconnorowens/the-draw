@@ -149,8 +149,8 @@ async function Organizer(props: Pick<PageProps<"/o/[token]">, "params" | "search
       {!view.drawn && view.counts.waiting > 0 ? (
         <Notice tone="warn">
           {view.counts.waiting === 1
-            ? "1 person hasn't answered yet. Their giver won't have any clues."
-            : `${view.counts.waiting} people haven't answered yet. Their givers won't have any clues.`}
+            ? "1 person hasn't answered yet. Their giver will only have their name to go on."
+            : `${view.counts.waiting} people haven't answered yet. Their givers will only have a name to go on.`}
         </Notice>
       ) : null}
 
