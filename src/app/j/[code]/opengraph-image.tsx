@@ -22,7 +22,7 @@ const INK = "#1A1712";
 // White text on pine (6.4:1); the ticket keeps ink on white.
 const FIELD = "#1F6B4F";
 const ON_FIELD = "#FFFFFF";
-const TAGLINE = "A gift exchange with no wishlists.";
+const TAGLINE = "A Secret Santa where everyone leaves a few clues.";
 const tag = `data:image/svg+xml;base64,${(await readFile(join(process.cwd(), "public/drawings/tag.svg"))).toString("base64")}`;
 
 /**

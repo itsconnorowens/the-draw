@@ -4,7 +4,9 @@
  * LandingDesktop mocks on the Direction C canvas, row 4). Like `pitch.ts`, this file is shell copy Connor
  * approves word for word in chat.
  *
- * Status: APPROVED by Connor, 2026-12-03 (approval record below).
+ * Status: CHANGED 2026-12-10 (version 2026-12-10.1), awaiting Connor's approval: the copy review for
+ * the bare-name pitch (see `pitch.ts`). The wording before this was approved 2026-12-03 (approval
+ * record below).
  *
  * Approval record (agent commits are authored as Connor, so a commit can't prove his approval; his
  * answer is recorded here as he gave it, through the question tool in the session that relayed it):
@@ -14,7 +16,7 @@
  *   house rule.", the FAQ's "tips that work on anything they know about them" and white elephant's "Not
  *   yet."), he chose "Approve as written".
  *
- * The page also reuses approved copy word for word: `WHY_CLUES.home` under the headline, `WHY_CLUES.landing` in the "Why clues beat a wishlist" box,
+ * The page also reuses approved copy word for word: `WHY_CLUES.home` under the headline, `WHY_CLUES.landing` in the "Why the questions?" box,
  * the giver page's worked examples (`clues.ts`), and the deck's own taps, prompts and vibe phrases.
  *
  * Nothing here claims what isn't true today: no user counts, no testimonials, no "no ads" promise, and
@@ -23,13 +25,13 @@
 
 import type { TapChoice } from "../src/core/contract";
 
-export const LANDING_VERSION = "2026-12-04.1";
+export const LANDING_VERSION = "2026-12-10.1";
 
 export const LANDING = {
   meta: {
     title: "The Draw: Secret Santa, with gifts worth keeping",
     description:
-      "A free Secret Santa where everyone answers a few quick questions, so whoever draws them gets good clues instead of a wishlist. No accounts, and nobody sees who drew whom.",
+      "A free Secret Santa where everyone answers a few quick questions, so whoever draws them has more to go on than a name. No accounts, and nobody sees who drew whom.",
   },
   kicker: "A gift exchange",
   headline: "Secret Santa, with gifts worth keeping.",
@@ -72,7 +74,7 @@ export const LANDING = {
   clues: {
     heading: "Clues, and how to read them",
     intro:
-      "Their answers aren't a wishlist. They're clues about what makes them happy. Every giver page shows how to turn a clue into a gift.",
+      "Everyone answers a few short prompts. Their giver sees the answers, with examples of how to turn one into a gift.",
   },
 
   organizer: {
@@ -89,7 +91,7 @@ export const LANDING = {
       { title: "See who's in", body: "Watch people join, and nudge anyone who hasn't answered yet." },
       {
         title: "Reminders before the party",
-        body: "Givers get the date, the budget and the rules again when it counts.",
+        body: "Givers get an email about a week before the party with the date, the budget and the gift-receipt ask.",
       },
     ],
   },
@@ -108,7 +110,7 @@ export const LANDING = {
       { q: "Do I have to take part?", a: "No. You can run the exchange without being in the draw." },
       {
         q: "What if someone doesn't answer?",
-        a: "Nudge them from your page. If they still skip it, their giver gets tips that work on anything they know about them.",
+        a: "Nudge them from your page. If they still don't, their giver gets tips for working from what they already know.",
       },
       {
         q: "Can I use it for a white elephant?",

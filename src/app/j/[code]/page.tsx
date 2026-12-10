@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/j/[code]">): Prom
   const loaded = await load(code);
   if (!loaded) return { title: "Join" };
   const title = `${loaded.settings.name} · The Draw`;
-  const description = "A gift exchange with no wishlists.";
+  const description = "A Secret Santa where everyone leaves a few clues.";
   return {
     title: loaded.settings.name,
     description,
@@ -65,8 +65,7 @@ async function Join({ params }: { params: PageProps<"/j/[code]">["params"] }) {
         {settings.name}
       </Title>
       <p className="text-[17px] leading-normal">
-        A gift exchange with no wishlists. You answer a few quick questions, and whoever draws your name gets
-        some good clues.
+        You answer a few quick questions, and whoever draws your name gets a few clues about you.
       </p>
       <Facts
         items={[

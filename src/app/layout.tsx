@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   // Absolute URLs for the share card, from the same base as the links in emails.
   metadataBase: new URL(siteUrl("/")),
   title: { default: "The Draw", template: "%s · The Draw" },
-  description: "A gift exchange where you draw a name and get a few good clues instead of a wishlist.",
+  description: "A gift exchange where you draw a name and get a few good clues to go with it.",
   // Every page stays out of search unless it says otherwise: only the home page does, after the public
   // launch (src/lib/launch.ts).
   robots: { index: false, follow: false },

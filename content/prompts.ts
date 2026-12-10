@@ -3,7 +3,9 @@
  * "one thing" field. This file is the shell's only oracle (CLAUDE.md, "The oracle split"): Connor
  * approves its wording in chat before the join link goes out, and his words are recorded below.
  *
- * Status: APPROVED by Connor, 2026-11-29 (approval record at the end of this comment).
+ * Status: CHANGED 2026-12-10 (version 2026-12-10.1), awaiting Connor's approval: two helper lines from
+ * the copy review for the bare-name pitch (see `pitch.ts`). The wording before this was approved
+ * 2026-11-29 (approval record at the end of this comment).
  *
  * Rules for editing it once people have answered:
  * - Never rename or reuse an `id`. Stored answers point at tap and prompt ids, so changing what an id
@@ -26,7 +28,7 @@
  *   "all set" screen should be shorter, he chose "Keep it as built", "Back without saving" included.
  */
 
-export const DECK_VERSION = "2026-12-03.1";
+export const DECK_VERSION = "2026-12-10.1";
 
 // ---------------------------------------------------------------- taps
 
@@ -204,7 +206,7 @@ export const PLEASE_NO: FreeField = {
 export const ONE_WISH: FreeField = {
   label: "If you had to name one thing",
   helper:
-    "Optional, and hidden. Your giver sees this only if they get stuck and ask for help. Otherwise it stays between you and the app.",
+    "Optional, and hidden. Your giver sees this only if they get stuck and ask for help. Otherwise it stays hidden.",
   placeholder: "A really good bread knife",
   maxLength: 140,
 };
@@ -216,7 +218,7 @@ export const QUESTIONNAIRE_COPY = {
   tapsHeading: "Quick taps",
   tapsHelper: "So your giver gets a feel for you. Tap whichever is closer.",
   promptsHeading: "Pick two to four",
-  promptsHelper: "Answer each in a line. Specific beats complete: your giver reads these as clues.",
+  promptsHelper: "One line each is plenty. Small, specific details help your giver most.",
   /** Beside the heading, as prompts are picked. */
   promptsCount: (picked: number) => `${picked} picked`,
   /** When Save is pressed with fewer than `PROMPTS_MIN` answered. Nothing typed is lost. */
