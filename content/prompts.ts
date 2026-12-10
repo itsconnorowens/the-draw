@@ -3,7 +3,7 @@
  * "one thing" field. This file is the shell's only oracle (CLAUDE.md, "The oracle split"): Connor
  * approves its wording in chat before the join link goes out, and his words are recorded below.
  *
- * Status: CHANGED 2026-12-10 (version 2026-12-10.1), awaiting Connor's approval: two helper lines from
+ * Status: APPROVED by Connor, 2026-12-10 (version 2026-12-10.1; his answer is recorded in `pitch.ts`): two helper lines from
  * the copy review for the bare-name pitch (see `pitch.ts`). The wording before this was approved
  * 2026-11-29 (approval record at the end of this comment).
  *

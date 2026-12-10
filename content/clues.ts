@@ -3,7 +3,7 @@
  * worked examples of turning an answer into an idea (roadmap Wave 2 item 6). Like the deck in
  * `prompts.ts`, this file is shell copy Connor approves in chat; his words go in the record below.
  *
- * Status: CHANGED 2026-12-10 (version 2026-12-10.1), awaiting Connor's approval: the copy review for
+ * Status: APPROVED by Connor, 2026-12-10 (version 2026-12-10.1; his answer is recorded in `pitch.ts`): the copy review for
  * the bare-name pitch (see `pitch.ts`). The wording before this was approved 2026-11-30 and 2026-12-03
  * (approval record below).
  *

@@ -4,7 +4,7 @@
  * LandingDesktop mocks on the Direction C canvas, row 4). Like `pitch.ts`, this file is shell copy Connor
  * approves word for word in chat.
  *
- * Status: CHANGED 2026-12-10 (version 2026-12-10.1), awaiting Connor's approval: the copy review for
+ * Status: APPROVED by Connor, 2026-12-10 (version 2026-12-10.1; his answer is recorded in `pitch.ts`): the copy review for
  * the bare-name pitch (see `pitch.ts`). The wording before this was approved 2026-12-03 (approval
  * record below).
  *

@@ -3,7 +3,9 @@
  * Connor asked for "why this is valuable" copy on four surfaces, and a join landing page before the form).
  * Like `prompts.ts` and `clues.ts`, this file is shell copy Connor approves in chat.
  *
- * Status: CHANGED 2026-12-10 (version 2026-12-10.1), awaiting Connor's approval. Connor's direction that
+ * Status: APPROVED by Connor, 2026-12-10 (version 2026-12-10.1). Asked "Do you approve the new wording in
+ * the copy PR (itsconnorowens/the-draw#24) as written, after seeing it at phone width?", he chose
+ * "Approve as written". The same answer covers clues, landing, growth and prompts. Connor's direction that
  * day: no visitor should think "Did AI write this?", and most exchanges start with a bare name and no
  * list at all, so the pitch leads with that case and keeps the wishlist second; the heading is "Why the
  * questions?". The wording before this was approved 2026-12-03 (approval record below).
