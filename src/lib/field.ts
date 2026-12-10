@@ -2,8 +2,8 @@ import { giverView, participantView } from "../core";
 import type { Exchange, ParticipantId } from "../core/contract";
 
 /**
- * A page's one bold field colour: "marigold" for the group side, "cobalt" for the private draw. In the
- * holiday edition (globals.css, revert in January) the names stay but the colours are pine and cranberry.
+ * A page's one bold field colour: "marigold" for the group side, "cobalt" for the private draw. The names
+ * are Direction C's; the colours are pine and cranberry (globals.css).
  */
 export type FieldColor = "marigold" | "cobalt";
 

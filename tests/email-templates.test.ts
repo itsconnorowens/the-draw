@@ -182,8 +182,8 @@ describe("email subjects and plain-text bodies", () => {
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const PRIMARY_EDGE = "border-right:6px solid #1A1712";
 /**
- * The reveal email is cobalt, like the draw screens; every other email stays marigold. Holiday edition
- * (revert in January): those two fields are cranberry and pine, both with the white wordmark.
+ * The reveal email is cobalt, like the draw screens; every other email stays marigold. In the pine
+ * and cranberry palette those two fields are cranberry and pine, both with the white wordmark.
  */
 const COBALT = new Set<keyof typeof emails>(["reveal", "revealWithReminder", "revealAgain"]);
 

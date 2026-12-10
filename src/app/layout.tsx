@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
-// The entry screens' field colour (pine in the holiday edition). A person's own page picks its own (the
+// The entry screens' field colour (pine). A person's own page picks its own (the
 // draw's colour after the draw).
 export const viewport: Viewport = { themeColor: THEME_COLOR.marigold };
 

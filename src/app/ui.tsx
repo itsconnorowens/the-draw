@@ -37,7 +37,7 @@ export const linkButtonClass =
  * for screens whose last block runs to the bottom edge (the giver page's sheet, the sealed reveal).
  */
 export function Shell({ children, field = "marigold", flush = false }: { children: ReactNode; field?: FieldColor; flush?: boolean }) {
-  // Holiday edition: both fields are dark (pine and cranberry, globals.css), so both carry white text.
+  // Both fields are dark (pine and cranberry, globals.css), so both carry white text.
   const look = field === "cobalt" ? "field-cobalt bg-cobalt text-card" : "field-marigold bg-marigold text-card";
   return (
     <div className={`flex min-h-dvh flex-col overflow-x-clip ${look}`}>
@@ -50,7 +50,7 @@ export function Shell({ children, field = "marigold", flush = false }: { childre
 }
 
 /**
- * The wordmark with the holiday edition's sprig beside it (cream lines, for the dark fields). The sprig is
+ * The wordmark with a sprig beside it (cream lines, for the dark fields). The sprig is
  * decorative, so the wordmark reads as just "The Draw".
  */
 export function Wordmark({ className = "" }: { className?: string }) {
@@ -130,9 +130,9 @@ export function ErrorText({ children }: { children: ReactNode }) {
   );
 }
 
-/** `warn` is the chip tint, so it stands apart from both fields and from white cards. */
+/** `warn` is the page's stronger tint, so it stands apart from the field and from white cards. */
 export function Notice({ children, tone = "info" }: { children: ReactNode; tone?: "info" | "warn" }) {
-  const look = tone === "warn" ? "bg-chip" : "bg-card";
+  const look = tone === "warn" ? "bg-tint" : "bg-card";
   return (
     <div
       role={tone === "warn" ? "alert" : "status"}
@@ -173,11 +173,11 @@ export function Label({ children }: { children: ReactNode }) {
 }
 
 /**
- * Pill chips, such as the giver's vibe line. `tint` is the chips' fill: the warm chip tint by default, or
- * the pale quote tint on draw pages (prod walk, 2026-12-02).
+ * Pill chips, such as the giver's vibe line. `tint` is the chips' fill: the page's stronger tint by default,
+ * or its quiet tint on draw pages (prod walk, 2026-12-02). Both follow the field (globals.css).
  */
 export function Chips({ items, tint = "chip" }: { items: readonly string[]; tint?: "chip" | "quote" }) {
-  const fill = tint === "quote" ? "bg-quote" : "bg-chip";
+  const fill = tint === "quote" ? "bg-tint-quiet" : "bg-tint";
   return (
     <div className="flex flex-wrap gap-2">
       {items.map((item) => (
@@ -192,8 +192,8 @@ export function Chips({ items, tint = "chip" }: { items: readonly string[]; tint
 /** A quoted answer in a tinted box, its question above it (the worked examples). */
 export function Quote({ question, answer }: { question: string; answer: string }) {
   return (
-    <div className="flex flex-col gap-0.5 rounded-[10px] bg-quote px-3 py-2.5">
-      <p className="text-[13px] text-quote-label">{question}</p>
+    <div className="flex flex-col gap-0.5 rounded-[10px] bg-tint-quiet px-3 py-2.5">
+      <p className="text-[13px] text-tint-label">{question}</p>
       <p className="text-[15px] italic">“{answer}”</p>
     </div>
   );
@@ -240,7 +240,7 @@ export function Steps({ items }: { items: readonly string[] }) {
 /** A small status chip inside a row, such as "Waiting". */
 export function StatusChip({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-block rounded-full border-2 border-ink bg-chip px-2 py-px text-xs font-bold uppercase tracking-[0.08em]">
+    <span className="inline-block rounded-full border-2 border-ink bg-tint px-2 py-px text-xs font-bold uppercase tracking-[0.08em]">
       {children}
     </span>
   );

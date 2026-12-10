@@ -47,7 +47,7 @@ describe("the page colour of a person's own page, which sets the browser bar", (
   });
 
   it("maps each field to its theme colour", () => {
-    // Holiday edition (revert in January): pine and cranberry under Direction C's names.
+    // Pine and cranberry under Direction C's names.
     expect(THEME_COLOR).toEqual({ marigold: "#1f6b4f", cobalt: "#b23a48" });
   });
 });

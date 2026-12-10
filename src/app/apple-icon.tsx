@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 /*
  * The home-screen icon at 180px (2026-12-01 mock, "TabIcon"): the tab icon's tag on a square with a 40px
- * radius and a 4px ink border. Holiday edition (revert in January): a cream tag on pine. Drawn once at
+ * radius and a 4px ink border. Pine palette (globals.css): a cream tag on pine. Drawn once at
  * build time.
  */
 

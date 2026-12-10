@@ -46,7 +46,7 @@ export default function Home() {
               <p className="text-xs font-bold uppercase tracking-[0.12em] lg:text-[13px]">{LANDING.kicker}</p>
               <h1 className="max-w-[300px] font-display text-[40px] font-bold leading-[1.04] tracking-[-0.015em] lg:max-w-[540px] lg:text-[64px] lg:leading-[1.02] lg:tracking-[-0.02em]">
                 {LANDING.headline}
-                {/* Holiday edition: a sprig hangs off the headline's last word, so it follows the text at any width. Desktop only. */}
+                {/* A sprig hangs off the headline's last word, so it follows the text at any width. Desktop only. */}
                 <span aria-hidden className="relative hidden w-0 lg:inline-block">
                   <Drawing name="sprig" className="absolute bottom-[0.06em] left-[0.22em] w-[0.62em] max-w-none rotate-[16deg]" />
                 </span>
@@ -109,7 +109,7 @@ function SampleGiverPage() {
   return (
     <div className="relative px-1.5 pt-4 lg:px-0 lg:pl-[30px] lg:pr-10 lg:pt-5">
       <Drawing name="tag" className="absolute -right-3.5 -top-6 z-10 w-[108px] rotate-[10deg] lg:-right-2 lg:-top-14 lg:w-[124px]" />
-      <figure className="surface -rotate-2 overflow-hidden rounded-[20px] border-2 border-ink bg-card text-ink lg:max-w-[460px] lg:-rotate-[2.5deg] lg:rounded-3xl">
+      <figure className="surface tint-cranberry -rotate-2 overflow-hidden rounded-[20px] border-2 border-ink bg-card text-ink lg:max-w-[460px] lg:-rotate-[2.5deg] lg:rounded-3xl">
         <figcaption className="field-cobalt flex flex-col gap-1 bg-cobalt px-4 pb-3.5 pt-4 text-card lg:gap-1.5 lg:px-[22px] lg:pb-[18px] lg:pt-[22px]">
           <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-cobalt-soft lg:text-xs">{sample.label}</span>
           <span className="font-display text-2xl font-bold leading-[1.1] lg:text-[32px] lg:leading-[1.08]">
@@ -119,7 +119,7 @@ function SampleGiverPage() {
         <div className="flex flex-col gap-3 px-4 pb-[18px] pt-3.5 lg:gap-3.5 lg:px-[22px] lg:pb-6 lg:pt-[18px]">
           <ul className="flex flex-wrap gap-1.5 lg:gap-2" aria-label={GIVER_COPY.vibeLabel}>
             {vibePhrases(sample.taps).map((phrase) => (
-              <li key={phrase} className="rounded-full border-2 border-ink bg-quote px-[11px] py-[5px] text-[13px] font-medium lg:px-[13px] lg:py-1.5 lg:text-[15px]">
+              <li key={phrase} className="rounded-full border-2 border-ink bg-tint-quiet px-[11px] py-[5px] text-[13px] font-medium lg:px-[13px] lg:py-1.5 lg:text-[15px]">
                 {phrase}
               </li>
             ))}
@@ -133,7 +133,7 @@ function SampleGiverPage() {
               <p className="text-base leading-[1.4] lg:text-lg">{answer.text}</p>
             </div>
           ))}
-          <div className="flex flex-col gap-0.5 rounded-[14px] border-2 border-ink bg-cobalt-soft px-3 py-2.5 lg:rounded-2xl lg:px-4 lg:py-3">
+          <div className="flex flex-col gap-0.5 rounded-[14px] border-2 border-ink bg-tint px-3 py-2.5 lg:rounded-2xl lg:px-4 lg:py-3">
             <p className="text-[11px] font-bold uppercase tracking-[0.12em] lg:text-xs">{GIVER_COPY.pleaseNoLabel}</p>
             <p className="text-[15px] lg:text-[17px]">{sample.pleaseNo}</p>
           </div>
@@ -148,13 +148,13 @@ function HowItWorks() {
   const saturday = TAPS.find((tap) => tap.id === "saturday");
   const pictures = [
     // 1. The join link, as it sits in the group chat's share box.
-    <div key="share" aria-hidden="true" className="flex items-center gap-2 rounded-xl bg-[#f2efe9] py-2 pl-3 pr-2 lg:mt-auto lg:py-2.5 lg:pl-3.5 lg:pr-2.5">
+    <div key="share" aria-hidden="true" className="flex items-center gap-2 rounded-xl bg-tint-quiet py-2 pl-3 pr-2 lg:mt-auto lg:py-2.5 lg:pl-3.5 lg:pr-2.5">
       <span className="grow truncate text-[13px] text-muted lg:text-sm">{how.shareSample}</span>
       <span className="rounded-[10px] border-2 border-ink bg-card px-3 py-1.5 text-[13px] font-bold lg:text-sm">{how.copyLabel}</span>
     </div>,
     // 2. One of the deck's quick taps, answered.
     saturday ? (
-      <div key="tap" aria-hidden="true" className="flex flex-col gap-1.5 rounded-xl bg-[#f2efe9] px-3 py-2.5 lg:mt-auto lg:gap-2 lg:px-3.5 lg:py-3">
+      <div key="tap" aria-hidden="true" className="flex flex-col gap-1.5 rounded-xl bg-tint-quiet px-3 py-2.5 lg:mt-auto lg:gap-2 lg:px-3.5 lg:py-3">
         <p className="text-[13px] text-muted lg:text-sm">{saturday.stem}</p>
         <div className="flex flex-wrap gap-1.5">
           {[saturday.a, saturday.b, NOT_SURE].map((label, i) => (
@@ -217,7 +217,7 @@ function Clues() {
 
 function WhyBox() {
   return (
-    <div className={`${BOX} flex flex-col gap-2 bg-chip p-4 lg:p-5`}>
+    <div className={`${BOX} flex flex-col gap-2 bg-tint p-4 lg:p-5`}>
       <p className="text-xs font-bold uppercase tracking-[0.12em]">{WHY_CLUES.heading}</p>
       <p className="text-base leading-normal lg:text-lg">{WHY_CLUES.landing.join(" ")}</p>
     </div>

@@ -73,7 +73,7 @@ export function GiverPanel(props: {
         )}
 
         {view.pleaseNo !== "" ? (
-          <section className="flex flex-col gap-1.5 rounded-2xl border-2 border-ink bg-cobalt-soft p-4">
+          <section className="flex flex-col gap-1.5 rounded-2xl border-2 border-ink bg-tint p-4">
             <p className="text-xs font-bold uppercase tracking-[0.12em]">{GIVER_COPY.pleaseNoLabel}</p>
             <p className="whitespace-pre-line text-[19px] leading-[1.4]">{view.pleaseNo}</p>
           </section>
@@ -114,7 +114,7 @@ export function GiverPanel(props: {
                 {props.stuck ? <StuckButton action={props.stuck} /> : null}
               </>
             ) : (
-              <Card className="flex flex-col gap-1.5 bg-quote">
+              <Card className="flex flex-col gap-1.5 bg-tint-quiet">
                 <Label>{GIVER_COPY.stuck.revealedLabel(name)}</Label>
                 <p className="text-[19px] font-bold leading-[1.4]">{view.oneWish}</p>
               </Card>

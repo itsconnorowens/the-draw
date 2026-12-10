@@ -43,7 +43,7 @@ export function DrawCard(props: {
             {MODES.map((m) => (
               <label
                 key={m}
-                className="flex cursor-pointer gap-3 rounded-xl border-2 border-ink p-3 has-checked:bg-chip"
+                className="flex cursor-pointer gap-3 rounded-xl border-2 border-ink p-3 has-checked:bg-tint"
               >
                 <input
                   type="radio"

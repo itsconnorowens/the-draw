@@ -8,7 +8,7 @@ import { formatInstant } from "@/lib/time";
 
 /*
  * The join link's share card (2026-12-01 mock, "ShareCard"): the exchange's name and draw date on the
- * field colour (pine in the holiday edition, revert in January), so the link in the group chat shows the
+ * field colour (pine, globals.css), so the link in the group chat shows the
  * exchange, not a bare page title. Only the join link
  * has one; the private giver and organizer links keep a plain preview. An unknown code gets a generic
  * card and never an error.
@@ -19,7 +19,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 const INK = "#1A1712";
-// Holiday edition: white text on pine (6.4:1); the ticket keeps ink on white.
+// White text on pine (6.4:1); the ticket keeps ink on white.
 const FIELD = "#1F6B4F";
 const ON_FIELD = "#FFFFFF";
 const TAGLINE = "A gift exchange with no wishlists.";

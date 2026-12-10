@@ -81,7 +81,7 @@ export function CreateForm({ zones }: { zones: readonly string[] }) {
         {HOUSE_RULES.map((rule) => (
           <label
             key={rule.value}
-            className="surface flex cursor-pointer gap-3 rounded-2xl border-2 border-ink bg-card p-3.5 text-ink has-checked:bg-chip"
+            className="surface flex cursor-pointer gap-3 rounded-2xl border-2 border-ink bg-card p-3.5 text-ink has-checked:bg-tint"
           >
             <input type="radio" name="houseRule" value={rule.value} defaultChecked={(v.houseRule ?? "sincere") === rule.value} className="mt-1 size-4 accent-ink" />
             <span>

@@ -68,7 +68,7 @@ interface Look {
   readonly footer: string;
 }
 
-// Holiday edition (globals.css, revert in January): the join-day field is pine and the reveal field is
+// Pine and cranberry (globals.css; the original marigold and cobalt are in commit 2355466): the join-day field is pine and the reveal field is
 // cranberry, both dark, so both use the white wordmark and a light footer (4.9:1 and 4.8:1).
 const MARIGOLD: Look = {
   field: "#1F6B4F",
