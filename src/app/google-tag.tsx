@@ -2,10 +2,9 @@
 
 import Script from "next/script";
 import { useSyncExternalStore } from "react";
-import { type EventName } from "../lib/analytics";
-import { bootstrapScript, GTM_ID, isAdsEvent, isPrivatePath, leavingFor } from "../lib/google-tag";
+import { bootstrapScript, CONVERSIONS, GOOGLE_TAG_ID, isPrivatePath, leavingFor } from "../lib/google-tag";
 
-type DataLayerWindow = Window & { dataLayer?: Record<string, unknown>[] };
+type GtagWindow = Window & { gtag?: (...args: unknown[]) => void };
 
 /**
  * On only in production (or with `NEXT_PUBLIC_GTM=1` for a local check), so previews and development
@@ -38,8 +37,9 @@ function guardPrivateNavigation() {
         const leaving = leavingFor(String(url), window.location.href);
         if (leaving.private) {
           const go = () => window.location.assign(String(url));
-          const dl = (window as DataLayerWindow).dataLayer;
-          if (leaving.event && dl) {
+          const gtag = (window as GtagWindow).gtag;
+          const sendTo = leaving.event ? CONVERSIONS[leaving.event] : undefined;
+          if (sendTo && gtag) {
             let done = false;
             const once = () => {
               if (!done) {
@@ -47,7 +47,7 @@ function guardPrivateNavigation() {
                 go();
               }
             };
-            dl.push({ event: leaving.event, eventCallback: once, eventTimeout: 1500 });
+            gtag("event", "conversion", { send_to: sendTo, event_callback: once, event_timeout: 1500 });
             setTimeout(once, 1500);
           } else go();
           return;
@@ -56,13 +56,6 @@ function guardPrivateNavigation() {
       original(data, unused, url);
     };
   }
-}
-
-/** Mirror a funnel step to Google, only on a public page with the tag loaded. Called from `track()`. */
-export function pushAdsEvent(event: EventName) {
-  if (typeof window === "undefined" || !isAdsEvent(event) || !shouldLoad()) return;
-  if (isPrivatePath(window.location.pathname)) return;
-  ((window as DataLayerWindow).dataLayer ??= []).push({ event });
 }
 
 const noSubscription = () => () => {};
@@ -74,10 +67,10 @@ export function GoogleTag() {
   guardPrivateNavigation();
   return (
     <>
-      <Script id="gtm-bootstrap" strategy="afterInteractive">
+      <Script id="gtag-bootstrap" strategy="afterInteractive">
         {bootstrapScript()}
       </Script>
-      <Script id="gtm" strategy="afterInteractive" src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} />
+      <Script id="gtag" strategy="afterInteractive" src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_TAG_ID}`} />
     </>
   );
 }

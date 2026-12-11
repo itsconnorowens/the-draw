@@ -1,7 +1,7 @@
 import { arrivalEvent, maskPath, type EventName } from "./analytics";
 
 /**
- * The Google tag (Google Tag Manager container, for the Google Search ads that start 2026-12-11). Pure
+ * The Google tag (gtag.js for Google Ads, for the Google Search ads that start 2026-12-11). Pure
  * rules here; the browser side is src/app/google-tag.tsx.
  *
  * The privacy rule: Google never receives a private link's token or code. Google's tags send the page's
@@ -10,7 +10,12 @@ import { arrivalEvent, maskPath, type EventName } from "./analytics";
  * - Once it is loaded on a public page, any move to a private route becomes a full page load (a new
  *   document without the tag) before the address bar changes. See `src/app/google-tag.tsx`.
  */
-export const GTM_ID = "GTM-N8F7JLB4";
+export const GOOGLE_TAG_ID = "AW-18626760056";
+
+/** The Ads conversion each step completes (from the Ads account, relayed 2026-12-10). */
+export const CONVERSIONS: Partial<Record<EventName, string>> = {
+  exchange_created: "AW-18626760056/fM0jCJnw6ckdEPia97FF",
+};
 
 /** A path that carries a secret: `maskPath` (the PostHog masking) changes exactly these. */
 export function isPrivatePath(pathname: string): boolean {
@@ -18,14 +23,11 @@ export function isPrivatePath(pathname: string): boolean {
 }
 
 /**
- * The funnel steps Google Ads may optimise on, pushed to `dataLayer` as `{ event }`. Only steps that happen
- * on a public page, or at the moment of leaving one, can reach Google: `participant_joined` and
+ * Only steps that happen at the moment of leaving a public page can reach Google: `participant_joined` and
  * `draw_done` happen on private pages, where the tag never runs, so they stay PostHog-only.
  */
-export const ADS_EVENTS = ["start_clicked", "exchange_created"] as const satisfies readonly EventName[];
-
 export function isAdsEvent(event: EventName): boolean {
-  return (ADS_EVENTS as readonly string[]).includes(event);
+  return event in CONVERSIONS;
 }
 
 /**
@@ -70,7 +72,7 @@ export const CONSENT_DENIED_REGIONS = [
   "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "LI", "NO", "GB", "CH",
 ] as const;
 
-/** The inline script that runs before gtm.js: the dataLayer, Consent Mode defaults, and `gtag('js')`. */
+/** The inline script beside gtag.js: the dataLayer, Consent Mode defaults, `gtag('js')` and the config. */
 export function bootstrapScript(): string {
   const denied = { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "denied" };
   const granted = { ad_storage: "granted", ad_user_data: "granted", ad_personalization: "granted", analytics_storage: "granted" };
@@ -79,7 +81,6 @@ export function bootstrapScript(): string {
     `gtag('consent','default',${JSON.stringify({ ...denied, region: CONSENT_DENIED_REGIONS, wait_for_update: 500 })});`,
     `gtag('consent','default',${JSON.stringify(granted)});`,
     "gtag('js',new Date());",
-    // GTM's own start event: its Page View / All Pages triggers wait for it (the supplied snippet left it out).
-    "dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});",
+    `gtag('config',${JSON.stringify(GOOGLE_TAG_ID)});`,
   ].join("");
 }

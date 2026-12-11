@@ -4,7 +4,6 @@ import { usePathname } from "next/navigation";
 import { Suspense, useEffect } from "react";
 import { arrivalEvent, buildEvent, type EventName, type EventProps } from "../lib/analytics";
 import { parseRef } from "../lib/ref";
-import { pushAdsEvent } from "./google-tag";
 
 // Held in memory only: no cookie, no storage. Client navigation keeps it, so one visit's landing, start
 // and create join up; a fresh load (a link from an email) starts a new anonymous id.
@@ -16,7 +15,6 @@ let firstRef: string | null = null;
  * development and previews stay out of the numbers unless the key is set there. Never throws.
  */
 export function track(event: EventName, props: EventProps = {}) {
-  pushAdsEvent(event);
   const apiKey = process.env.NEXT_PUBLIC_POSTHOG_KEY;
   if (!apiKey || typeof window === "undefined") return;
   try {
