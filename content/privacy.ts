@@ -4,7 +4,12 @@
  * (ADR 023 Tier 1), so every line here must be true of the code today. Like `pitch.ts`, this file is copy
  * Connor approves word for word in chat.
  *
- * Status: APPROVED by Connor, version 2026-12-10.1 (approval record below). 2026-12-10.1 changes one
+ * Status: PROPOSED, version 2026-12-11.1-proposed, NOT YET APPROVED. Do not merge until Connor approves
+ * the two PROPOSED lines under "Who handles it" word for word. They replace the approved 2026-12-10.1 line
+ * "The Draw sets no cookies and doesn't sell your information.", which the Google tag
+ * (src/app/google-tag.tsx) makes false: Google's tag sets cookies on the public pages.
+ *
+ * Previous status: APPROVED by Connor, version 2026-12-10.1 (approval record below). 2026-12-10.1 changes one
  * line under "Who handles it": the old "The Draw has no analytics script, sets no cookies, and doesn't
  * sell your information." stopped being true when PostHog counting went in.
  *
@@ -38,7 +43,7 @@
  * in memory only, and creates no person profiles; there is no session replay.
  */
 
-export const PRIVACY_VERSION = "2026-12-10.1";
+export const PRIVACY_VERSION = "2026-12-11.1-proposed";
 
 /** The address people write to about their data: one on the new domain, filled in at the domain move. */
 export const PRIVACY_CONTACT: string | null = null;
@@ -80,7 +85,10 @@ export const PRIVACY = {
         "Neon stores the database.",
         "Resend sends the emails, so it receives each email's address and contents.",
         "PostHog counts visits and steps, such as starting an exchange or opening a draw. Those counts never include names, email addresses, answers or private links.",
-        "The Draw sets no cookies and doesn't sell your information.",
+        // PROPOSED 2026-12-10, awaiting Connor's word-for-word approval:
+        "Google's tag runs on the public pages, such as the home page and the start page, to measure which Google searches lead to new exchanges. It sets cookies for that. It never loads on a private page, and visitors in Europe get no Google cookies.",
+        // PROPOSED 2026-12-10, awaiting Connor's word-for-word approval:
+        "The Draw doesn't sell your information.",
       ],
     },
     {

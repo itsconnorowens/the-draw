@@ -3,6 +3,7 @@ import { Corben, Figtree } from "next/font/google";
 import { THEME_COLOR } from "@/lib/field";
 import { siteUrl } from "@/lib/site";
 import { PageViews } from "./analytics";
+import { GoogleTag } from "./google-tag";
 import "./globals.css";
 
 // Direction C: Corben for the wordmark, titles and headings; Figtree for everything else.
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full">
         {children}
         <PageViews />
+        <GoogleTag />
       </body>
     </html>
   );
