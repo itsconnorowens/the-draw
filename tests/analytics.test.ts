@@ -1,5 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { arrivalEvent, buildEvent, maskPath, maskUrl } from "../src/lib/analytics";
+import { arrivalEvent, buildEvent, handoverFragment, maskPath, maskUrl, readHandover } from "../src/lib/analytics";
+
+describe("the handover across the forced full page load", () => {
+  const id = "0b9d6c2e-4a1f-4c3e-9e1a-2f6d8b7c5a41";
+
+  it("round-trips the id and a known ref", () => {
+    expect(handoverFragment(id, "gads")).toBe(`#a=${id}&ref=gads`);
+    expect(readHandover(`#a=${id}&ref=gads`)).toEqual({ distinctId: id, ref: "gads" });
+  });
+
+  it("drops an unknown ref and ignores anything that isn't a handover", () => {
+    expect(handoverFragment(id, "evil")).toBe(`#a=${id}`);
+    expect(readHandover(`#a=${id}&ref=evil`)).toEqual({ distinctId: id, ref: null });
+    expect(readHandover("#a=not-a-uuid")).toBeNull();
+    expect(readHandover("#section")).toBeNull();
+    expect(readHandover("")).toBeNull();
+  });
+});
 
 describe("maskPath", () => {
   it("hides the token or code in every private route", () => {
