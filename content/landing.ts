@@ -11,6 +11,8 @@
  * Approval record (agent commits are authored as Connor, so a commit can't prove his approval; his
  * answer is recorded here as he gave it, through the question tool in the session that relayed it):
  * - 2026-12-02, Connor chose the headline: "Secret Santa, with gifts worth keeping."
+ * - 2026-12-11, Connor chose "Short, 116 chars (Recommended)" for `meta.description`: the sentence
+ *   now ends at "than a name.", because share previews and Google cut the 162-character version off.
  * - 2026-12-03, Connor: asked to approve this file word for word (version 2026-12-04.1), including the
  *   lines flagged for a second look ("Sincere gifts, funny ones, or let each person say: you set the
  *   house rule.", the FAQ's "tips that work on anything they know about them" and white elephant's "Not
@@ -25,13 +27,13 @@
 
 import type { TapChoice } from "../src/core/contract";
 
-export const LANDING_VERSION = "2026-12-10.1";
+export const LANDING_VERSION = "2026-12-11.1";
 
 export const LANDING = {
   meta: {
     title: "The Draw: Secret Santa, with gifts worth keeping",
     description:
-      "A free Secret Santa where everyone answers a few quick questions, so whoever draws them has more to go on than a name. No accounts, and nobody sees who drew whom.",
+      "A free Secret Santa where everyone answers a few quick questions, so whoever draws them has more to go on than a name.",
   },
   kicker: "A gift exchange",
   headline: "Secret Santa, with gifts worth keeping.",
