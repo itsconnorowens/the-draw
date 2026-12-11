@@ -13,7 +13,15 @@ export const metadata: Metadata = {
   title: { absolute: LANDING.meta.title },
   description: LANDING.meta.description,
   alternates: { canonical: "/" },
-  openGraph: { title: LANDING.meta.title, description: LANDING.meta.description, siteName: "The Draw", type: "website" },
+  openGraph: {
+    title: LANDING.meta.title,
+    description: LANDING.meta.description,
+    url: "/",
+    siteName: "The Draw",
+    type: "website",
+    locale: "en_US",
+  },
+  twitter: { card: "summary_large_image", title: LANDING.meta.title, description: LANDING.meta.description },
   // The one page search engines may index, and only once indexing is switched on (src/lib/launch.ts).
   robots: isSearchIndexing() ? { index: true, follow: true } : { index: false, follow: false },
 };

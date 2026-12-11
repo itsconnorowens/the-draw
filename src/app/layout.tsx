@@ -17,6 +17,9 @@ export const metadata: Metadata = {
   // launch (src/lib/launch.ts).
   robots: { index: false, follow: false },
   referrer: "no-referrer",
+  // Every link shows the large card (opengraph-image.tsx), never a thumbnail beside the title.
+  openGraph: { siteName: "The Draw", type: "website", locale: "en_US" },
+  twitter: { card: "summary_large_image" },
 };
 
 // The entry screens' field colour (pine). A person's own page picks its own (the
