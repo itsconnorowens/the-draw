@@ -4,8 +4,7 @@
  * (ADR 023 Tier 1), so every line here must be true of the code today. Like `pitch.ts`, this file is copy
  * Connor approves word for word in chat.
  *
- * Status: PROPOSED, version 2026-12-10.1, awaiting Connor's approval (the PostHog PR). Versions up to
- * 2026-12-04.2 were APPROVED by Connor, 2026-12-03 (approval record below). 2026-12-10.1 changes one
+ * Status: APPROVED by Connor, version 2026-12-10.1 (approval record below). 2026-12-10.1 changes one
  * line under "Who handles it": the old "The Draw has no analytics script, sets no cookies, and doesn't
  * sell your information." stopped being true when PostHog counting went in.
  *
@@ -22,6 +21,10 @@
  * - The contact address: "One on the new domain", such as hello@<new domain>, forwarding to an inbox he
  *   picks, set up during the domain move (docs/runbooks/domain-and-email-move.md). Until then
  *   `PRIVACY_CONTACT` stays null and the page shows a placeholder.
+ * - 2026-12-10, Connor: asked to approve version 2026-12-10.1 word for word (the PostHog line, "PostHog
+ *   counts visits and steps, such as starting an exchange or opening a draw. Those counts never include
+ *   names, email addresses, answers or private links.", and "The Draw sets no cookies and doesn't sell
+ *   your information."), he replied "Privacy wording approved."
  * - Deletion: "Email us only". People email, and the data is deleted by hand. Nothing deletes exchanges
  *   automatically, and the page doesn't say anything does.
  *
