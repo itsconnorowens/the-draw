@@ -47,6 +47,29 @@ export function arrivalEvent(pathname: string, search: string): EventName | null
   return null;
 }
 
+/**
+ * The visit's anonymous id and first `ref`, carried across the one full page load the Google tag's guard
+ * forces (the create redirect to `/o/…`, src/app/google-tag.tsx), so the funnel still joins up. It rides
+ * in the URL fragment: never sent to a server or in a Referer, and not a cookie or storage. The page that
+ * reads it removes it from the address bar at once.
+ */
+export function handoverFragment(distinctId: string, ref: string | null): string {
+  const q = new URLSearchParams({ a: distinctId });
+  const known = parseRef(ref);
+  if (known) q.set("ref", known);
+  return `#${q.toString()}`;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The id and ref from a handover fragment, or null when the fragment isn't one (anything else is ignored). */
+export function readHandover(hash: string): { distinctId: string; ref: string | null } | null {
+  const q = new URLSearchParams(hash.replace(/^#/, ""));
+  const a = q.get("a");
+  if (!a || !UUID.test(a)) return null;
+  return { distinctId: a, ref: parseRef(q.get("ref")) };
+}
+
 /** A PostHog capture payload: anonymous, no person profile, no GeoIP lookup, no IP. */
 export function buildEvent(o: {
   apiKey: string;

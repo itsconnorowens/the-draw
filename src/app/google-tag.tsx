@@ -3,6 +3,7 @@
 import Script from "next/script";
 import { useSyncExternalStore } from "react";
 import { type EventName } from "../lib/analytics";
+import { handover } from "./analytics";
 import { bootstrapScript, CONVERSIONS, GOOGLE_TAG_ID, isPrivatePath, leavingFor } from "../lib/google-tag";
 
 type GtagWindow = Window & { gtag?: (...args: unknown[]) => void };
@@ -37,7 +38,9 @@ function guardPrivateNavigation() {
       if (url != null) {
         const leaving = leavingFor(String(url), window.location.href);
         if (leaving.private) {
-          const go = () => window.location.assign(String(url));
+          // The full load would drop PostHog's in-memory id and ref: hand them over in the fragment.
+          const target = String(url);
+          const go = () => window.location.assign(target.includes("#") ? target : target + handover());
           const gtag = (window as GtagWindow).gtag;
           const sendTo = leaving.event ? CONVERSIONS[leaving.event] : undefined;
           if (sendTo && gtag) {
