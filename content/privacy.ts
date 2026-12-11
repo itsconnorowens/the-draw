@@ -4,7 +4,9 @@
  * (ADR 023 Tier 1), so every line here must be true of the code today. Like `pitch.ts`, this file is copy
  * Connor approves word for word in chat.
  *
- * Status: APPROVED by Connor, 2026-12-03 (approval record below).
+ * Status: APPROVED by Connor, version 2026-12-10.1 (approval record below). 2026-12-10.1 changes one
+ * line under "Who handles it": the old "The Draw has no analytics script, sets no cookies, and doesn't
+ * sell your information." stopped being true when PostHog counting went in.
  *
  * Approval record (agent commits are authored as Connor, so a commit can't prove his approval; his
  * answers are recorded here as he gave them, through the question tool in the session that relayed them):
@@ -19,17 +21,24 @@
  * - The contact address: "One on the new domain", such as hello@<new domain>, forwarding to an inbox he
  *   picks, set up during the domain move (docs/runbooks/domain-and-email-move.md). Until then
  *   `PRIVACY_CONTACT` stays null and the page shows a placeholder.
+ * - 2026-12-10, Connor: asked to approve version 2026-12-10.1 word for word (the PostHog line, "PostHog
+ *   counts visits and steps, such as starting an exchange or opening a draw. Those counts never include
+ *   names, email addresses, answers or private links.", and "The Draw sets no cookies and doesn't sell
+ *   your information."), he chose "Approve as written" through the question tool in the session that
+ *   relayed it, and confirmed here: "Privacy wording approved."
  * - Deletion: "Email us only". People email, and the data is deleted by hand. Nothing deletes exchanges
  *   automatically, and the page doesn't say anything does.
  *
  * Checked against the code (2026-12-04): what's kept matches src/db/schema.ts, exclusions included; the
  * organizer view has names, emails and who has answered, never
  * answers (src/core/contract.ts OrganizerPerson); the giver view has the one wish only after "I'm stuck";
- * the email log stores no addresses (src/db/schema.ts); no cookies, local storage or analytics anywhere in
- * src/; link tokens are stored hashed (src/lib/tokens.ts).
+ * the email log stores no addresses (src/db/schema.ts); no cookies or local storage anywhere in src/;
+ * link tokens are stored hashed (src/lib/tokens.ts). Analytics (2026-12-10): src/app/analytics.tsx sends
+ * anonymous PostHog events with masked paths and no names, emails, answers or link tokens, keeps its id
+ * in memory only, and creates no person profiles; there is no session replay.
  */
 
-export const PRIVACY_VERSION = "2026-12-04.2";
+export const PRIVACY_VERSION = "2026-12-10.1";
 
 /** The address people write to about their data: one on the new domain, filled in at the domain move. */
 export const PRIVACY_CONTACT: string | null = null;
@@ -70,7 +79,8 @@ export const PRIVACY = {
         "Vercel hosts the site. Its server logs, which include IP addresses, are kept for a short time.",
         "Neon stores the database.",
         "Resend sends the emails, so it receives each email's address and contents.",
-        "The Draw has no analytics script, sets no cookies, and doesn't sell your information.",
+        "PostHog counts visits and steps, such as starting an exchange or opening a draw. Those counts never include names, email addresses, answers or private links.",
+        "The Draw sets no cookies and doesn't sell your information.",
       ],
     },
     {

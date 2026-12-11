@@ -118,7 +118,7 @@ async function Organizer(props: Pick<PageProps<"/o/[token]">, "params" | "search
 
       {before ? (
         <Card className="flex flex-col gap-3">
-          <CopyBox label="The join link" value={siteUrl(`/j/${settings.joinCode}`)} />
+          <CopyBox label="The join link" value={siteUrl(`/j/${settings.joinCode}`)} event="join_link_copied" />
           <p className="text-sm text-muted">Share it in your group chat. Anyone with it can join until names are drawn.</p>
           {ownLink}
         </Card>

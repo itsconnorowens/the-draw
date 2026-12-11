@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import type { DrawMode } from "@/core/contract";
 import { DRAW_COPY } from "../../../../content/clues";
 import type { OrganizeState } from "../../actions/organize";
+import { track } from "../../analytics";
 import { Card, ErrorText, Notice, SectionHeading, buttonClass, secondaryButtonClass } from "../../ui";
 
 const MODES: readonly DrawMode[] = ["one-way", "mutual-pairs"];
@@ -21,7 +22,9 @@ export function DrawCard(props: {
   const [asking, setAsking] = useState(false);
   const [state, run, pending] = useActionState(async (prev: OrganizeState, formData: FormData) => {
     try {
-      return await props.draw(prev, formData);
+      const result = await props.draw(prev, formData);
+      if (result === null || result.drawn) track("draw_done", { mode });
+      return result;
     } catch {
       return { message: "We couldn't reach the server. Try again in a moment." };
     }

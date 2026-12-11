@@ -13,7 +13,8 @@ import { sendReveals } from "@/lib/reveals";
 import { addExclusion, removeExclusion, removeParticipant } from "@/lib/roster";
 import { newToken } from "@/lib/tokens";
 
-export type OrganizeState = { message: string } | null;
+/** `drawn`: names were drawn by this call, even if some reveal emails didn't go (the funnel counts it). */
+export type OrganizeState = { message: string; drawn?: true } | null;
 
 const LOCKED = "Names have been drawn, so this can't change now.";
 
@@ -89,7 +90,7 @@ export async function drawNames(token: string, _prev: OrganizeState, formData: F
   if (committed === "changed") return { message: CHANGED };
   const outcome = await sendReveals(loaded.settings, now);
   refresh();
-  return outcome.notSent > 0 ? { message: sentMessage(outcome) ?? "" } : null;
+  return outcome.notSent > 0 ? { message: sentMessage(outcome) ?? "", drawn: true } : null;
 }
 
 /** Draws again, with a new seed and the same mode, while nobody has opened their reveal. No emails. */

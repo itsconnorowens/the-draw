@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { GIVER_COPY, REVEAL_COPY } from "../../content/clues";
+import { track } from "./analytics";
 import { NAME_CARD, REVEAL_TIMING, nameCardTop, stageTwoDelay } from "./reveal-timing";
 import { Drawing, buttonClass } from "./ui";
 
@@ -58,6 +59,7 @@ export function RevealGate(props: {
     } catch {
       result = { error: "We couldn't reach the server. Try again in a moment." };
     }
+    if (!result?.error) track("reveal_opened");
     if (result?.error) {
       // The open didn't happen: back to the sealed card, with the error under it.
       tapAt.current = null;
