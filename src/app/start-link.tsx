@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { parseRef, startPath } from "@/lib/ref";
+import { track } from "./analytics";
 
 const noSubscription = () => () => {};
 
@@ -22,7 +23,7 @@ export function usePageRef(): string {
 export function StartLink({ className, children }: { className: string; children: ReactNode }) {
   const ref = usePageRef();
   return (
-    <Link href={startPath(parseRef(ref))} className={className}>
+    <Link href={startPath(parseRef(ref))} className={className} onClick={() => track("start_clicked")}>
       {children}
     </Link>
   );

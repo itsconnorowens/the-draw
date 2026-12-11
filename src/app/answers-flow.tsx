@@ -15,6 +15,7 @@ import {
   type TapPair,
 } from "../../content/prompts";
 import type { SaveState } from "./actions/answers";
+import { track } from "./analytics";
 import { Questionnaire } from "./questionnaire";
 import { StartYourOwnCard } from "./start-your-own";
 import { AnswerList, Facts, Notice, SectionHeading, Title, buttonClass, linkButtonClass } from "./ui";
@@ -93,6 +94,8 @@ export function AnswersFlow(props: {
           action={props.save}
           editNote={editNote}
           onSaved={(next) => {
+            // `first`: the first save, rather than an edit. Never the answers themselves.
+            track("answers_saved", { first: !props.answered && saved === null });
             setSaved(next);
             setJustSaved(true);
             show("all-set");

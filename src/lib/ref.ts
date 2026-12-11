@@ -5,7 +5,7 @@
  * Google Search test. The
  * freebie still to come brings three more, accepted now so the column needs no second pass: `freebie` in
  * its emails, `pdf` for the QR code on its PDF, `share` for its share message. Anything else is stored as
- * null. No analytics script: this column is the whole count.
+ * null. This column is the durable count; PostHog (src/lib/analytics.ts) also sees `ref` on funnel events.
  */
 export const REFS = ["allset", "giver", "email", "gads", "freebie", "pdf", "share"] as const;
 

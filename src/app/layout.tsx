@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Corben, Figtree } from "next/font/google";
 import { THEME_COLOR } from "@/lib/field";
 import { siteUrl } from "@/lib/site";
+import { PageViews } from "./analytics";
 import "./globals.css";
 
 // Direction C: Corben for the wordmark, titles and headings; Figtree for everything else.
@@ -26,7 +27,10 @@ export const viewport: Viewport = { themeColor: THEME_COLOR.marigold };
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${corben.variable} ${figtree.variable} h-full antialiased`}>
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        {children}
+        <PageViews />
+      </body>
     </html>
   );
 }

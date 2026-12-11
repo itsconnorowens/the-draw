@@ -1,10 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import type { EventName } from "../lib/analytics";
+import { track } from "./analytics";
 import { inputClass, pillButtonClass } from "./ui";
 
-/** A read-only link with a Copy button, for links people need to keep or share. */
-export function CopyBox({ label, value }: { label: string; value: string }) {
+/**
+ * A read-only link with a Copy button, for links people need to keep or share. `event` names the funnel
+ * step a copy counts as (the join link's); the link itself is never sent.
+ */
+export function CopyBox({ label, value, event }: { label: string; value: string; event?: EventName }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="flex flex-col gap-1.5">
@@ -21,6 +26,7 @@ export function CopyBox({ label, value }: { label: string; value: string }) {
           type="button"
           onClick={async () => {
             await navigator.clipboard.writeText(value);
+            if (event) track(event);
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
           }}
