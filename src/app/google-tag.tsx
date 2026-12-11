@@ -2,6 +2,7 @@
 
 import Script from "next/script";
 import { useSyncExternalStore } from "react";
+import { type EventName } from "../lib/analytics";
 import { bootstrapScript, CONVERSIONS, GOOGLE_TAG_ID, isPrivatePath, leavingFor } from "../lib/google-tag";
 
 type GtagWindow = Window & { gtag?: (...args: unknown[]) => void };
@@ -56,6 +57,18 @@ function guardPrivateNavigation() {
       original(data, unused, url);
     };
   }
+}
+
+/**
+ * Fire a step's Ads conversion, only on a public page with the tag loaded. Called from `track()`;
+ * `exchange_created` fires from the navigation guard instead, since it happens as a public page is left.
+ */
+export function sendAdsConversion(event: EventName) {
+  if (typeof window === "undefined" || event === "exchange_created" || !shouldLoad()) return;
+  const sendTo = CONVERSIONS[event];
+  const gtag = (window as GtagWindow).gtag;
+  if (!sendTo || !gtag || isPrivatePath(window.location.pathname)) return;
+  gtag("event", "conversion", { send_to: sendTo });
 }
 
 const noSubscription = () => () => {};

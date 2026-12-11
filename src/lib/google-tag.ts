@@ -15,6 +15,8 @@ export const GOOGLE_TAG_ID = "AW-18626760056";
 /** The Ads conversion each step completes (from the Ads account, relayed 2026-12-10). */
 export const CONVERSIONS: Partial<Record<EventName, string>> = {
   exchange_created: "AW-18626760056/fM0jCJnw6ckdEPia97FF",
+  // Secondary conversion: Start clicked on a public page (relayed 2026-12-10).
+  start_clicked: "AW-18626760056/PJfSCJrz68kdEPia97FF",
 };
 
 /** A path that carries a secret: `maskPath` (the PostHog masking) changes exactly these. */
