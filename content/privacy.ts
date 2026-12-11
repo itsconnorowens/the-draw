@@ -33,7 +33,9 @@
  *   exchanges. It sets cookies for that. It never loads on a private page, and visitors in Europe get no
  *   Google cookies." and "The Draw doesn't sell your information."), he replied in the session that wrote
  *   them: "Privacy wording approved, keep Consent Mode as is." (Consent Mode v2: denied by default in the
- *   EEA, UK and Switzerland, no banner, which the Europe line depends on.)
+ *   EEA, UK and Switzerland, no banner, which the Europe line depends on.) Through the question tool in
+ *   the session that relayed it, he chose "Approve as written" on the lines and "Deny by default, no
+ *   banner (Recommended)" on EU consent.
  * - Deletion: "Email us only". People email, and the data is deleted by hand. Nothing deletes exchanges
  *   automatically, and the page doesn't say anything does.
  *
