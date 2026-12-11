@@ -24,7 +24,8 @@
  * - 2026-12-10, Connor: asked to approve version 2026-12-10.1 word for word (the PostHog line, "PostHog
  *   counts visits and steps, such as starting an exchange or opening a draw. Those counts never include
  *   names, email addresses, answers or private links.", and "The Draw sets no cookies and doesn't sell
- *   your information."), he replied "Privacy wording approved."
+ *   your information."), he chose "Approve as written" through the question tool in the session that
+ *   relayed it, and confirmed here: "Privacy wording approved."
  * - Deletion: "Email us only". People email, and the data is deleted by hand. Nothing deletes exchanges
  *   automatically, and the page doesn't say anything does.
  *
