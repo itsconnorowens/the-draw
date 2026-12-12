@@ -4,6 +4,28 @@
  */
 
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * The create form's starting dates, so nobody has to open two date pickers before they can create (the
+ * Search ads drop-off, 2026-12-11). Both are editable. The draw is three days out; the party is
+ * December 24 when that is one to six weeks after the draw, otherwise ten days after the draw.
+ * `today` is the organizer's own calendar date, read in the browser, as `YYYY-MM-DD`.
+ */
+export function defaultSchedule(today: string): { drawDate: string; partyDate: string } {
+  const m = DATE.exec(today);
+  if (!m) return { drawDate: "", partyDate: "" };
+  const day = (y: number, mo: number, d: number) => new Date(Date.UTC(y, mo - 1, d));
+  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  const y = Number(m[1]);
+  const draw = day(y, Number(m[2]), Number(m[3]) + 3);
+  const christmasEve = day(draw.getUTCFullYear(), 12, 24);
+  const weekAfterDraw = day(draw.getUTCFullYear(), draw.getUTCMonth() + 1, draw.getUTCDate() + 7);
+  const sixWeeksAfterDraw = day(draw.getUTCFullYear(), draw.getUTCMonth() + 1, draw.getUTCDate() + 42);
+  const party = christmasEve >= weekAfterDraw && christmasEve <= sixWeeksAfterDraw
+    ? christmasEve
+    : day(draw.getUTCFullYear(), draw.getUTCMonth() + 1, draw.getUTCDate() + 10);
+  return { drawDate: iso(draw), partyDate: iso(party) };
+}
 const TIME = /^(\d{2}):(\d{2})$/;
 
 function isValidZone(timeZone: string): boolean {
