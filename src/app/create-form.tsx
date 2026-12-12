@@ -3,8 +3,10 @@
 import { useActionState, useState, useSyncExternalStore } from "react";
 import { createExchange, type CreateState } from "./actions/create";
 import { HOUSE_RULES } from "@/lib/labels";
+import { defaultSchedule } from "@/lib/time";
 import { START } from "../../content/start";
 import { usePageRef } from "./start-link";
+import { useStartTracking } from "./start-tracking";
 import { Card, Field, Notice, buttonClass, inputClass } from "./ui";
 
 const noSubscription = () => () => {};
@@ -21,6 +23,14 @@ export function CreateForm({ zones }: { zones: readonly string[] }) {
     () => Intl.DateTimeFormat().resolvedOptions().timeZone,
     () => "America/Los_Angeles",
   );
+  // Starting dates from the organizer's own calendar (the server can't know it). The inputs are keyed on
+  // them, so they pick the dates up once the browser has them.
+  const today = useSyncExternalStore(
+    noSubscription,
+    () => new Date().toLocaleDateString("en-CA"),
+    () => "",
+  );
+  const starting = defaultSchedule(today);
   const [chosenZone, setZone] = useState<string | null>(null);
   const zone = chosenZone ?? ownZone;
   const options = zones.includes(zone) ? zones : [zone, ...zones];
@@ -29,9 +39,18 @@ export function CreateForm({ zones }: { zones: readonly string[] }) {
   const pageRef = usePageRef();
   const errors = state?.errors ?? {};
   const v = state?.values ?? {};
+  const tracking = useStartTracking(Object.keys(errors), Boolean(state?.formError));
 
   return (
-    <form action={action} className="mt-2 flex flex-col gap-[18px]" noValidate>
+    <form
+      action={action}
+      className="mt-2 flex flex-col gap-[18px]"
+      noValidate
+      onFocus={tracking.onFocus}
+      onBlur={tracking.onBlur}
+      onChange={tracking.onChange}
+      onSubmit={tracking.onSubmit}
+    >
       <input type="hidden" name="ref" value={pageRef} />
       {state?.formError ? <Notice tone="warn">{state.formError}</Notice> : null}
 
@@ -68,20 +87,8 @@ export function CreateForm({ zones }: { zones: readonly string[] }) {
         error={errors.party}
       >
         <div className="grid grid-cols-[1fr_auto] gap-2">
-          <input
-            aria-label="Party date"
-            name="partyDate"
-            type="date"
-            defaultValue={v.partyDate}
-            className={inputClass}
-          />
-          <input
-            aria-label="Party time"
-            name="partyTime"
-            type="time"
-            defaultValue={v.partyTime ?? "19:00"}
-            className={inputClass}
-          />
+          <input key={`party-${starting.partyDate}`} aria-label="Party date" name="partyDate" type="date" defaultValue={v.partyDate ?? starting.partyDate} className={inputClass} />
+          <input aria-label="Party time" name="partyTime" type="time" defaultValue={v.partyTime ?? "19:00"} className={inputClass} />
         </div>
       </Field>
 
@@ -91,20 +98,8 @@ export function CreateForm({ zones }: { zones: readonly string[] }) {
         error={errors.draw}
       >
         <div className="grid grid-cols-[1fr_auto] gap-2">
-          <input
-            aria-label="Draw date"
-            name="drawDate"
-            type="date"
-            defaultValue={v.drawDate}
-            className={inputClass}
-          />
-          <input
-            aria-label="Draw time"
-            name="drawTime"
-            type="time"
-            defaultValue={v.drawTime ?? "19:00"}
-            className={inputClass}
-          />
+          <input key={`draw-${starting.drawDate}`} aria-label="Draw date" name="drawDate" type="date" defaultValue={v.drawDate ?? starting.drawDate} className={inputClass} />
+          <input aria-label="Draw time" name="drawTime" type="time" defaultValue={v.drawTime ?? "19:00"} className={inputClass} />
         </div>
       </Field>
 

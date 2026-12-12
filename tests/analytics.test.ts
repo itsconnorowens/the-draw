@@ -1,5 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { arrivalEvent, buildEvent, handoverFragment, maskPath, maskUrl, readHandover } from "../src/lib/analytics";
+import { arrivalEvent, buildEvent, deviceType, errorFields, handoverFragment, maskPath, maskUrl, readHandover, startField } from "../src/lib/analytics";
+
+describe("the create form's drop-off events stay anonymous", () => {
+  it("sends only known field names", () => {
+    expect(startField("email")).toBe("email");
+    expect(startField("organizerName")).toBe("organizerName");
+    expect(startField("ref")).toBe("other");
+    expect(startField("connor@example.com")).toBe("other");
+    expect(startField(undefined)).toBe("other");
+  });
+
+  it("lists error fields sorted, once, known keys only", () => {
+    expect(errorFields(["party", "email", "party", "whatever"])).toBe("email,party");
+    expect(errorFields([])).toBe("");
+  });
+
+  it("tells phones from computers", () => {
+    expect(deviceType(390, true)).toBe("mobile");
+    expect(deviceType(820, true)).toBe("mobile");
+    expect(deviceType(1440, false)).toBe("desktop");
+    expect(deviceType(900, false)).toBe("desktop");
+  });
+});
 
 describe("the handover across the forced full page load", () => {
   const id = "0b9d6c2e-4a1f-4c3e-9e1a-2f6d8b7c5a41";
