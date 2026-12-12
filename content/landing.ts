@@ -4,7 +4,10 @@
  * LandingDesktop mocks on the Direction C canvas, row 4). Like `pitch.ts`, this file is shell copy Connor
  * approves word for word in chat.
  *
- * Status: APPROVED by Connor, 2026-12-10 (version 2026-12-10.1; his answer is recorded in `pitch.ts`): the copy review for
+ * Status: APPROVED by Connor, 2026-12-12 (version 2026-12-12.1) for one new line, `ctaHow`. Everything
+ * else is unchanged from:
+ *
+ * Previous status: APPROVED by Connor, 2026-12-10 (version 2026-12-10.1; his answer is recorded in `pitch.ts`): the copy review for
  * the bare-name pitch (see `pitch.ts`). The wording before this was approved 2026-12-03 (approval
  * record below).
  *
@@ -13,6 +16,8 @@
  * - 2026-12-02, Connor chose the headline: "Secret Santa, with gifts worth keeping."
  * - 2026-12-11, Connor chose "Short, 116 chars (Recommended)" for `meta.description`: the sentence
  *   now ends at "than a name.", because share previews and Google cut the 162-character version off.
+ * - 2026-12-12, Connor chose the `ctaHow` line in Duet, from two options, by answering "Who they're
+ *   buying for": "Share one link in the group chat, and everyone learns who they're buying for by email."
  * - 2026-12-03, Connor: asked to approve this file word for word (version 2026-12-04.1), including the
  *   lines flagged for a second look ("Sincere gifts, funny ones, or let each person say: you set the
  *   house rule.", the FAQ's "tips that work on anything they know about them" and white elephant's "Not
@@ -27,7 +32,7 @@
 
 import type { TapChoice } from "../src/core/contract";
 
-export const LANDING_VERSION = "2026-12-11.1";
+export const LANDING_VERSION = "2026-12-12.1";
 
 export const LANDING = {
   meta: {
@@ -39,6 +44,8 @@ export const LANDING = {
   headline: "Secret Santa, with gifts worth keeping.",
   cta: "Start a gift exchange",
   ctaNote: "Free. Nobody needs an account.",
+  /** Under the button on the home page only (the share card keeps `ctaNote` alone). */
+  ctaHow: "Share one link in the group chat, and everyone learns who they're buying for by email.",
 
   /** The sample giver page in the hero: example answers, shown through the live deck and giver words. */
   sample: {
