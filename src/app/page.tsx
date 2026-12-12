@@ -49,11 +49,12 @@ export default function Home() {
 
       <main className="flex flex-1 flex-col">
         {/* The desktop top padding keeps the sample page's gift tag clear of the header's button. */}
-        <section className={`${WIDE} grid gap-10 pb-14 pt-7 lg:grid-cols-2 lg:items-center lg:gap-[72px] lg:pb-[104px] lg:pt-20`}>
+        <section className={`${WIDE} grid gap-10 pb-14 pt-7 lg:grid-cols-[11fr_10fr] lg:items-center lg:gap-[72px] lg:pb-[104px] lg:pt-20`}>
           <div className="flex flex-col gap-6 lg:gap-8">
             <div className="flex flex-col gap-3 lg:gap-4">
               <p className="text-xs font-bold uppercase tracking-[0.12em] lg:text-[13px]">{LANDING.kicker}</p>
-              <h1 className="max-w-[300px] font-display text-[40px] font-bold leading-[1.1] tracking-[-0.015em] lg:max-w-[540px] lg:text-[52px] lg:leading-[1.1] lg:tracking-[-0.02em] xl:text-[64px]">
+              {/* Sized and capped (9.7em) to break as "Secret Santa, / with gifts / worth keeping." from 320px up. */}
+              <h1 className="max-w-[9.7em] font-display text-[clamp(28px,9vw,34px)] font-bold leading-[1.1] tracking-[-0.02em] lg:text-[44px] xl:text-[52px]">
                 {LANDING.headline}
                 {/* A sprig hangs off the headline's last word, so it follows the text at any width. Desktop only. */}
                 <span aria-hidden className="relative hidden w-0 lg:inline-block">
