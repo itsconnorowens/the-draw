@@ -124,7 +124,8 @@ function SampleGiverPage() {
       <figure className="surface tint-cranberry -rotate-2 overflow-hidden rounded-[20px] border-2 border-ink bg-card text-ink lg:max-w-[460px] lg:-rotate-[2.5deg] lg:rounded-3xl">
         <figcaption className="field-cobalt flex flex-col gap-1 bg-cobalt px-4 pb-3.5 pt-4 text-card lg:gap-1.5 lg:px-[22px] lg:pb-[18px] lg:pt-[22px]">
           <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-cobalt-soft lg:text-xs">{sample.label}</span>
-          <span className="font-display text-2xl font-bold leading-[1.1] lg:text-[32px] lg:leading-[1.08]">
+          {/* Capped so it always breaks in two, clear of the gift tag over the card's right corner. */}
+          <span className="max-w-[10em] text-balance font-display text-[21px] font-bold leading-[1.15] lg:text-2xl lg:leading-[1.15] xl:text-[26px]">
             {GIVER_COPY.heading(sample.name)}
           </span>
         </figcaption>
