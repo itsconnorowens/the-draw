@@ -4,7 +4,10 @@
  * LandingDesktop mocks on the Direction C canvas, row 4). Like `pitch.ts`, this file is shell copy Connor
  * approves word for word in chat.
  *
- * Status: APPROVED by Connor, 2026-12-10 (version 2026-12-10.1; his answer is recorded in `pitch.ts`): the copy review for
+ * Status: PROPOSED 2026-12-11 for one new line, `ctaHow` (version 2026-12-11.1-proposed), NOT YET
+ * APPROVED: do not merge until Connor approves it word for word. Everything else is unchanged from:
+ *
+ * Previous status: APPROVED by Connor, 2026-12-10 (version 2026-12-10.1; his answer is recorded in `pitch.ts`): the copy review for
  * the bare-name pitch (see `pitch.ts`). The wording before this was approved 2026-12-03 (approval
  * record below).
  *
@@ -25,7 +28,7 @@
 
 import type { TapChoice } from "../src/core/contract";
 
-export const LANDING_VERSION = "2026-12-10.1";
+export const LANDING_VERSION = "2026-12-11.1-proposed";
 
 export const LANDING = {
   meta: {
@@ -37,6 +40,9 @@ export const LANDING = {
   headline: "Secret Santa, with gifts worth keeping.",
   cta: "Start a gift exchange",
   ctaNote: "Free. Nobody needs an account.",
+  /** Under the button on the home page only (the share card keeps `ctaNote` alone). */
+  // PROPOSED 2026-12-11, awaiting Connor's word-for-word approval:
+  ctaHow: "Share one link in the group chat, and everyone gets their name by email.",
 
   /** The sample giver page in the hero: example answers, shown through the live deck and giver words. */
   sample: {

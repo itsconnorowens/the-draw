@@ -63,7 +63,10 @@ export default function Home() {
             <p className="text-[17px] leading-normal lg:max-w-[500px] lg:text-xl">{WHY_CLUES.home}</p>
             <div className="flex flex-col gap-2.5 pt-1 lg:flex-row lg:items-center lg:gap-5 lg:pt-2">
               <StartLink className={`${buttonClass} lg:w-[300px]`}>{LANDING.cta}</StartLink>
-              <p className="text-center text-sm lg:whitespace-nowrap lg:text-[15px]">{LANDING.ctaNote}</p>
+              <p className="text-center text-sm lg:text-left lg:text-[15px]">
+                <span className="lg:whitespace-nowrap">{LANDING.ctaNote}</span>
+                <span className="block">{LANDING.ctaHow}</span>
+              </p>
             </div>
           </div>
           <SampleGiverPage />
