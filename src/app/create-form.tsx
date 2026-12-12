@@ -4,6 +4,7 @@ import { useActionState, useState, useSyncExternalStore } from "react";
 import { createExchange, type CreateState } from "./actions/create";
 import { HOUSE_RULES } from "@/lib/labels";
 import { usePageRef } from "./start-link";
+import { useStartTracking } from "./start-tracking";
 import { Card, Field, Notice, buttonClass, inputClass } from "./ui";
 
 const noSubscription = () => () => {};
@@ -25,9 +26,18 @@ export function CreateForm({ zones }: { zones: readonly string[] }) {
   const pageRef = usePageRef();
   const errors = state?.errors ?? {};
   const v = state?.values ?? {};
+  const tracking = useStartTracking(Object.keys(errors), Boolean(state?.formError));
 
   return (
-    <form action={action} className="mt-2 flex flex-col gap-[18px]" noValidate>
+    <form
+      action={action}
+      className="mt-2 flex flex-col gap-[18px]"
+      noValidate
+      onFocus={tracking.onFocus}
+      onBlur={tracking.onBlur}
+      onChange={tracking.onChange}
+      onSubmit={tracking.onSubmit}
+    >
       <input type="hidden" name="ref" value={pageRef} />
       {state?.formError ? <Notice tone="warn">{state.formError}</Notice> : null}
 

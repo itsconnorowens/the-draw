@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect } from "react";
-import { arrivalEvent, buildEvent, handoverFragment, readHandover, type EventName, type EventProps } from "../lib/analytics";
+import { arrivalEvent, buildEvent, deviceType, handoverFragment, readHandover, type EventName, type EventProps } from "../lib/analytics";
 import { parseRef } from "../lib/ref";
 import { sendAdsConversion } from "./google-tag";
 
@@ -49,7 +49,8 @@ export function track(event: EventName, props: EventProps = {}) {
     distinctId ??= crypto.randomUUID();
     const { origin, pathname, search } = window.location;
     firstRef ??= parseRef(new URLSearchParams(search).get("ref"));
-    const payload = buildEvent({ apiKey, event, distinctId, ref: firstRef, url: { origin, pathname, search }, now: new Date(), props });
+    const device = deviceType(window.innerWidth, window.matchMedia?.("(pointer: coarse)").matches ?? false);
+    const payload = buildEvent({ apiKey, event, distinctId, ref: firstRef, url: { origin, pathname, search }, now: new Date(), props: { device, ...props } });
     if (process.env.NEXT_PUBLIC_POSTHOG_DEBUG === "1") console.info("[posthog]", payload.event, payload.properties);
     fetch("/ingest/i/v0/e/", { method: "POST", body: JSON.stringify(payload), keepalive: true, headers: { "Content-Type": "application/json" } }).catch(() => {});
   } catch {
