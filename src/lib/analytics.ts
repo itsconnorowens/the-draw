@@ -17,6 +17,11 @@ export const EVENTS = [
   "answers_saved",
   "draw_done",
   "reveal_opened",
+  // Drop-off on the create form (/start), 2026-12-11. Field names only, never what was typed.
+  "start_field_focused",
+  "start_field_completed",
+  "start_errors_shown",
+  "start_left",
 ] as const;
 export type EventName = (typeof EVENTS)[number];
 export type EventProps = Record<string, string | number | boolean>;
@@ -68,6 +73,30 @@ export function readHandover(hash: string): { distinctId: string; ref: string | 
   const a = q.get("a");
   if (!a || !UUID.test(a)) return null;
   return { distinctId: a, ref: parseRef(q.get("ref")) };
+}
+
+/**
+ * The create form's fields by their `name` attribute: the only field names sent. Anything else (the
+ * hidden `ref`, a field added later) goes as "other", so a name can't leak something unexpected.
+ */
+export const START_FIELDS = [
+  "name", "email", "partyDate", "partyTime", "drawDate", "drawTime", "timeZone",
+  "budgetMin", "budgetMax", "houseRule", "receiptAsk", "takingPart", "organizerName",
+] as const;
+
+export function startField(name: string | null | undefined): string {
+  return name && (START_FIELDS as readonly string[]).includes(name) ? name : "other";
+}
+
+/** The create form's error keys (src/app/actions/create.ts), sorted and joined; unknown keys dropped. */
+const ERROR_KEYS = ["budget", "draw", "email", "form", "name", "organizerName", "party", "timeZone"];
+export function errorFields(keys: readonly string[]): string {
+  return [...new Set(keys.filter((k) => ERROR_KEYS.includes(k)))].sort().join(",");
+}
+
+/** Phone or computer, from the viewport and the pointer: no user agent, no screen size sent. */
+export function deviceType(viewportWidth: number, coarsePointer: boolean): "mobile" | "desktop" {
+  return viewportWidth < 768 || (coarsePointer && viewportWidth < 1024) ? "mobile" : "desktop";
 }
 
 /** A PostHog capture payload: anonymous, no person profile, no GeoIP lookup, no IP. */
