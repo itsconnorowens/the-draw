@@ -4,8 +4,9 @@
  * LandingDesktop mocks on the Direction C canvas, row 4). Like `pitch.ts`, this file is shell copy Connor
  * approves word for word in chat.
  *
- * Status: APPROVED by Connor, 2026-12-12 (version 2026-12-12.1) for one new line, `ctaHow`. Everything
- * else is unchanged from:
+ * Status: APPROVED by Connor, 2026-12-12 (version 2026-12-12.2): the home page drops `ctaNote` from
+ * under the button (the share card keeps it), and the FAQ heading is "FAQs". Before that, 2026-12-12
+ * (version 2026-12-12.1) added one line, `ctaHow`. Everything else is unchanged from:
  *
  * Previous status: APPROVED by Connor, 2026-12-10 (version 2026-12-10.1; his answer is recorded in `pitch.ts`): the copy review for
  * the bare-name pitch (see `pitch.ts`). The wording before this was approved 2026-12-03 (approval
@@ -22,6 +23,8 @@
  *   lines flagged for a second look ("Sincere gifts, funny ones, or let each person say: you set the
  *   house rule.", the FAQ's "tips that work on anything they know about them" and white elephant's "Not
  *   yet."), he chose "Approve as written".
+ * - 2026-12-12, Connor, on a screenshot of the hero: "The FAQ already captures free and no-account,
+ *   so let's just cut it down to the final sentence" and "rename 'Questions' at the bottom to 'FAQs'".
  *
  * The page also reuses approved copy word for word: `WHY_CLUES.home` under the headline, `WHY_CLUES.landing` in the "Why the questions?" box,
  * the giver page's worked examples (`clues.ts`), and the deck's own taps, prompts and vibe phrases.
@@ -32,7 +35,7 @@
 
 import type { TapChoice } from "../src/core/contract";
 
-export const LANDING_VERSION = "2026-12-12.1";
+export const LANDING_VERSION = "2026-12-12.2";
 
 export const LANDING = {
   meta: {
@@ -43,8 +46,9 @@ export const LANDING = {
   kicker: "A gift exchange",
   headline: "Secret Santa, with gifts worth keeping.",
   cta: "Start a gift exchange",
+  /** The share card's line. The home page leaves it to the FAQ. */
   ctaNote: "Free. Nobody needs an account.",
-  /** Under the button on the home page only (the share card keeps `ctaNote` alone). */
+  /** Under the button on the home page. */
   ctaHow: "Share one link in the group chat, and everyone learns who they're buying for by email.",
 
   /** The sample giver page in the hero: example answers, shown through the live deck and giver words. */
@@ -112,7 +116,7 @@ export const LANDING = {
   },
 
   faq: {
-    heading: "Questions",
+    heading: "FAQs",
     items: [
       { q: "Is it free?", a: "Yes, and nobody needs an account. Links arrive by email." },
       { q: "Can I see who drew whom?", a: "No. Nobody can, not even you as the organizer." },
