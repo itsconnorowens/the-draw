@@ -138,6 +138,7 @@ export function CreateForm({ zones }: { zones: readonly string[] }) {
       <details
         className="group rounded-2xl border-2 border-ink/30 p-3.5"
         open={Boolean(errors.timeZone || errors.budget) || undefined}
+        onToggle={(e) => tracking.onOptionsToggle(e.currentTarget.open)}
       >
         <summary className="flex min-h-11 cursor-pointer list-none flex-col justify-center">
           <span className="font-bold">
