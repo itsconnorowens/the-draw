@@ -4,11 +4,15 @@
  * Share API) with `message` and the join link; where there is no share sheet, the join link's Copy box is
  * the fallback. Shell copy Connor approves word for word, like `pitch.ts`.
  *
- * Status: PROPOSED, version 2026-12-20.1. Not approved yet: every string below needs Connor's
+ * Connor's edits, 2026-12-20: the message ends "so whoever draws you gets some clues instead of flying
+ * blind, and you get a gift you'll actually appreciate." (he wrote "whoever draws gets"; "you" added to
+ * match the sentence, to confirm), and the date reads "23rd", not "23".
+ *
+ * Status: PROPOSED, version 2026-12-20.2. Not approved yet: every string below needs Connor's
  * word-for-word approval, recorded here, before this ships.
  */
 
-export const SHARE_VERSION = "2026-12-20.1";
+export const SHARE_VERSION = "2026-12-20.2";
 
 export const SHARE = {
   /** [PROPOSED] The card's heading. */
@@ -21,8 +25,8 @@ export const SHARE = {
   copyLabel: "Or copy the join link",
   /**
    * [PROPOSED] The ready-made group-chat message. The share sheet adds the join link after it, so the
-   * message never includes the link itself. `drawDate` is the short date, e.g. "Wednesday, December 23".
+   * message never includes the link itself. `drawDate` is the short date, e.g. "Wednesday, December 23rd" (ordinal: Connor, 2026-12-20).
    */
   message: (exchangeName: string, drawDate: string) =>
-    `I set up our Secret Santa, "${exchangeName}". Join with this link before names are drawn on ${drawDate}. It asks a few quick questions, so whoever draws you gets some good clues instead of a wishlist.`,
+    `I set up our Secret Santa, "${exchangeName}". Join with this link before names are drawn on ${drawDate}. It asks a few quick questions, so whoever draws you gets some clues instead of flying blind, and you get a gift you'll actually appreciate.`,
 } as const;
