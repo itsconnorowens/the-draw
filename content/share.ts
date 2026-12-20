@@ -8,23 +8,23 @@
  * blind, and you get a gift you'll actually appreciate." (he wrote "whoever draws gets"; "you" added to
  * match the sentence, to confirm), and the date reads "23rd", not "23".
  *
- * Status: PROPOSED, version 2026-12-20.2. Not approved yet: every string below needs Connor's
- * word-for-word approval, recorded here, before this ships.
+ * Status: APPROVED, version 2026-12-20.2. Connor, 2026-12-20, on every string below as written here
+ * (including "whoever draws you gets"): "Yes all that sounds good. ... The copy is good too".
  */
 
 export const SHARE_VERSION = "2026-12-20.2";
 
 export const SHARE = {
-  /** [PROPOSED] The card's heading. */
+  /** [APPROVED] The card's heading. */
   heading: "Now invite your group",
-  /** [PROPOSED] One line under the heading. */
+  /** [APPROVED] One line under the heading. */
   body: "Send the join link to your group chat. Nobody needs your email list: each person joins with their own.",
-  /** [PROPOSED] The primary button, which opens the share sheet. */
+  /** [APPROVED] The primary button, which opens the share sheet. */
   button: "Share the join link",
-  /** [PROPOSED] The Copy box's label under the button (the same box is the whole card without a share sheet). */
+  /** [APPROVED] The Copy box's label under the button (the same box is the whole card without a share sheet). */
   copyLabel: "Or copy the join link",
   /**
-   * [PROPOSED] The ready-made group-chat message. The share sheet adds the join link after it, so the
+   * [APPROVED] The ready-made group-chat message. The share sheet adds the join link after it, so the
    * message never includes the link itself. `drawDate` is the short date, e.g. "Wednesday, December 23rd" (ordinal: Connor, 2026-12-20).
    */
   message: (exchangeName: string, drawDate: string) =>

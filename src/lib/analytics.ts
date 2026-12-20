@@ -22,6 +22,8 @@ export const EVENTS = [
   "start_field_completed",
   "start_errors_shown",
   "start_left",
+  // The optional-settings fold on /start opened, 2026-12-13.
+  "start_options_opened",
   // The organizer page's share card, 2026-12-20: `method` is "native" (the share sheet) or "copy" (the
   // join link's Copy box); `result` is "shared", "cancelled", "failed" or "copied". Never the link.
   "share_clicked",
