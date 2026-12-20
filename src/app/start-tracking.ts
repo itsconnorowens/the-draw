@@ -11,10 +11,13 @@ import { track } from "./analytics";
  * - `start_field_completed` once per field, when a text field is left non-empty or a choice is changed;
  * - `start_errors_shown` with the fields the server flagged, each time it does;
  * - `start_left` once, when the page goes away (closed, Back, or the redirect after creating), with
- *   seconds on the page, the last field touched, how many were completed, and whether Create was pressed.
+ *   seconds on the page, the last field touched, how many were completed, whether Create was pressed,
+ *   and whether the settings fold was opened;
+ * - `start_options_opened` once, the first time the settings fold opens. `by_errors` is true when it
+ *   opened on its own because the server flagged a field inside it.
  */
 export function useStartTracking(errorKeys: readonly string[], formError: boolean) {
-  const s = useRef({ since: 0, focused: false, last: "none", completed: new Set<string>(), tried: false, left: false, pending: 0 });
+  const s = useRef({ since: 0, focused: false, last: "none", completed: new Set<string>(), tried: false, left: false, pending: 0, opened: false });
 
   useEffect(() => {
     const st = s.current;
@@ -29,6 +32,7 @@ export function useStartTracking(errorKeys: readonly string[], formError: boolea
         last_field: st.last,
         fields_completed: st.completed.size,
         create_pressed: st.tried,
+        options_opened: st.opened,
       });
     };
     window.addEventListener("pagehide", leave);
@@ -75,6 +79,12 @@ export function useStartTracking(errorKeys: readonly string[], formError: boolea
     },
     onSubmit() {
       s.current.tried = true;
+    },
+    /** The settings fold's `toggle` event. Counts the first opening only. */
+    onOptionsToggle(open: boolean) {
+      if (!open || s.current.opened) return;
+      s.current.opened = true;
+      track("start_options_opened", { by_errors: Boolean(errors) });
     },
   };
 }
