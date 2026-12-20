@@ -7,8 +7,14 @@ describe("the create form's starting dates", () => {
     expect(defaultSchedule("2026-11-20")).toEqual({ drawDate: "2026-11-23", partyDate: "2026-12-24" });
   });
 
+  it("keeps Christmas Eve in late December while it's two or more days away, drawing by the 23rd", () => {
+    expect(defaultSchedule("2026-12-16")).toEqual({ drawDate: "2026-12-19", partyDate: "2026-12-24" });
+    expect(defaultSchedule("2026-12-20")).toEqual({ drawDate: "2026-12-23", partyDate: "2026-12-24" });
+    expect(defaultSchedule("2026-12-22")).toEqual({ drawDate: "2026-12-23", partyDate: "2026-12-24" });
+  });
+
   it("parties ten days after the draw when Christmas Eve is too close or past", () => {
-    expect(defaultSchedule("2026-12-16")).toEqual({ drawDate: "2026-12-19", partyDate: "2026-12-29" });
+    expect(defaultSchedule("2026-12-23")).toEqual({ drawDate: "2026-12-26", partyDate: "2027-01-05" });
     expect(defaultSchedule("2026-12-30")).toEqual({ drawDate: "2027-01-02", partyDate: "2027-01-12" });
     expect(defaultSchedule("2026-06-01")).toEqual({ drawDate: "2026-06-04", partyDate: "2026-06-14" });
   });

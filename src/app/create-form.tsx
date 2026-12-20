@@ -94,7 +94,7 @@ export function CreateForm({ zones }: { zones: readonly string[] }) {
 
       <Field
         label="The draw"
-        helper="When names get drawn. Joining closes then, so leave a few days to answer and a week to shop."
+        helper="When you plan to draw names. People can join until you draw, so leave time to answer and to shop."
         error={errors.draw}
       >
         <div className="grid grid-cols-[1fr_auto] gap-2">
