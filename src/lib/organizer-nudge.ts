@@ -102,7 +102,7 @@ export async function sendDueOrganizerNudges(
         joinUrl: siteUrl(`/j/${c.join_code}`),
         organizerUrl: siteUrl(`/o/${token}`),
         drawLabel: formatInstant(c.draw_at.getTime(), c.time_zone, "long"),
-        drawDate: formatInstant(c.draw_at.getTime(), c.time_zone, "date"),
+        drawDate: formatInstant(c.draw_at.getTime(), c.time_zone, "dateOrdinal"),
         ownAnswersUrl:
           c.organizer_answered === false ? siteUrl(`/o/${token}/me`) : null,
       }),
