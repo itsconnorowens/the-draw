@@ -8,8 +8,10 @@ const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 /**
  * The create form's starting dates, so nobody has to open two date pickers before they can create (the
  * Search ads drop-off, 2026-12-11). Both are editable. The draw is three days out; the party is
- * December 24 when that is one to six weeks after the draw, otherwise ten days after the draw.
- * `today` is the organizer's own calendar date, read in the browser, as `YYYY-MM-DD`.
+ * December 24 when that is one to six weeks after the draw. Closer to Christmas, while December 24 is
+ * still two or more days away, the party stays December 24 and the draw moves up to leave a day or more
+ * before it (most December organizers pick December 24 or 25, a few days out; 2026-12-20). Otherwise
+ * the party is ten days after the draw. `today` is the organizer's own calendar date, read in the browser, as `YYYY-MM-DD`.
  */
 export function defaultSchedule(today: string): {
   drawDate: string;
@@ -33,6 +35,11 @@ export function defaultSchedule(today: string): {
     draw.getUTCMonth() + 1,
     draw.getUTCDate() + 42,
   );
+  const twoDaysOut = day(y, Number(m[2]), Number(m[3]) + 2);
+  if (christmasEve < weekAfterDraw && christmasEve >= twoDaysOut) {
+    const dayBefore = day(christmasEve.getUTCFullYear(), 12, 23);
+    return { drawDate: iso(draw < dayBefore ? draw : dayBefore), partyDate: iso(christmasEve) };
+  }
   const party =
     christmasEve >= weekAfterDraw && christmasEve <= sixWeeksAfterDraw
       ? christmasEve
