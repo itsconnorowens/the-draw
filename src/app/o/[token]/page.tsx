@@ -95,7 +95,7 @@ async function Organizer(props: Pick<PageProps<"/o/[token]">, "params" | "search
         <ShareCard
           joinUrl={siteUrl(`/j/${settings.joinCode}`)}
           exchangeName={view.exchangeName}
-          drawDate={formatInstant(view.drawAt, settings.timeZone, "date")}
+          drawDate={formatInstant(view.drawAt, settings.timeZone, "dateOrdinal")}
         />
       ) : null}
 
