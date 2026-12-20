@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { exchangeKey } from "@/lib/exchange-key";
+import { ExchangeKey } from "../../analytics";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -58,6 +60,7 @@ async function Join({ params }: { params: PageProps<"/j/[code]">["params"] }) {
 
   return (
     <div className="flex flex-col gap-[22px]">
+      <ExchangeKey value={exchangeKey(settings.id)} />
       <Title
         kicker="You're invited"
         art={<Drawing name="tag" className="absolute -right-[30px] -top-[18px] w-[132px] rotate-[9deg]" />}

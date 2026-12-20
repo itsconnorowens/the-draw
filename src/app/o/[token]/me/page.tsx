@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { exchangeKey } from "@/lib/exchange-key";
+import { ExchangeKey } from "../../../analytics";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -24,14 +26,20 @@ const load = cache(async (token: string) => {
   return loaded && ownId ? { loaded, ownId } : null;
 });
 
-export async function generateViewport({ params }: Pick<PageProps<"/o/[token]/me">, "params">): Promise<Viewport> {
+export async function generateViewport({
+  params,
+}: Pick<PageProps<"/o/[token]/me">, "params">): Promise<Viewport> {
   const found = await load((await params).token);
-  const field = found ? selfPageField(found.loaded.exchange, found.ownId) : "marigold";
+  const field = found
+    ? selfPageField(found.loaded.exchange, found.ownId)
+    : "marigold";
   return { themeColor: THEME_COLOR[field] };
 }
 
 /** The organizer's own questionnaire, opened from their organizer link when they take part. */
-export default function OrganizerOwnPage({ params }: PageProps<"/o/[token]/me">) {
+export default function OrganizerOwnPage({
+  params,
+}: PageProps<"/o/[token]/me">) {
   // The page picks its own field colour (marigold before the draw, cobalt after), so the Shell is inside.
   return (
     <Suspense
@@ -50,20 +58,28 @@ async function Own({ params }: Pick<PageProps<"/o/[token]/me">, "params">) {
   await connection();
   const { token } = await params;
   const found = await load(token);
-  const view = found ? participantView(found.loaded.exchange, found.ownId) : null;
+  const view = found
+    ? participantView(found.loaded.exchange, found.ownId)
+    : null;
   if (!found || !view) notFound();
   const { loaded, ownId } = found;
 
   return (
-    <SelfPage
-      loaded={loaded}
-      participantId={ownId}
-      credential={{ kind: "organizer", token }}
-      banner={
-        <Link href={`/o/${token}`} className="inline-flex min-h-11 items-center text-sm font-bold underline decoration-2 underline-offset-4">
-          Back to the organizer page
-        </Link>
-      }
-    />
+    <>
+      <ExchangeKey value={exchangeKey(loaded.settings.id)} />
+      <SelfPage
+        loaded={loaded}
+        participantId={ownId}
+        credential={{ kind: "organizer", token }}
+        banner={
+          <Link
+            href={`/o/${token}`}
+            className="inline-flex min-h-11 items-center text-sm font-bold underline decoration-2 underline-offset-4"
+          >
+            Back to the organizer page
+          </Link>
+        }
+      />
+    </>
   );
 }
