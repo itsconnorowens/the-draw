@@ -10,8 +10,9 @@
  *   email"): "These designs are much improved!", asked for "23rd" dates and the new group-chat wording,
  *   then, on the exchange-date wording for draw dates already past: "This all sounds good. Please
  *   proceed." Strings marked [APPROVED] are the ones he saw.
- * - Strings marked [PROPOSED] are new: states the mockup didn't show (a group that has joined, answers
- *   already done, draw names next). They need his word-for-word approval, recorded here.
+ * - 2026-12-20, Connor, on the strings that were marked PROPOSED (states the mockup didn't show: a
+ *   group that has joined, answers already done, draw names next), listed in PR #40 word for word:
+ *   "The copy is good too". Every string here is now approved.
  *
  * Version 2026-12-20.1.
  */
@@ -26,7 +27,7 @@ export const ORGANIZER_UPDATE = {
     invite: "Your Secret Santa: one thing to do next",
     /** [APPROVED] When the group is in and the organizer's own answers are next. */
     answer: "Your group's in. Your own answers aren't.",
-    /** [PROPOSED] When drawing names is next. */
+    /** [APPROVED] When drawing names is next. */
     draw: (exchangeName: string) => `Ready to draw names for ${exchangeName}?`,
   },
   /** [APPROVED] The inbox preview line. */
@@ -40,9 +41,9 @@ export const ORGANIZER_UPDATE = {
     todo: "To do",
     /** [APPROVED] */
     later: "Later",
-    /** [PROPOSED] */
+    /** [APPROVED] */
     done: "Done",
-    /** [PROPOSED] Invite, once someone has joined. */
+    /** [APPROVED] Invite, once someone has joined. */
     started: "Started",
   } satisfies Record<StepStatus, string>,
   invite: {
@@ -50,14 +51,14 @@ export const ORGANIZER_UPDATE = {
     title: "Invite your group",
     /** [APPROVED] Nobody else has joined. */
     nobody: "Just you so far. Paste this into your group chat:",
-    /** [PROPOSED] Someone has. */
+    /** [APPROVED] Someone has. */
     some: (joined: number) =>
       `${joined === 1 ? "One person has" : `${joined} people have`} joined so far. Anyone else can still join. Paste this into your group chat:`,
     /** [APPROVED] Under the message. */
     pasteNote: "Paste this, then the join link",
     /** [APPROVED] The button, to the organizer page, whose Share button opens the phone's share sheet. */
     button: "Share the join link",
-    /** [PROPOSED] The join link itself, for copying. */
+    /** [APPROVED] The join link itself, for copying. */
     joinLinkLabel: "The join link",
   },
   answer: {
@@ -65,7 +66,7 @@ export const ORGANIZER_UPDATE = {
     title: "Answer your own questions",
     /** [APPROVED] */
     body: "They're the clues whoever draws you goes on. About three minutes.",
-    /** [PROPOSED] Already answered. */
+    /** [APPROVED] Already answered. */
     doneBody: "Done. You can change them until names are drawn.",
     /** [APPROVED] The link (a button when this step is next). */
     link: "Answer yours",
@@ -74,13 +75,13 @@ export const ORGANIZER_UPDATE = {
     /** [APPROVED] */
     title: "Draw names",
     /**
-     * [APPROVED in two parts, joined here: PROPOSED as one sentence] "When everyone's in and answered,
+     * [APPROVED in two parts, then as one sentence] "When everyone's in and answered,
      * from your organizer page" (mockup) and "Draw names any time before your exchange on {date}"
      * (Connor: "This all sounds good").
      */
     body: (partyDate: string) =>
       `When everyone's in and answered, draw names from your organizer page any time before your exchange on ${partyDate}. Everyone gets their match by email.`,
-    /** [PROPOSED] The button when drawing is next. */
+    /** [APPROVED] The button when drawing is next. */
     button: "Draw names",
     /** [APPROVED] The link otherwise. */
     link: "Your organizer page",
