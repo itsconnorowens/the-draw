@@ -11,19 +11,36 @@ const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
  * December 24 when that is one to six weeks after the draw, otherwise ten days after the draw.
  * `today` is the organizer's own calendar date, read in the browser, as `YYYY-MM-DD`.
  */
-export function defaultSchedule(today: string): { drawDate: string; partyDate: string } {
+export function defaultSchedule(today: string): {
+  drawDate: string;
+  partyDate: string;
+} {
   const m = DATE.exec(today);
   if (!m) return { drawDate: "", partyDate: "" };
-  const day = (y: number, mo: number, d: number) => new Date(Date.UTC(y, mo - 1, d));
+  const day = (y: number, mo: number, d: number) =>
+    new Date(Date.UTC(y, mo - 1, d));
   const iso = (d: Date) => d.toISOString().slice(0, 10);
   const y = Number(m[1]);
   const draw = day(y, Number(m[2]), Number(m[3]) + 3);
   const christmasEve = day(draw.getUTCFullYear(), 12, 24);
-  const weekAfterDraw = day(draw.getUTCFullYear(), draw.getUTCMonth() + 1, draw.getUTCDate() + 7);
-  const sixWeeksAfterDraw = day(draw.getUTCFullYear(), draw.getUTCMonth() + 1, draw.getUTCDate() + 42);
-  const party = christmasEve >= weekAfterDraw && christmasEve <= sixWeeksAfterDraw
-    ? christmasEve
-    : day(draw.getUTCFullYear(), draw.getUTCMonth() + 1, draw.getUTCDate() + 10);
+  const weekAfterDraw = day(
+    draw.getUTCFullYear(),
+    draw.getUTCMonth() + 1,
+    draw.getUTCDate() + 7,
+  );
+  const sixWeeksAfterDraw = day(
+    draw.getUTCFullYear(),
+    draw.getUTCMonth() + 1,
+    draw.getUTCDate() + 42,
+  );
+  const party =
+    christmasEve >= weekAfterDraw && christmasEve <= sixWeeksAfterDraw
+      ? christmasEve
+      : day(
+          draw.getUTCFullYear(),
+          draw.getUTCMonth() + 1,
+          draw.getUTCDate() + 10,
+        );
   return { drawDate: iso(draw), partyDate: iso(party) };
 }
 const TIME = /^(\d{2}):(\d{2})$/;
@@ -49,16 +66,34 @@ function wallClockAsUtc(ms: number, timeZone: string): number {
     minute: "numeric",
     second: "numeric",
   }).formatToParts(new Date(ms));
-  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
-  return Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second"));
+  const get = (type: string) =>
+    Number(parts.find((p) => p.type === type)?.value);
+  return Date.UTC(
+    get("year"),
+    get("month") - 1,
+    get("day"),
+    get("hour"),
+    get("minute"),
+    get("second"),
+  );
 }
 
 /** The instant at which `timeZone`'s wall clock reads `date` (YYYY-MM-DD) `time` (HH:MM). NaN if invalid. */
-export function zonedToInstant(date: string, time: string, timeZone: string): number {
+export function zonedToInstant(
+  date: string,
+  time: string,
+  timeZone: string,
+): number {
   const d = DATE.exec(date);
   const t = TIME.exec(time);
   if (!d || !t || !isValidZone(timeZone)) return NaN;
-  const [y, mo, da, h, mi] = [Number(d[1]), Number(d[2]), Number(d[3]), Number(t[1]), Number(t[2])];
+  const [y, mo, da, h, mi] = [
+    Number(d[1]),
+    Number(d[2]),
+    Number(d[3]),
+    Number(t[1]),
+    Number(t[2]),
+  ];
   if (mo < 1 || mo > 12 || h > 23 || mi > 59) return NaN;
   const guess = Date.UTC(y, mo - 1, da, h, mi);
   if (new Date(guess).getUTCDate() !== da) return NaN; // e.g. 2026-02-30
@@ -71,9 +106,29 @@ export function zonedToInstant(date: string, time: string, timeZone: string): nu
  * "Monday, December 21" (date), "Monday, December 21 at 7:00 PM PST" (long) or "Mon, Dec 21" (short, for
  * the share card's ticket), in `timeZone`.
  */
-export function formatInstant(ms: number, timeZone: string, style: "long" | "date" | "short"): string {
+/** 1 → "1st", 2 → "2nd", 3 → "3rd", 11 → "11th", 23 → "23rd". */
+export function ordinal(n: number): string {
+  const tens = n % 100;
+  if (tens >= 11 && tens <= 13) return `${n}th`;
+  return `${n}${({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th"}`;
+}
+
+/**
+ * "long": "Wednesday, December 23 at 7:00 PM PST"; "date": "Wednesday, December 23"; "dateOrdinal":
+ * "Wednesday, December 23rd" (Connor, 2026-12-20, for the group-chat message); "short": "Wed, Dec 23".
+ */
+export function formatInstant(
+  ms: number,
+  timeZone: string,
+  style: "long" | "date" | "dateOrdinal" | "short",
+): string {
   if (style === "short") {
-    return new Intl.DateTimeFormat("en-US", { timeZone, weekday: "short", month: "short", day: "numeric" }).format(ms);
+    return new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+    }).format(ms);
   }
   const date = new Intl.DateTimeFormat("en-US", {
     timeZone,
@@ -82,6 +137,12 @@ export function formatInstant(ms: number, timeZone: string, style: "long" | "dat
     day: "numeric",
   }).format(ms);
   if (style === "date") return date;
+  if (style === "dateOrdinal") {
+    const day = Number(
+      new Intl.DateTimeFormat("en-US", { timeZone, day: "numeric" }).format(ms),
+    );
+    return date.replace(/\d+$/, ordinal(day));
+  }
   const time = new Intl.DateTimeFormat("en-US", {
     timeZone,
     hour: "numeric",
@@ -97,7 +158,8 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"} ago`;
+const plural = (n: number, unit: string) =>
+  `${n} ${unit}${n === 1 ? "" : "s"} ago`;
 
 /** "just now", "5 minutes ago", "3 hours ago", "yesterday", "2 days ago". */
 export function agoLabel(then: number, now: number): string {

@@ -8,7 +8,7 @@ import type { Ref } from "../lib/ref";
 
 export type HouseRule = "sincere" | "each-person-says" | "gag-welcome";
 export type LinkKind = "participant" | "organizer";
-export type EmailKind = "organizer-links" | "join" | "link-again" | "nudge" | "reveal" | "reminder";
+export type EmailKind = "organizer-links" | "join" | "link-again" | "nudge" | "reveal" | "reminder" | "organizer-nudge";
 /**
  * `pending` holds a send's place under the daily cap until Resend answers. `uncertain` means the
  * request failed in flight (a timeout, a dropped connection), so the email may have gone: it still
@@ -127,6 +127,19 @@ export const stuckTaps = pgTable(
   },
   (t) => [index("stuck_taps_exchange").on(t.exchangeId)],
 );
+
+/**
+ * The organizer reminder (src/lib/organizer-nudge.ts): one row per exchange whose organizer was emailed
+ * because their group hadn't joined, 2026-12-20. The primary key is the once-only guard: a run claims the
+ * exchange by inserting its row, so two runs can't both send. A separate table, so pages that read
+ * `exchanges` work the same before this migration has run.
+ */
+export const organizerNudges = pgTable("organizer_nudges", {
+  exchangeId: text("exchange_id")
+    .primaryKey()
+    .references(() => exchanges.id, { onDelete: "cascade" }),
+  claimedAt: instant("claimed_at").notNull().defaultNow(),
+});
 
 /** The nudge log (roadmap Wave 3 readout: nudge counts beside completion). */
 export const nudges = pgTable(

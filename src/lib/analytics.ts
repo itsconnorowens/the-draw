@@ -22,6 +22,11 @@ export const EVENTS = [
   "start_field_completed",
   "start_errors_shown",
   "start_left",
+  // The optional-settings fold on /start opened, 2026-12-13.
+  "start_options_opened",
+  // The organizer page's share card, 2026-12-20: `method` is "native" (the share sheet) or "copy" (the
+  // join link's Copy box); `result` is "shared", "cancelled", "failed" or "copied". Never the link.
+  "share_clicked",
 ] as const;
 export type EventName = (typeof EVENTS)[number];
 export type EventProps = Record<string, string | number | boolean>;
@@ -92,6 +97,21 @@ export function startField(name: string | null | undefined): string {
 const ERROR_KEYS = ["budget", "draw", "email", "form", "name", "organizerName", "party", "timeZone"];
 export function errorFields(keys: readonly string[]): string {
   return [...new Set(keys.filter((k) => ERROR_KEYS.includes(k)))].sort().join(",");
+}
+
+export type ShareMethod = "native" | "copy";
+export type ShareResult = "shared" | "cancelled" | "failed" | "copied";
+
+/**
+ * How a share-sheet attempt ended, from what `navigator.share` did: it resolves once the person picked
+ * an app, rejects with `AbortError` when they closed the sheet, and rejects with anything else when the
+ * browser refused (no user gesture, a blocked frame).
+ */
+export function shareResult(error: unknown): ShareResult {
+  if (error === undefined) return "shared";
+  // A DOMException, which some browsers don't make an `Error`, so the name is read directly.
+  const name = typeof error === "object" && error !== null && "name" in error ? (error as { name: unknown }).name : null;
+  return name === "AbortError" ? "cancelled" : "failed";
 }
 
 /** Phone or computer, from the viewport and the pointer: no user agent, no screen size sent. */

@@ -9,7 +9,18 @@ import { inputClass, pillButtonClass } from "./ui";
  * A read-only link with a Copy button, for links people need to keep or share. `event` names the funnel
  * step a copy counts as (the join link's); the link itself is never sent.
  */
-export function CopyBox({ label, value, event }: { label: string; value: string; event?: EventName }) {
+export function CopyBox({
+  label,
+  value,
+  event,
+  onCopied,
+}: {
+  label: string;
+  value: string;
+  event?: EventName;
+  /** Runs after a successful copy, for a second funnel event (the share card's). */
+  onCopied?: () => void;
+}) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="flex flex-col gap-1.5">
@@ -27,6 +38,7 @@ export function CopyBox({ label, value, event }: { label: string; value: string;
           onClick={async () => {
             await navigator.clipboard.writeText(value);
             if (event) track(event);
+            onCopied?.();
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
           }}
