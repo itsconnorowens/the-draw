@@ -1,112 +1,132 @@
 import { describe, expect, it } from "vitest";
-import { ORGANIZER_NUDGE } from "../content/organizer-nudge";
-import { organizerNudgeEmail } from "../src/emails/templates";
+import { ORGANIZER_UPDATE } from "../content/organizer-update";
+import { SHARE } from "../content/share";
+import { organizerUpdateEmail } from "../src/emails/templates";
 import {
+  HAIL_MARY_UNTIL,
   ORGANIZER_NUDGE_AFTER_HOURS,
-  joinedSoFar,
+  hailMaryOn,
   organizerNudgeDue,
+  updatePlan,
 } from "../src/lib/organizer-nudge-rule";
 
 const HOUR = 3_600_000;
 const now = Date.UTC(2026, 11, 20, 18);
-const base = {
-  createdAt: now - ORGANIZER_NUDGE_AFTER_HOURS * HOUR,
-  drawAt: now + 72 * HOUR,
-  drawnAt: null,
-  participantIds: [] as string[],
-  organizerParticipantId: null as string | null,
-};
 
-describe("the organizer reminder's rule", () => {
-  it("is due N hours after creation when nobody or one person has joined", () => {
-    expect(organizerNudgeDue(base, now)).toBe("nobody");
-    expect(
-      organizerNudgeDue(
-        { ...base, participantIds: ["org"], organizerParticipantId: "org" },
-        now,
-      ),
-    ).toBe("just-you");
-    expect(
-      organizerNudgeDue(
-        { ...base, participantIds: ["sam"], organizerParticipantId: "org" },
-        now,
-      ),
-    ).toBe("one");
+describe("the organizer update's plan", () => {
+  it("puts inviting first until three people are in", () => {
+    expect(updatePlan({ othersJoined: 0, organizerTakesPart: true, organizerAnswered: false })).toEqual({
+      next: "invite",
+      steps: [
+        { key: "invite", status: "next" },
+        { key: "answer", status: "todo" },
+        { key: "draw", status: "later" },
+      ],
+    });
+    expect(updatePlan({ othersJoined: 1, organizerTakesPart: true, organizerAnswered: true }).steps).toEqual([
+      { key: "invite", status: "next" },
+      { key: "answer", status: "done" },
+      { key: "draw", status: "later" },
+    ]);
   });
 
-  it("waits until N hours have passed", () => {
-    expect(
-      organizerNudgeDue(
-        { ...base, createdAt: now - ORGANIZER_NUDGE_AFTER_HOURS * HOUR + 1 },
-        now,
-      ),
-    ).toBeNull();
+  it("then the organizer's own answers, if they take part and haven't answered", () => {
+    expect(updatePlan({ othersJoined: 2, organizerTakesPart: true, organizerAnswered: false })).toEqual({
+      next: "answer",
+      steps: [
+        { key: "invite", status: "started" },
+        { key: "answer", status: "next" },
+        { key: "draw", status: "later" },
+      ],
+    });
   });
 
-  it("never goes once two people are in, names are drawn, or the draw has passed", () => {
-    expect(
-      organizerNudgeDue({ ...base, participantIds: ["a", "b"] }, now),
-    ).toBeNull();
-    expect(organizerNudgeDue({ ...base, drawnAt: now - HOUR }, now)).toBeNull();
-    expect(organizerNudgeDue({ ...base, drawAt: now }, now)).toBeNull();
+  it("then drawing", () => {
+    expect(updatePlan({ othersJoined: 6, organizerTakesPart: true, organizerAnswered: true }).next).toBe("draw");
+    expect(updatePlan({ othersJoined: 3, organizerTakesPart: false, organizerAnswered: false })).toEqual({
+      next: "draw",
+      steps: [
+        { key: "invite", status: "started" },
+        { key: "draw", status: "next" },
+      ],
+    });
   });
 
-  it("counts who has joined", () => {
-    expect(
-      joinedSoFar({ participantIds: [], organizerParticipantId: "org" }),
-    ).toBe("nobody");
-    expect(
-      joinedSoFar({
-        participantIds: ["a", "b", "c"],
-        organizerParticipantId: null,
-      }),
-    ).toBeNull();
+  it("leaves out the answer step for an organizer not taking part, and needs three others then", () => {
+    const plan = updatePlan({ othersJoined: 2, organizerTakesPart: false, organizerAnswered: false });
+    expect(plan.next).toBe("invite");
+    expect(plan.steps.map((s) => s.key)).toEqual(["invite", "draw"]);
+  });
+
+  it("only ever has one step next", () => {
+    for (const othersJoined of [0, 1, 2, 3, 7])
+      for (const organizerTakesPart of [true, false])
+        for (const organizerAnswered of organizerTakesPart ? [true, false] : [false]) {
+          const plan = updatePlan({ othersJoined, organizerTakesPart, organizerAnswered });
+          expect(plan.steps.filter((s) => s.status === "next")).toEqual([{ key: plan.next, status: "next" }]);
+        }
   });
 });
 
-describe("the organizer reminder email", () => {
-  const email = organizerNudgeEmail({
+describe("the ordinary update's rule", () => {
+  const base = { createdAt: now - ORGANIZER_NUDGE_AFTER_HOURS * HOUR, partyAt: now + 96 * HOUR, drawnAt: null, participants: 1 };
+
+  it("is due N hours after creation with at most one person in", () => {
+    expect(organizerNudgeDue(base, now)).toBe(true);
+    expect(organizerNudgeDue({ ...base, participants: 0 }, now)).toBe(true);
+    expect(organizerNudgeDue({ ...base, createdAt: base.createdAt + 1 }, now)).toBe(false);
+  });
+
+  it("never goes once two are in, names are drawn, or the exchange has passed", () => {
+    expect(organizerNudgeDue({ ...base, participants: 2 }, now)).toBe(false);
+    expect(organizerNudgeDue({ ...base, drawnAt: now - HOUR }, now)).toBe(false);
+    expect(organizerNudgeDue({ ...base, partyAt: now }, now)).toBe(false);
+  });
+
+  it("the one-off send ends at 10 PM Pacific on December 20th", () => {
+    expect(hailMaryOn(HAIL_MARY_UNTIL - 1)).toBe(true);
+    expect(hailMaryOn(HAIL_MARY_UNTIL)).toBe(false);
+  });
+});
+
+describe("the organizer update email", () => {
+  const input = {
     exchangeName: "Friends <gift> swap",
-    joined: "just-you",
-    joinUrl: "https://example.com/j/k3xq9ve2pd",
-    organizerUrl: "https://example.com/o/org",
-    drawLabel: "Wednesday, December 23 at 7:00 PM PST",
-    drawDate: "Wednesday, December 23",
-  });
+    othersJoined: 0,
+    partyDate: "Thursday, December 24th",
+    joinUrl: "https://trythedraw.com/j/ABC123",
+    organizerUrl: "https://trythedraw.com/o/org-token",
+    ownAnswersUrl: "https://trythedraw.com/o/org-token/me" as string | null,
+  };
+  const darkButtons = (html: string) => html.split("border-bottom:4px solid").length - 1;
 
-  it("carries the join link, the group-chat message and the organizer link", () => {
-    expect(email.text).toContain("https://example.com/j/k3xq9ve2pd");
-    expect(email.text).toContain("https://example.com/o/org");
-    expect(email.text).toContain(
-      "before names are drawn on Wednesday, December 23",
-    );
-    expect(email.text).toContain("So far it's just you");
-  });
-
-  it("escapes the exchange name in the HTML and writes no URL out", () => {
+  it("asks to invite first, with the group-chat message and the join link", () => {
+    const plan = updatePlan({ othersJoined: 0, organizerTakesPart: true, organizerAnswered: false });
+    const email = organizerUpdateEmail({ ...input, ...plan });
+    expect(email.subject).toBe(ORGANIZER_UPDATE.subject.invite);
+    expect(darkButtons(email.html)).toBe(1);
+    expect(email.html).toContain("Friends &lt;gift&gt; swap");
     expect(email.html).not.toContain("<gift>");
-    expect(
-      email.html.replace(/href="[^"]*"/g, "").replace(/src="[^"]*"/g, ""),
-    ).not.toContain("https://example.com");
+    expect(email.text).toContain(SHARE.messageUndated(input.exchangeName));
+    expect(email.text).toContain(input.joinUrl);
+    expect(email.text).toContain(input.ownAnswersUrl);
+    expect(email.text).toContain(input.partyDate);
+    expect(email.text).toContain(ORGANIZER_UPDATE.dontForward);
   });
 
-  it("asks the organizer to answer their own questions only when given their answers page", () => {
-    expect(email.text).not.toContain(ORGANIZER_NUDGE.ownAnswersButton);
-    const withOwn = organizerNudgeEmail({
-      exchangeName: "Friends swap",
-      joined: "just-you",
-      joinUrl: "https://example.com/j/k3xq9ve2pd",
-      organizerUrl: "https://example.com/o/org",
-      drawLabel: "Wednesday, December 23 at 7:00 PM PST",
-      drawDate: "Wednesday, December 23",
-      ownAnswersUrl: "https://example.com/o/org/me",
-    });
-    expect(withOwn.text).toContain(
-      "you haven't answered your own questions yet",
-    );
-    expect(withOwn.text).toContain("https://example.com/o/org/me");
-    expect(withOwn.text.indexOf("/o/org/me")).toBeLessThan(
-      withOwn.text.indexOf(ORGANIZER_NUDGE.organizerIntro),
-    );
+  it("points the one button at the organizer's own answers once the group is in", () => {
+    const plan = updatePlan({ othersJoined: 2, organizerTakesPart: true, organizerAnswered: false });
+    const email = organizerUpdateEmail({ ...input, othersJoined: 2, ...plan });
+    expect(email.subject).toBe(ORGANIZER_UPDATE.subject.answer);
+    expect(darkButtons(email.html)).toBe(1);
+    expect(email.html).toMatch(/href="https:\/\/trythedraw\.com\/o\/org-token\/me"[^>]*>[^<]*Answer yours/);
+  });
+
+  it("asks to draw when everyone's in, with no answers link for an organizer not taking part", () => {
+    const plan = updatePlan({ othersJoined: 4, organizerTakesPart: false, organizerAnswered: false });
+    const email = organizerUpdateEmail({ ...input, othersJoined: 4, ownAnswersUrl: null, ...plan });
+    expect(email.subject).toBe(ORGANIZER_UPDATE.subject.draw(input.exchangeName));
+    expect(darkButtons(email.html)).toBe(1);
+    expect(email.text).not.toContain("/me");
   });
 });

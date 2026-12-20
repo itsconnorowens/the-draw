@@ -19,10 +19,8 @@
 
 import { REVEAL_COPY } from "../../content/clues";
 import { START_YOUR_OWN } from "../../content/growth";
-import {
-  ORGANIZER_NUDGE,
-  type JoinedSoFar,
-} from "../../content/organizer-nudge";
+import { ORGANIZER_UPDATE, type StepStatus } from "../../content/organizer-update";
+import type { Step, StepKey } from "../lib/organizer-nudge-rule";
 import { SHARE } from "../../content/share";
 import { WHY_CLUES } from "../../content/pitch";
 import { siteUrl } from "../lib/site";
@@ -368,46 +366,146 @@ export function nudgeEmail(
   ]);
 }
 
+/** Pill colours by status: the next step in cranberry, the rest in pine (both 4.5:1 or more on their tint). */
+const PILL: Record<StepStatus, { bg: string; fg: string }> = {
+  next: { bg: "#FDF1F3", fg: "#9C2F3C" },
+  todo: { bg: "#EDF6F0", fg: "#3F5248" },
+  later: { bg: "#EDF6F0", fg: "#3F5248" },
+  done: { bg: "#D6EBDE", fg: "#1F5A43" },
+  started: { bg: "#D6EBDE", fg: "#1F5A43" },
+};
+const TINT = "#EDF6F0";
+const BUBBLE = "#D6EBDE";
+const PINE = "#1F6B4F";
+
+/** The one dark button: ink fill, white words, a pine edge under it. */
+function darkButton(link: string, label: string): string {
+  return `<table ${TABLE} style="border-collapse:separate;margin-top:10px"><tr><td align="center" bgcolor="${INK}" style="background:${INK};border-radius:12px;border-bottom:4px solid ${PINE};mso-padding-alt:13px 16px">
+<a href="${esc(link)}" style="display:block;padding:13px 16px;font-family:${BODY_FONT};font-size:16px;font-weight:700;line-height:1.25;color:#FFFFFF;text-decoration:none;text-align:center">${esc(label)}</a>
+</td></tr></table>`;
+}
+
+function textLink(link: string, label: string): string {
+  return `<p style="margin:8px 0 0"><a href="${esc(link)}" style="font-family:${BODY_FONT};font-size:15px;font-weight:700;line-height:1.4;color:${INK};text-decoration:underline">${esc(label)}</a></p>`;
+}
+
+const ICON: Record<StepKey, string> = { invite: "icon-envelope@2x.png", answer: "icon-tag@2x.png", draw: "icon-present@2x.png" };
+
 /**
- * The organizer reminder (src/lib/organizer-nudge.ts): sent once, when the group hasn't joined N hours
- * after the exchange was made. Words in `content/organizer-nudge.ts`; the group-chat message is the
- * Share button's (`content/share.ts`). No "Start your own" line: like the set-up email, it goes to an
- * organizer who has just started one.
+ * The organizer update (src/lib/organizer-nudge.ts): where an exchange stands, as three steps on a dotted
+ * line, each with its drawing and a status pill. The step to do next carries the email's one dark button;
+ * the others are plain links. The group-chat message sits under "Invite your group" as a chat bubble, so
+ * the hardest step has the most help. Copy: `content/organizer-update.ts`; plan: `updatePlan`.
  */
-export function organizerNudgeEmail(input: {
+export function organizerUpdateEmail(input: {
   exchangeName: string;
-  joined: JoinedSoFar;
+  steps: readonly Step[];
+  next: StepKey;
+  othersJoined: number;
+  /** The exchange's own date, ordinal, e.g. "Thursday, December 24th". */
+  partyDate: string;
   joinUrl: string;
   organizerUrl: string;
-  /** The draw's date and time, e.g. "Wednesday, December 23 at 7:00 PM PST". */
-  drawLabel: string;
-  /** The draw's date alone, for the group-chat message. */
-  drawDate: string;
-  /** The organizer's own answers page, only when they take part and haven't answered. Null hides it. */
-  ownAnswersUrl?: string | null;
+  /** The organizer's own answers page, when they take part. */
+  ownAnswersUrl: string | null;
 }): Email {
-  return render(
-    ORGANIZER_NUDGE.subject(input.exchangeName),
+  const C = ORGANIZER_UPDATE;
+  const images = siteUrl("/email");
+  const subject = input.next === "invite" ? C.subject.invite : input.next === "answer" ? C.subject.answer : C.subject.draw(input.exchangeName);
+  const message = SHARE.messageUndated(input.exchangeName);
+  const inviteBody = input.othersJoined === 0 ? C.invite.nobody : C.invite.some(input.othersJoined);
+
+  const stepParts = (step: Step): { title: string; body: string; extra: string; text: string[] } => {
+    const isNext = step.status === "next";
+    if (step.key === "invite") {
+      const bubble = `<table ${TABLE} style="border-collapse:separate;margin-top:8px"><tr><td bgcolor="${BUBBLE}" style="background:${BUBBLE};border-radius:16px 16px 4px 16px;padding:11px 13px;font-family:${BODY_FONT};font-size:14px;line-height:1.5;color:${INK}">${esc(message)}</td></tr>
+<tr><td align="right" style="padding-top:5px;font-family:${BODY_FONT};font-size:12px;line-height:1.4;color:${MUTED}">${esc(C.invite.pasteNote)}</td></tr></table>`;
+      const action = isNext ? darkButton(input.organizerUrl, C.invite.button) : textLink(input.organizerUrl, C.invite.button);
+      return {
+        title: C.invite.title,
+        body: inviteBody,
+        extra: bubble + action + textLink(input.joinUrl, C.invite.joinLinkLabel),
+        text: [inviteBody, message, `${C.invite.joinLinkLabel}:\n${input.joinUrl}`, `${C.invite.button}:\n${input.organizerUrl}`],
+      };
+    }
+    if (step.key === "answer") {
+      const body = step.status === "done" ? C.answer.doneBody : C.answer.body;
+      const url = input.ownAnswersUrl ?? input.organizerUrl;
+      const action = step.status === "done" ? "" : isNext ? darkButton(url, C.answer.link) : textLink(url, C.answer.link);
+      return { title: C.answer.title, body, extra: action, text: step.status === "done" ? [body] : [body, `${C.answer.link}:\n${url}`] };
+    }
+    const body = C.draw.body(input.partyDate);
+    const action = isNext ? darkButton(input.organizerUrl, C.draw.button) : textLink(input.organizerUrl, C.draw.link);
+    return { title: C.draw.title, body, extra: action, text: [body, `${isNext ? C.draw.button : C.draw.link}:\n${input.organizerUrl}`] };
+  };
+
+  const rows = input.steps
+    .map((step, i) => {
+      const last = i === input.steps.length - 1;
+      const part = stepParts(step);
+      const pill = PILL[step.status];
+      // Two columns, one row per step. The dashed line is a repeating 2px image down the icon column (Gmail
+      // and Apple Mail draw it; Outlook on Windows drops background images and shows the circles alone).
+      // The circle is its own table, so a tall step can't stretch it. The last step has no line.
+      const content = `<td valign="top" style="padding:4px 0 ${last ? 0 : 24}px 14px">
+<p style="margin:0;font-family:${BODY_FONT};font-size:17px;font-weight:700;line-height:1.35;color:${INK}">${esc(part.title)} <span style="display:inline-block;margin-left:4px;padding:2px 9px;border-radius:999px;background:${pill.bg};font-size:12px;font-weight:700;line-height:1.6;color:${pill.fg};white-space:nowrap">${esc(C.pill[step.status])}</span></p>
+<p style="margin:6px 0 0;font-family:${BODY_FONT};font-size:15px;line-height:1.5;color:${MUTED}">${esc(part.body)}</p>
+${part.extra}
+</td>`;
+      const dash = last ? "" : ` background="${esc(images)}/dash.png" style="width:52px;background-image:url('${esc(images)}/dash.png');background-repeat:repeat-y;background-position:25px 0"`;
+      const icon = `<td width="52" valign="top"${dash || ' style="width:52px"'}><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="52" height="52" align="center" valign="middle" bgcolor="${TINT}" style="background:${TINT};border-radius:26px;width:52px;height:52px"><img src="${esc(images)}/${ICON[step.key]}" width="32" height="32" alt="" style="display:block;border:0;outline:none"></td></tr></table></td>`;
+      return `<tr>${icon}\n${content}</tr>`;
+    })
+    .join("\n");
+
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light only">
+<title>${esc(subject)}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Corben:wght@700&amp;family=Figtree:wght@400;700&amp;display=swap">
+<style>:root{color-scheme:light only;supported-color-schemes:light only}a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important}</style>
+</head>
+<body style="margin:0;padding:0;background:${PINE};-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all">${esc(C.preheader(input.exchangeName))}</div>
+<table ${TABLE} bgcolor="${PINE}" style="background:${PINE}"><tr><td align="center" style="padding:22px 16px 28px">
+<table ${TABLE} style="max-width:480px;border-collapse:separate">
+<tr><td style="padding:0 4px 16px">
+<table ${TABLE}><tr>
+<td valign="middle"><img src="${esc(images)}/wordmark-white@2x.png" width="123" height="26" alt="The Draw" style="display:block;border:0;outline:none;font-family:${HEAD_FONT};font-size:20px;font-weight:700;color:#FFFFFF"></td>
+<td valign="middle" align="right"><img src="${esc(images)}/sprig@2x.png" width="34" height="52" alt="" style="display:block;border:0;outline:none"></td>
+</tr></table>
+</td></tr>
+<tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;border:2px solid ${INK};border-radius:16px;padding:26px 20px 24px">
+<table ${TABLE}><tr><td align="center">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="112" height="112" align="center" valign="middle" bgcolor="${TINT}" style="background:${TINT};border-radius:56px;width:112px;height:112px"><img src="${esc(images)}/hero-present@2x.png" width="88" height="88" alt="" style="display:block;border:0;outline:none"></td></tr></table>
+<p style="margin:14px 0 0;font-family:${BODY_FONT};font-size:12px;font-weight:700;line-height:1.3;letter-spacing:0.1em;text-transform:uppercase;color:${MUTED};overflow-wrap:break-word">${esc(input.exchangeName)}</p>
+<h1 style="margin:8px 0 0;font-family:${HEAD_FONT};font-weight:700;font-size:27px;line-height:1.2;color:${INK};overflow-wrap:break-word">${esc(C.headline)}</h1>
+</td></tr></table>
+<table ${TABLE} style="margin-top:22px;border-collapse:separate">
+${rows}
+</table>
+<p style="margin:20px 0 0;padding-top:14px;${RULE}font-family:${BODY_FONT};font-size:13px;line-height:1.45;color:${MUTED}">${esc(C.dontForward)}</p>
+</td></tr>
+<tr><td align="center" style="padding:16px 12px 0;font-family:${BODY_FONT};font-size:12px;line-height:1.5;color:#CFE6DA">${esc(C.why)}</td></tr>
+</table>
+</td></tr></table>
+</body>
+</html>`;
+
+  const text = [
     input.exchangeName,
-    [
-      { p: ORGANIZER_NUDGE.opening(input.exchangeName, input.joined) },
-      { p: ORGANIZER_NUDGE.pasteIntro },
-      { p: SHARE.message(input.exchangeName, input.drawDate) },
-      { link: input.joinUrl, label: ORGANIZER_NUDGE.joinButton },
-      { p: ORGANIZER_NUDGE.deadline(input.drawLabel) },
-      ...(input.ownAnswersUrl
-        ? [
-            { p: ORGANIZER_NUDGE.ownAnswersIntro, rule: true },
-            {
-              link: input.ownAnswersUrl,
-              label: ORGANIZER_NUDGE.ownAnswersButton,
-            },
-          ]
-        : []),
-      { p: ORGANIZER_NUDGE.organizerIntro, rule: true },
-      { link: input.organizerUrl, label: ORGANIZER_NUDGE.organizerButton },
-      { small: ORGANIZER_NUDGE.dontForward },
-      { small: ORGANIZER_NUDGE.onlyOnce, rule: true },
-    ],
-  );
+    C.headline,
+    ...input.steps.flatMap((step) => {
+      const part = stepParts(step);
+      return [`${part.title} (${C.pill[step.status]})`, ...part.text];
+    }),
+    C.dontForward,
+    C.why,
+    "The Draw",
+  ].join("\n\n");
+  return { subject, html, text: `${text}\n` };
 }
