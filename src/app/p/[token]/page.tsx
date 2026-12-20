@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { exchangeKey } from "@/lib/exchange-key";
+import { ExchangeKey } from "../../analytics";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense, cache } from "react";
@@ -73,6 +75,9 @@ async function Participant(props: Pick<PageProps<"/p/[token]">, "params" | "sear
     ) : undefined;
 
   return (
-    <SelfPage loaded={loaded} participantId={participantId} credential={{ kind: "participant", token }} banner={banner} />
+    <>
+      <ExchangeKey value={exchangeKey(loaded.settings.id)} />
+      <SelfPage loaded={loaded} participantId={participantId} credential={{ kind: "participant", token }} banner={banner} />
+    </>
   );
 }

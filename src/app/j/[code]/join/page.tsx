@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { exchangeKey } from "@/lib/exchange-key";
+import { ExchangeKey } from "../../../analytics";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
@@ -39,6 +41,7 @@ async function JoinStep({ params }: { params: PageProps<"/j/[code]/join">["param
 
   return (
     <div className="flex flex-col gap-[22px]">
+      <ExchangeKey value={exchangeKey(loaded.settings.id)} />
       <Link
         href={`/j/${code}`}
         className="-mt-4 inline-flex min-h-11 items-center self-start text-sm font-bold underline decoration-2 underline-offset-4"

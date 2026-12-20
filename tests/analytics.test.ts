@@ -92,6 +92,22 @@ describe("buildEvent", () => {
   });
 });
 
+describe("the exchange key ties one exchange's events together", () => {
+  it("is stable, opaque, and shares nothing with the id it comes from", async () => {
+    const { exchangeKey } = await import("../src/lib/exchange-key");
+    const id = "Zk3pQ9xV2mL8rT4w";
+    expect(exchangeKey(id)).toBe(exchangeKey(id));
+    expect(exchangeKey(id)).toMatch(/^x[0-9a-f]{12}$/);
+    expect(exchangeKey(id)).not.toContain(id);
+    expect(exchangeKey("another")).not.toBe(exchangeKey(id));
+  });
+
+  it("never reaches Google's tag", async () => {
+    const { CONVERSIONS } = await import("../src/lib/google-tag");
+    expect(Object.values(CONVERSIONS).join(" ")).not.toMatch(/exchange/);
+  });
+});
+
 describe("the share card's events", () => {
   it("tells a share from a closed sheet from a refusal", async () => {
     const { shareResult } = await import("../src/lib/analytics");

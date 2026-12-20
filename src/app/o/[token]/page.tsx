@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { exchangeKey } from "@/lib/exchange-key";
+import { ExchangeKey } from "../../analytics";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -89,6 +91,7 @@ async function Organizer(props: Pick<PageProps<"/o/[token]">, "params" | "search
 
   return (
     <div className="flex flex-col gap-7">
+      <ExchangeKey value={exchangeKey(settings.id)} />
       {/* Before the draw, sending the join link is the page's main action, so it comes first, above even
           the "your exchange is ready" notice an organizer lands on (2026-12-20). */}
       {before ? (
