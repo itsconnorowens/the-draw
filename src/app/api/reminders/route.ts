@@ -1,11 +1,20 @@
 import { handleSchedule } from "@vercel/schedules";
+import { sendDueOrganizerNudges } from "@/lib/organizer-nudge";
 import { sendDueReminders } from "@/lib/reminder-send";
 
 /**
- * The hourly gift-receipt and budget reminder run (Vercel Schedules, `vercel.json`). Private: its only
- * trigger is the schedule. Safe to run twice: each giver's reminder is claimed before it's sent.
+ * The hourly run (Vercel Schedules, `vercel.json`): the gift-receipt and budget reminders, then the
+ * organizer reminders for groups that haven't joined (src/lib/organizer-nudge.ts). Private: its only
+ * trigger is the schedule. Safe to run twice: each email is claimed before it's sent.
  */
 export const POST = handleSchedule(async (metadata) => {
   const outcome = await sendDueReminders(Date.now());
   console.log(`reminders run ${metadata.executionId}: sent ${outcome.sent}, not sent ${outcome.notSent}`);
+  try {
+    const nudges = await sendDueOrganizerNudges(Date.now());
+    console.log(`organizer reminders run ${metadata.executionId}: sent ${nudges.sent}, not sent ${nudges.notSent}`);
+  } catch (error) {
+    // Kept apart, so the gift reminders above never depend on it (say, before its migration has run).
+    console.error(`organizer reminders run ${metadata.executionId} failed`, error);
+  }
 });

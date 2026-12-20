@@ -19,6 +19,8 @@
 
 import { REVEAL_COPY } from "../../content/clues";
 import { START_YOUR_OWN } from "../../content/growth";
+import { ORGANIZER_NUDGE, type JoinedSoFar } from "../../content/organizer-nudge";
+import { SHARE } from "../../content/share";
 import { WHY_CLUES } from "../../content/pitch";
 import { siteUrl } from "../lib/site";
 
@@ -287,5 +289,34 @@ export function nudgeEmail(input: { exchangeName: string; name: string; url: str
     { p: `Names are drawn ${input.drawLabel}. You can change your answers until then.` },
     { small: DONT_FORWARD, rule: true },
     ...startYourOwn(input.startYourOwnUrl),
+  ]);
+}
+
+/**
+ * The organizer reminder (src/lib/organizer-nudge.ts): sent once, when the group hasn't joined N hours
+ * after the exchange was made. Words in `content/organizer-nudge.ts`; the group-chat message is the
+ * Share button's (`content/share.ts`). No "Start your own" line: like the set-up email, it goes to an
+ * organizer who has just started one.
+ */
+export function organizerNudgeEmail(input: {
+  exchangeName: string;
+  joined: JoinedSoFar;
+  joinUrl: string;
+  organizerUrl: string;
+  /** The draw's date and time, e.g. "Wednesday, December 23 at 7:00 PM PST". */
+  drawLabel: string;
+  /** The draw's date alone, for the group-chat message. */
+  drawDate: string;
+}): Email {
+  return render(ORGANIZER_NUDGE.subject(input.exchangeName), input.exchangeName, [
+    { p: ORGANIZER_NUDGE.opening(input.exchangeName, input.joined) },
+    { p: ORGANIZER_NUDGE.pasteIntro },
+    { p: SHARE.message(input.exchangeName, input.drawDate) },
+    { link: input.joinUrl, label: ORGANIZER_NUDGE.joinButton },
+    { p: ORGANIZER_NUDGE.deadline(input.drawLabel) },
+    { p: ORGANIZER_NUDGE.organizerIntro, rule: true },
+    { link: input.organizerUrl, label: ORGANIZER_NUDGE.organizerButton },
+    { small: ORGANIZER_NUDGE.dontForward },
+    { small: ORGANIZER_NUDGE.onlyOnce, rule: true },
   ]);
 }
