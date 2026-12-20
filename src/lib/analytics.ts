@@ -22,6 +22,8 @@ export const EVENTS = [
   "start_field_completed",
   "start_errors_shown",
   "start_left",
+  // The optional-settings fold on /start opened, 2026-12-13.
+  "start_options_opened",
 ] as const;
 export type EventName = (typeof EVENTS)[number];
 export type EventProps = Record<string, string | number | boolean>;
