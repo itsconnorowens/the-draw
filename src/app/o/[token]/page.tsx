@@ -23,6 +23,7 @@ import { Card, Facts, Label, Loading, Notice, SectionHeading, Shell, StatusChip,
 import { DrawCard } from "./draw-card";
 import { ExclusionsCard } from "./exclusions";
 import { NudgeButton } from "./nudge-button";
+import { ShareCard } from "./share-card";
 
 export const metadata: Metadata = { title: "Organizer" };
 
@@ -88,6 +89,16 @@ async function Organizer(props: Pick<PageProps<"/o/[token]">, "params" | "search
 
   return (
     <div className="flex flex-col gap-7">
+      {/* Before the draw, sending the join link is the page's main action, so it comes first, above even
+          the "your exchange is ready" notice an organizer lands on (2026-12-20). */}
+      {before ? (
+        <ShareCard
+          joinUrl={siteUrl(`/j/${settings.joinCode}`)}
+          exchangeName={view.exchangeName}
+          drawDate={formatInstant(view.drawAt, settings.timeZone, "dateOrdinal")}
+        />
+      ) : null}
+
       {search.created === "1" ? (
         <Notice tone={mailFailed ? "warn" : "info"}>
           <p className="font-bold">Your exchange is ready.</p>
@@ -117,11 +128,7 @@ async function Organizer(props: Pick<PageProps<"/o/[token]">, "params" | "search
       />
 
       {before ? (
-        <Card className="flex flex-col gap-3">
-          <CopyBox label="The join link" value={siteUrl(`/j/${settings.joinCode}`)} event="join_link_copied" />
-          <p className="text-sm text-muted">Share it in your group chat. Anyone with it can join until names are drawn.</p>
-          {ownLink}
-        </Card>
+        ownLink ? <div>{ownLink}</div> : null
       ) : (
         <DrawnCard
           canRedraw={view.canRedraw}

@@ -91,3 +91,19 @@ describe("buildEvent", () => {
     });
   });
 });
+
+describe("the share card's events", () => {
+  it("tells a share from a closed sheet from a refusal", async () => {
+    const { shareResult } = await import("../src/lib/analytics");
+    expect(shareResult(undefined)).toBe("shared");
+    expect(shareResult(Object.assign(new Error("closed"), { name: "AbortError" }))).toBe("cancelled");
+    expect(shareResult({ name: "AbortError" })).toBe("cancelled");
+    expect(shareResult(Object.assign(new Error("no gesture"), { name: "NotAllowedError" }))).toBe("failed");
+    expect(shareResult(null)).toBe("failed");
+  });
+
+  it("never reaches Google's tag", async () => {
+    const { CONVERSIONS } = await import("../src/lib/google-tag");
+    expect(Object.keys(CONVERSIONS)).not.toContain("share_clicked");
+  });
+});
