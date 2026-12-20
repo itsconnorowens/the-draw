@@ -6,7 +6,11 @@ import { organizerNudgeEmail } from "@/emails/templates";
 import { sendEmail } from "./email";
 import { mintLink } from "./exchange";
 import type { Sql } from "./exchange-lock";
-import { ORGANIZER_NUDGE_AFTER_HOURS, ORGANIZER_NUDGES_PER_RUN, organizerNudgeDue } from "./organizer-nudge-rule";
+import {
+  ORGANIZER_NUDGE_AFTER_HOURS,
+  ORGANIZER_NUDGES_PER_RUN,
+  organizerNudgeDue,
+} from "./organizer-nudge-rule";
 import { siteUrl } from "./site";
 import { formatInstant } from "./time";
 import { hashToken } from "./tokens";
@@ -27,6 +31,8 @@ interface Candidate {
   draw_at: Date;
   drawn_at: Date | null;
   participant_ids: string[] | null;
+  /** Null when the organizer isn't taking part. */
+  organizer_answered: boolean | null;
 }
 
 /**
@@ -38,7 +44,8 @@ async function candidates(sql: Sql, now: number): Promise<Candidate[]> {
   const at = new Date(now).toISOString();
   return (await sql`select e.id, e.name, e.organizer_email, e.organizer_participant_id, e.join_code, e.time_zone,
       e.created_at, e.draw_at, e.drawn_at,
-      (select array_agg(p.id) from participants p where p.exchange_id = e.id) as participant_ids
+      (select array_agg(p.id) from participants p where p.exchange_id = e.id) as participant_ids,
+      (select p.answers is not null from participants p where p.id = e.organizer_participant_id) as organizer_answered
     from exchanges e
     where e.drawn_at is null and e.draw_at > ${at}::timestamptz
       and e.created_at <= ${at}::timestamptz - make_interval(hours => ${ORGANIZER_NUDGE_AFTER_HOURS})
@@ -52,7 +59,8 @@ async function candidates(sql: Sql, now: number): Promise<Candidate[]> {
 
 /** Claims the exchange's one reminder. False when another run already has it. */
 async function claim(sql: Sql, exchangeId: string): Promise<boolean> {
-  const rows = await sql`insert into organizer_nudges (exchange_id) values (${exchangeId})
+  const rows =
+    await sql`insert into organizer_nudges (exchange_id) values (${exchangeId})
     on conflict (exchange_id) do nothing returning exchange_id`;
   return rows.length > 0;
 }
@@ -67,7 +75,9 @@ async function release(sql: Sql, exchangeId: string): Promise<void> {
  * go) and is tried again next hour, up to `NUDGE_TRIES` refusals; an uncertain one keeps it, because it
  * may have gone.
  */
-export async function sendDueOrganizerNudges(now: number): Promise<OrganizerNudgeOutcome> {
+export async function sendDueOrganizerNudges(
+  now: number,
+): Promise<OrganizerNudgeOutcome> {
   const sql = sqlClient();
   const outcome: OrganizerNudgeOutcome = { sent: 0, notSent: 0 };
   for (const c of await candidates(sql, now)) {
@@ -93,6 +103,8 @@ export async function sendDueOrganizerNudges(now: number): Promise<OrganizerNudg
         organizerUrl: siteUrl(`/o/${token}`),
         drawLabel: formatInstant(c.draw_at.getTime(), c.time_zone, "long"),
         drawDate: formatInstant(c.draw_at.getTime(), c.time_zone, "date"),
+        ownAnswersUrl:
+          c.organizer_answered === false ? siteUrl(`/o/${token}/me`) : null,
       }),
       exchangeId: c.id,
       participantId: null,
@@ -103,7 +115,9 @@ export async function sendDueOrganizerNudges(now: number): Promise<OrganizerNudg
       continue;
     }
     // Didn't go: drop the link it carried and give the claim back for a later run.
-    await db().delete(linkTokens).where(eq(linkTokens.tokenHash, hashToken(token)));
+    await db()
+      .delete(linkTokens)
+      .where(eq(linkTokens.tokenHash, hashToken(token)));
     await release(sql, c.id);
     outcome.notSent += 1;
     if (status === "capped") break;

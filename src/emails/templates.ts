@@ -19,7 +19,10 @@
 
 import { REVEAL_COPY } from "../../content/clues";
 import { START_YOUR_OWN } from "../../content/growth";
-import { ORGANIZER_NUDGE, type JoinedSoFar } from "../../content/organizer-nudge";
+import {
+  ORGANIZER_NUDGE,
+  type JoinedSoFar,
+} from "../../content/organizer-nudge";
 import { SHARE } from "../../content/share";
 import { WHY_CLUES } from "../../content/pitch";
 import { siteUrl } from "../lib/site";
@@ -31,9 +34,14 @@ export interface Email {
 }
 
 const esc = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 
-const DONT_FORWARD = "This link is just for you. Please don't forward it: anyone with it can open your page.";
+const DONT_FORWARD =
+  "This link is just for you. Please don't forward it: anyone with it can open your page.";
 
 /**
  * `rule` draws the dashed line above a block: the fine print, and the organizer email's sections.
@@ -51,14 +59,16 @@ interface StartYourOwnInput {
 }
 
 /** The closing line, as the last block of an email, or nothing without a link. */
-const startYourOwn = (url: string | null | undefined): Block[] => (url ? [{ startYourOwn: url }] : []);
+const startYourOwn = (url: string | null | undefined): Block[] =>
+  url ? [{ startYourOwn: url }] : [];
 
 const INK = "#1A1712";
 const MUTED = "#5E574C";
 const HEAD_FONT = "'Corben','Cooper Black',Georgia,serif";
 const BODY_FONT = "'Figtree','Helvetica Neue',Arial,sans-serif";
 const RULE = "border-top:2px dashed #D9D2C3;";
-const TABLE = 'role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"';
+const TABLE =
+  'role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"';
 
 /** The field an email sits on: its colour, the wordmark and sticker images (in public/email/), the footer. */
 interface Look {
@@ -66,7 +76,11 @@ interface Look {
   readonly wordmark: string;
   /** The wordmark's colour, for its alt text when images are blocked. */
   readonly wordmarkColor: string;
-  readonly sticker: { readonly file: string; readonly width: number; readonly height: number };
+  readonly sticker: {
+    readonly file: string;
+    readonly width: number;
+    readonly height: number;
+  };
   readonly footer: string;
 }
 
@@ -105,9 +119,15 @@ function linkHtml(link: string, label: string, primary: boolean): string {
 }
 
 /** `head` is the card's headline, or a headline under a small kicker (the reveal email). */
-function render(subject: string, head: string | { kicker: string; title: string }, blocks: Block[], look: Look = MARIGOLD): Email {
+function render(
+  subject: string,
+  head: string | { kicker: string; title: string },
+  blocks: Block[],
+  look: Look = MARIGOLD,
+): Email {
   const images = siteUrl("/email");
-  const { kicker, title } = typeof head === "string" ? { kicker: null, title: head } : head;
+  const { kicker, title } =
+    typeof head === "string" ? { kicker: null, title: head } : head;
   let linked = false;
   const body = blocks
     .map((b, i) => {
@@ -117,7 +137,9 @@ function render(subject: string, head: string | { kicker: string; title: string 
         return html;
       }
       if ("p" in b) {
-        const spacing = b.rule ? `margin:24px 0 0;padding-top:18px;${RULE}` : "margin:16px 0 0;";
+        const spacing = b.rule
+          ? `margin:24px 0 0;padding-top:18px;${RULE}`
+          : "margin:16px 0 0;";
         return `<p style="${spacing}font-family:${BODY_FONT};font-size:16px;line-height:1.5;color:${INK}">${esc(b.p)}</p>`;
       }
       if ("startYourOwn" in b) {
@@ -128,7 +150,9 @@ function render(subject: string, head: string | { kicker: string; title: string 
       // Fine print right under more fine print sits closer, as one group.
       const after = blocks[i - 1];
       const gap = after && "small" in after ? 8 : 16;
-      const spacing = b.rule ? `margin:${gap}px 0 0;padding-top:14px;${RULE}` : `margin:${gap}px 0 0;`;
+      const spacing = b.rule
+        ? `margin:${gap}px 0 0;padding-top:14px;${RULE}`
+        : `margin:${gap}px 0 0;`;
       return `<p style="${spacing}font-family:${BODY_FONT};font-size:13px;line-height:1.45;color:${MUTED}">${esc(b.small)}</p>`;
     })
     .join("\n");
@@ -184,109 +208,161 @@ export function organizerLinksEmail(input: {
   partyLabel: string;
 }): Email {
   // No "Start your own" line here: the organizer has just started one (Connor, 2026-12-03).
-  return render(`Your exchange is set up: ${input.exchangeName}`, input.exchangeName, [
-    { p: `“${input.exchangeName}” is ready. Share this join link with your group:` },
-    { link: input.joinUrl, label: "The join link" },
-    // The pitch for the person sharing the link (Connor, 2026-12-03): the organizer-facing version.
-    { p: WHY_CLUES.home },
-    { p: "Your organizer page shows who has joined and who is still answering, and lets you nudge them.", rule: true },
-    { link: input.organizerUrl, label: "Your organizer page" },
-    { small: "The organizer link is just for you. Please don't forward it." },
-    ...(input.ownUrl
-      ? ([
-          { p: "You're taking part too, so here are your own questions:", rule: true },
-          { link: input.ownUrl, label: "Answer your questions" },
-        ] as Block[])
-      : []),
-    { p: `Names are drawn ${input.drawLabel}. The party is ${input.partyLabel}.`, rule: true },
-    { small: "Nobody sees who drew whom, not even you." },
-  ]);
+  return render(
+    `Your exchange is set up: ${input.exchangeName}`,
+    input.exchangeName,
+    [
+      {
+        p: `“${input.exchangeName}” is ready. Share this join link with your group:`,
+      },
+      { link: input.joinUrl, label: "The join link" },
+      // The pitch for the person sharing the link (Connor, 2026-12-03): the organizer-facing version.
+      { p: WHY_CLUES.home },
+      {
+        p: "Your organizer page shows who has joined and who is still answering, and lets you nudge them.",
+        rule: true,
+      },
+      { link: input.organizerUrl, label: "Your organizer page" },
+      { small: "The organizer link is just for you. Please don't forward it." },
+      ...(input.ownUrl
+        ? ([
+            {
+              p: "You're taking part too, so here are your own questions:",
+              rule: true,
+            },
+            { link: input.ownUrl, label: "Answer your questions" },
+          ] as Block[])
+        : []),
+      {
+        p: `Names are drawn ${input.drawLabel}. The party is ${input.partyLabel}.`,
+        rule: true,
+      },
+      { small: "Nobody sees who drew whom, not even you." },
+    ],
+  );
 }
 
-export function joinEmail(input: {
-  exchangeName: string;
-  name: string;
-  url: string;
-  drawLabel: string;
-  again: boolean;
-} & StartYourOwnInput): Email {
-  return render(input.again ? `Your link for ${input.exchangeName}` : `You're in: ${input.exchangeName}`, input.exchangeName, [
-    { p: `Hi ${input.name},` },
-    {
-      p: `${input.again ? "Here's your link again." : "You're in."} Answer a few quick questions so whoever draws you for ${input.exchangeName} has some good clues. It takes about three minutes.`,
-    },
-    // The welcome email says once why it's worth the three minutes; the link-again copy doesn't repeat it.
-    ...(input.again ? [] : [{ p: WHY_CLUES.short }]),
-    { link: input.url, label: "Your questions" },
-    { p: `You can change your answers until names are drawn ${input.drawLabel}.` },
-    { small: DONT_FORWARD, rule: true },
-    ...startYourOwn(input.startYourOwnUrl),
-  ]);
+export function joinEmail(
+  input: {
+    exchangeName: string;
+    name: string;
+    url: string;
+    drawLabel: string;
+    again: boolean;
+  } & StartYourOwnInput,
+): Email {
+  return render(
+    input.again
+      ? `Your link for ${input.exchangeName}`
+      : `You're in: ${input.exchangeName}`,
+    input.exchangeName,
+    [
+      { p: `Hi ${input.name},` },
+      {
+        p: `${input.again ? "Here's your link again." : "You're in."} Answer a few quick questions so whoever draws you for ${input.exchangeName} has some good clues. It takes about three minutes.`,
+      },
+      // The welcome email says once why it's worth the three minutes; the link-again copy doesn't repeat it.
+      ...(input.again ? [] : [{ p: WHY_CLUES.short }]),
+      { link: input.url, label: "Your questions" },
+      {
+        p: `You can change your answers until names are drawn ${input.drawLabel}.`,
+      },
+      { small: DONT_FORWARD, rule: true },
+      ...startYourOwn(input.startYourOwnUrl),
+    ],
+  );
 }
 
 /**
  * Sent to everyone at the draw. It names nobody (roadmap Wave 2 item 5): the name is behind the link, so
  * a redraw stays possible until someone opens their page.
  */
-export function revealEmail(input: {
-  exchangeName: string;
-  name: string;
-  url: string;
-  budgetLabel: string;
-  partyLabel: string;
-  receiptAsk: boolean;
-  /** True when the reminder is due at the draw itself, so this email carries it instead. */
-  withReminder: boolean;
-  /** "Email me my link" after the draw: the same email, saying it's a fresh link. */
-  again?: boolean;
-} & StartYourOwnInput): Email {
+export function revealEmail(
+  input: {
+    exchangeName: string;
+    name: string;
+    url: string;
+    budgetLabel: string;
+    partyLabel: string;
+    receiptAsk: boolean;
+    /** True when the reminder is due at the draw itself, so this email carries it instead. */
+    withReminder: boolean;
+    /** "Email me my link" after the draw: the same email, saying it's a fresh link. */
+    again?: boolean;
+  } & StartYourOwnInput,
+): Email {
   // Cobalt like the draw screens. It names nobody, so its headline is the sealed screen's, under the exchange.
-  const subject = input.again ? `Your link for ${input.exchangeName}` : `Your draw is ready: ${input.exchangeName}`;
-  return render(subject, { kicker: input.exchangeName, title: REVEAL_COPY.heading }, [
-    { p: `Hi ${input.name},` },
-    {
-      p: `${input.again ? "Here's your link again. " : `Names have been drawn for ${input.exchangeName}. `}Your private page shows who you're giving to, with a few clues about them.`,
-    },
-    { link: input.url, label: "See who you drew" },
-    {
-      p: `The budget is ${input.budgetLabel}, and the party is ${input.partyLabel}.${input.receiptAsk && input.withReminder ? " Please get a gift receipt, so they can swap it if they need to." : ""}`,
-    },
-    // One line above both notes, so the fine print sits together.
-    { small: "Nobody else can see who you drew, not even the organizer.", rule: true },
-    { small: DONT_FORWARD },
-    ...startYourOwn(input.startYourOwnUrl),
-  ], COBALT);
+  const subject = input.again
+    ? `Your link for ${input.exchangeName}`
+    : `Your draw is ready: ${input.exchangeName}`;
+  return render(
+    subject,
+    { kicker: input.exchangeName, title: REVEAL_COPY.heading },
+    [
+      { p: `Hi ${input.name},` },
+      {
+        p: `${input.again ? "Here's your link again. " : `Names have been drawn for ${input.exchangeName}. `}Your private page shows who you're giving to, with a few clues about them.`,
+      },
+      { link: input.url, label: "See who you drew" },
+      {
+        p: `The budget is ${input.budgetLabel}, and the party is ${input.partyLabel}.${input.receiptAsk && input.withReminder ? " Please get a gift receipt, so they can swap it if they need to." : ""}`,
+      },
+      // One line above both notes, so the fine print sits together.
+      {
+        small: "Nobody else can see who you drew, not even the organizer.",
+        rule: true,
+      },
+      { small: DONT_FORWARD },
+      ...startYourOwn(input.startYourOwnUrl),
+    ],
+    COBALT,
+  );
 }
 
 /** The gift-receipt and budget reminder, at `reminderAt` or when the organizer sends it early. */
-export function reminderEmail(input: {
-  exchangeName: string;
-  name: string;
-  url: string;
-  budgetLabel: string;
-  partyLabel: string;
-  receiptAsk: boolean;
-} & StartYourOwnInput): Email {
-  return render(`A reminder before you shop: ${input.exchangeName}`, input.exchangeName, [
-    { p: `Hi ${input.name},` },
-    {
-      p: `The party for ${input.exchangeName} is ${input.partyLabel}. The budget is ${input.budgetLabel}.${input.receiptAsk ? " Please get a gift receipt, so they can swap it if they need to." : ""}`,
-    },
-    { p: "Your clues are on your private page, if you want another look." },
-    { link: input.url, label: "Your clues" },
-    { small: DONT_FORWARD, rule: true },
-    ...startYourOwn(input.startYourOwnUrl),
-  ]);
+export function reminderEmail(
+  input: {
+    exchangeName: string;
+    name: string;
+    url: string;
+    budgetLabel: string;
+    partyLabel: string;
+    receiptAsk: boolean;
+  } & StartYourOwnInput,
+): Email {
+  return render(
+    `A reminder before you shop: ${input.exchangeName}`,
+    input.exchangeName,
+    [
+      { p: `Hi ${input.name},` },
+      {
+        p: `The party for ${input.exchangeName} is ${input.partyLabel}. The budget is ${input.budgetLabel}.${input.receiptAsk ? " Please get a gift receipt, so they can swap it if they need to." : ""}`,
+      },
+      { p: "Your clues are on your private page, if you want another look." },
+      { link: input.url, label: "Your clues" },
+      { small: DONT_FORWARD, rule: true },
+      ...startYourOwn(input.startYourOwnUrl),
+    ],
+  );
 }
 
-export function nudgeEmail(input: { exchangeName: string; name: string; url: string; drawLabel: string } & StartYourOwnInput): Email {
+export function nudgeEmail(
+  input: {
+    exchangeName: string;
+    name: string;
+    url: string;
+    drawLabel: string;
+  } & StartYourOwnInput,
+): Email {
   return render(`A nudge for ${input.exchangeName}`, input.exchangeName, [
     { p: `Hi ${input.name},` },
     {
       p: `Whoever draws your name for ${input.exchangeName} doesn't have any clues yet. A few quick answers, about three minutes, and they will.`,
     },
     { link: input.url, label: "Your questions" },
-    { p: `Names are drawn ${input.drawLabel}. You can change your answers until then.` },
+    {
+      p: `Names are drawn ${input.drawLabel}. You can change your answers until then.`,
+    },
     { small: DONT_FORWARD, rule: true },
     ...startYourOwn(input.startYourOwnUrl),
   ]);
@@ -307,16 +383,31 @@ export function organizerNudgeEmail(input: {
   drawLabel: string;
   /** The draw's date alone, for the group-chat message. */
   drawDate: string;
+  /** The organizer's own answers page, only when they take part and haven't answered. Null hides it. */
+  ownAnswersUrl?: string | null;
 }): Email {
-  return render(ORGANIZER_NUDGE.subject(input.exchangeName), input.exchangeName, [
-    { p: ORGANIZER_NUDGE.opening(input.exchangeName, input.joined) },
-    { p: ORGANIZER_NUDGE.pasteIntro },
-    { p: SHARE.message(input.exchangeName, input.drawDate) },
-    { link: input.joinUrl, label: ORGANIZER_NUDGE.joinButton },
-    { p: ORGANIZER_NUDGE.deadline(input.drawLabel) },
-    { p: ORGANIZER_NUDGE.organizerIntro, rule: true },
-    { link: input.organizerUrl, label: ORGANIZER_NUDGE.organizerButton },
-    { small: ORGANIZER_NUDGE.dontForward },
-    { small: ORGANIZER_NUDGE.onlyOnce, rule: true },
-  ]);
+  return render(
+    ORGANIZER_NUDGE.subject(input.exchangeName),
+    input.exchangeName,
+    [
+      { p: ORGANIZER_NUDGE.opening(input.exchangeName, input.joined) },
+      { p: ORGANIZER_NUDGE.pasteIntro },
+      { p: SHARE.message(input.exchangeName, input.drawDate) },
+      { link: input.joinUrl, label: ORGANIZER_NUDGE.joinButton },
+      { p: ORGANIZER_NUDGE.deadline(input.drawLabel) },
+      ...(input.ownAnswersUrl
+        ? [
+            { p: ORGANIZER_NUDGE.ownAnswersIntro, rule: true },
+            {
+              link: input.ownAnswersUrl,
+              label: ORGANIZER_NUDGE.ownAnswersButton,
+            },
+          ]
+        : []),
+      { p: ORGANIZER_NUDGE.organizerIntro, rule: true },
+      { link: input.organizerUrl, label: ORGANIZER_NUDGE.organizerButton },
+      { small: ORGANIZER_NUDGE.dontForward },
+      { small: ORGANIZER_NUDGE.onlyOnce, rule: true },
+    ],
+  );
 }
