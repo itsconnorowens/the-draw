@@ -4,7 +4,7 @@ import { sendDueReminders } from "@/lib/reminder-send";
 
 /**
  * The hourly run (Vercel Schedules, `vercel.json`): the gift-receipt and budget reminders, then the
- * organizer reminders for groups that haven't joined (src/lib/organizer-nudge.ts). Private: its only
+ * organizer updates (src/lib/organizer-nudge.ts; during the one-off send, also reminders to people who joined but haven't answered). Private: its only
  * trigger is the schedule. Safe to run twice: each email is claimed before it's sent.
  */
 export const POST = handleSchedule(async (metadata) => {

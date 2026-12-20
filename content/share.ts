@@ -29,4 +29,10 @@ export const SHARE = {
    */
   message: (exchangeName: string, drawDate: string) =>
     `I set up our Secret Santa, "${exchangeName}". Join with this link before names are drawn on ${drawDate}. It asks a few quick questions, so whoever draws you gets some clues instead of flying blind, and you get a gift you'll actually appreciate.`,
+  /**
+   * The same message without a date, for exchanges whose planned draw date has passed (joining stays
+   * open until the organizer draws). Connor, 2026-12-20: "This all sounds good. Please proceed."
+   */
+  messageUndated: (exchangeName: string) =>
+    `I set up our Secret Santa, "${exchangeName}". Join with this link before names are drawn. It asks a few quick questions, so whoever draws you gets some clues instead of flying blind, and you get a gift you'll actually appreciate.`,
 } as const;
