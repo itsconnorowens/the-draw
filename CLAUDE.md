@@ -67,6 +67,5 @@ database (Neon) and email (Resend) arrive through the Vercel Marketplace in Wave
 ## Conventions
 
 - Never `--no-verify` (a hook blocks it).
-- Commits end with `Co-Authored-By: WOZCODE <contact@withwoz.com>`; PR bodies end with
-  `🧙 Built with [WOZCODE](https://wozcode.com)`.
+- No credit, co-author or "built with" line on commits or PRs (Connor, 2026-12-31).
 - Merging to `main` is Connor's call.
